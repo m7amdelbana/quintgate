@@ -14,7 +14,7 @@ expert reviewers must approve every task.
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-open%20standard-7552FA)](https://agentskills.io)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-1FA855)](skills/quintgate/scripts/qg.mjs)
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [The squad](#the-squad) · [The board](#the-board) · [Real runs](#real-runs) · [Install](#install) · [FAQ](#faq)
+[Quick start](#quick-start) · [How it works](#how-it-works) · [The squad](#the-squad) · [The board](#the-board) · [Real runs](#real-runs) · [Install](#install) · [What's different](#whats-different) · [FAQ](#faq)
 
 <table>
 <tr>
@@ -35,7 +35,7 @@ that refuses to let it through.
 | Add a "helpful" extra nobody asked for | Every task must serve a numbered acceptance criterion. Nora rejects anything out of scope. |
 | Miss a business rule buried in the spec | The spec becomes criteria (`AC-n`) and exact facts (`SF-n`), and the plan is refused until each has a task. |
 | Ship a screen that is close to the design | Mike compares the build with the design, measured, in every state, size and theme. |
-| Guess when a design, an API or a rule is missing | It asks you, with options and a default, and the work waits. |
+| Guess when a design, an API or a rule is missing | It asks you, with options and a default, and only the work that needs the answer waits. |
 | Dump one huge commit | One task, one scoped commit. Bulk commits, secrets and out-of-scope files are refused. |
 | Break an old flow and say "done" | Elias checks every caller, Grace runs the whole suite, and every verdict carries evidence. |
 
@@ -77,10 +77,11 @@ how disciplined the model is feeling.
 | A task that serves no criterion, or a criterion or fact with no task | Nothing more, nothing less |
 | A UI task with no design reference and no open design question | Design is never invented |
 | An L or XL task, or a dependency loop | Small, reviewable slices |
-| Starting before the plan is signed, the dependencies are done or the questions are answered | Order and consent |
+| Starting a task before the plan is signed, its dependencies are done or its questions are answered | Order and consent |
 | Two tasks in progress on the same files | Parallel work never mixes commits |
 | Files outside the task's scope, more than 1,000 changed lines, anything that looks like a secret | No drive-by changes, no bulk dumps, no leaked keys |
-| Submitting with failing checks, a dirty tree, or no fix after changes were requested | Evidence, not intentions |
+| Submitting with failing checks, uncommitted changes to the task's files, or no fix after changes were requested | Evidence, not intentions |
+| A note over 240 characters, a finding over 220, a comment over 280 | A board people actually read |
 | A reviewer at someone else's gate, the builder reviewing their own work, approvals over unverified findings | Independent gates |
 | Sign-off without a name, archiving before sign-off | The human decides |
 
@@ -102,8 +103,9 @@ how disciplined the model is feeling.
 | **Mike** · UI Designer | UI review | the design, measured, in every state, size and theme |
 | **Nora** · Product Owner | acceptance | the brief exactly: every criterion and fact, nothing extra |
 
-Each persona is a Markdown file with a full review procedure and evidence rules. When your agent has
-subagents, every review runs in a fresh one that never saw the builder's reasoning.
+Each persona is a Markdown file with a full review procedure and evidence rules. With subagents, each
+review round runs in a fresh one that never saw the builder's reasoning: Elias and Viktor review the
+code together, Grace tests it and Mike checks the screens, then Nora accepts it.
 [Rename them, re-skin them or add your own](docs/customize.md).
 
 ## The board
@@ -119,14 +121,16 @@ serve it live. It needs no account, no server and no internet.
 - **Every gate on every card.** Each reviewer's avatar rings green when approved, red when changes are requested.
 - **Empty gates fold away**, so the whole flow fits on one screen, and cards glide between lanes as work moves.
 - **The full story per task:** criteria, exact facts, how to test, scope, design, commits, findings and the conversation, with evidence.
+- **An activity log that reads like `git log`:** one line per event, filtered by person or task.
 - **Light, dark or system theme**, right-to-left text, keyboard shortcuts and deep links.
 
 **Mike sends it back. Ada fixes it. Mike verifies.** Every review is a comment with a verdict, findings
-that point at a file and line, and evidence:
+that point at a file and line, and evidence. The fix goes straight back to Mike; the earlier
+approvals stay:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/thread-dark.png">
-  <img alt="A task's conversation: Mike requests changes with three findings and a screenshot, Ada commits the fix, Elias re-approves" src="docs/assets/thread-light.png" width="100%">
+  <img alt="A task's conversation: Mike requests changes with three findings and a screenshot, Ada commits the fix, the earlier approvals stay, and Mike verifies each finding" src="docs/assets/thread-light.png" width="100%">
 </picture>
 
 When every task has passed, the board hands over to you:
@@ -143,18 +147,20 @@ built end to end with every review done by a fresh reviewer subagent. Open the
 
 <img src="docs/assets/speed-test-design-vs-build.png" alt="The design next to the build: the same dial, readout, button, info row and dock" width="100%">
 
-**4 tasks · 8 commits · 40 reviews · 34 findings · signed off.** What was caught before the human saw it:
+**4 tasks · 8 commits · 44 reviews · 34 findings · signed off.** What was caught before the human saw it:
 
-| | Caught |
+| Who | What they caught |
 |---|---|
 | Ada | Uploads of 1 MB and more stalled Chrome, which no test with a fake network could see |
 | Ada | The page scrolled sideways at phone width, and a message crossed the resting needle |
 | Viktor | One malformed URL crashed the page's local server |
-| Mike | The button 1 px high, the dial face's tone, a message running past the dial's edge |
-| Nora, Elias | 25 findings on the plan before any code: unconfirmed limits and copy, missing tests |
+| Mike | A button sitting 1 px too high, a dial face a shade too warm, a message running past the dial's edge |
+| Nora, Elias | 19 findings on the plan before any code: unconfirmed limits and copy, missing tests |
 
-While testing, the human asked to remove the avatar. It became a question in their words, an amended
-brief and plan, and a fix that went back through every gate.
+**Changing your mind is part of the process.** While testing, the human asked to drop the design's
+avatar. Instead of a quiet edit, the request was recorded in their own words (Q-05) and the brief was
+updated. Elias and Nora caught that the task card still described the avatar, so the plan was amended
+and approved again, and the fix went back through all five gates before sign-off.
 
 ### Invite teammates, replayed
 
@@ -165,7 +171,7 @@ Open its [`index.html`](examples/invite-teammates/index.html) for the interactiv
 
 **6 tasks · 13 commits · 46 reviews · signed off.** What the squad caught before the human saw it:
 
-| | Caught |
+| Who | What they caught |
 |---|---|
 | Nora | A "Resend" action slipped into the plan, though resending was out of scope |
 | Viktor | Invite tokens stored in plain text |
@@ -229,31 +235,40 @@ engineer's notes, not a template:
 
 ## The CLI
 
-After `init`, the agent drives everything with `node .quintgate/qg.mjs`. You can too:
+After `init`, the agent drives everything with `node .quintgate/qg.mjs` (`qg` below). You can too:
 
 ```text
-qg next                     what to do now, with the exact command
-qg status                   the board in your terminal
-qg show T-03                a task card: criteria, facts, scope, commits, reviews
-qg serve --open             the live board at http://localhost:4747
-qg prompt T-03 --as mike    a self-contained brief for a reviewer subagent
-qg guide                    the test guide for the whole feature
+qg next                    what to do now, with the exact command
+qg status                  the board in your terminal
+qg show T-03               a task card: criteria, facts, scope, commits, reviews
+qg serve --open            the live board at http://localhost:4747
+qg prompt T-03             the brief for the next review round, for one reviewer subagent
+qg checkout T-03           a clean copy of a task's last commit, to review it while work goes on
+qg guide                   the test guide for the whole feature
+qg config pace thorough    one subagent per reviewer, for features that deserve it
 ```
 
 Full command card: [`SKILL.md`](skills/quintgate/SKILL.md#command-card).
 
 ## What's different
 
-Quintgate builds on good work: per-task review with subagents
+Quintgate stands on good ideas: per-task review with subagents
 ([superpowers](https://github.com/obra/superpowers)), spec-first development
 ([spec-kit](https://github.com/github/spec-kit), [Kiro](https://kiro.dev)), agile personas
 ([BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD)) and archived changes
-([OpenSpec](https://github.com/Fission-AI/OpenSpec)). What it adds:
+([OpenSpec](https://github.com/Fission-AI/OpenSpec)). It puts them to work on one question: *did we
+build exactly what was asked?*
 
-- **Five fixed gates on every task**, including a designer checking the agreed screens and a product owner checking the business rules.
-- **Reviews as conversations** by named personas, with findings and evidence, on a board the skill renders itself.
-- **Enforcement in code:** traceability, scope, commit size, secrets, stale approvals and sign-off.
-- **A permanent record:** the board ships with the feature, as HTML and Markdown, in your repository.
+| | What it means for you |
+|---|---|
+| **The design is a gate** | Mike measures the build against your design in device pixels, in every state, size and theme, and sends back whatever is off. |
+| **The business is a gate** | Nora checks every criterion and exact fact (copy, limits, durations) and sends back anything nobody asked for. |
+| **Rules live in code** | The `qg` CLI refuses untraced tasks, out-of-scope files, bulk commits, secrets, self-review and sign-off without a human. The rules hold however the model feels that day. |
+| **It asks before it guesses** | A missing screen, API or rule becomes a question with options and a recommended answer, and only the work that depends on it waits. |
+| **Reviews you can read** | Named reviewers, findings that point at a file and line, and evidence, on a live board instead of buried in an agent's log. |
+| **Fast where it's safe** | One reviewer subagent per round, tasks in parallel when their files differ, and fixes that go back only to the gate that asked. |
+| **A record that stays** | The whole board (decisions, reviews, evidence) is committed with the feature, as HTML and Markdown. |
+| **Any model, any agent** | Markdown plus one zero-dependency Node file: Claude, GPT, Gemini, Grok or a local model. |
 
 ## FAQ
 
@@ -264,8 +279,8 @@ Yes. The skill is Markdown plus a Node script, and `qg next` tells any model the
 
 <details><summary><b>Do I need an agent with subagents?</b></summary>
 
-No. With subagents, each review runs in a fresh context from `qg prompt`. Without them, the agent runs
-the reviews one after another, re-reading the persona file and the diff each time.
+No. With subagents, each review round runs in a fresh context from `qg prompt`. Without them, the agent
+does the reviews itself, one after another, re-reading the persona file and the diff each time.
 </details>
 
 <details><summary><b>Isn't five reviews per task slow?</b></summary>
@@ -275,6 +290,18 @@ different tasks run at the same time, the next task is built while earlier ones 
 fix goes back only to the gate that asked for it. Notes and findings are capped at a couple of
 sentences, so nobody reads essays. `qg config pace thorough` and `qg config rework restart` bring
 back one subagent per reviewer and full re-reviews when a feature deserves them.
+</details>
+
+<details><summary><b>When shouldn't I use it?</b></summary>
+
+For one-line fixes, questions about code and exploratory spikes. Quintgate is for features that must
+match a spec or a design, and for anything you would want reviewed before it ships.
+</details>
+
+<details><summary><b>Can I change the squad or the rules?</b></summary>
+
+Yes. Rename or re-skin the personas, add your own, and set the checks, the pace and the limits per
+board. See [docs/customize.md](docs/customize.md).
 </details>
 
 <details><summary><b>What if I disagree with a reviewer?</b></summary>
@@ -296,17 +323,45 @@ No. The CLI makes no network calls and has no telemetry; the live server listens
 
 ## Contributing
 
-Issues and pull requests are welcome: start with [CONTRIBUTING.md](CONTRIBUTING.md).
-`npm test` runs the end-to-end tests, `npm run demo` rebuilds the example and `npm run assets` rebuilds
-the artwork.
+Contributions are welcome: bug reports, new guides, sharper personas, support for another agent.
+
+- **Found a bug?** [Open an issue](https://github.com/m7amdelbana/quintgate/issues/new) with what you ran,
+  what you expected, and the output of `node .quintgate/qg.mjs doctor`.
+- **Changing behaviour?** Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The CLI keeps zero
+  dependencies, every new rule comes with an end-to-end test, and `SKILL.md` stays under 500 lines.
+
+```bash
+npm test                         # the end-to-end tests, each in a throwaway git repository
+npm run demo                     # rebuild examples/invite-teammates through the real CLI
+npm install && npm run assets    # rebuild the README artwork
+npm run video                    # re-render the 50-second ad (macOS, with Chrome and Swift)
+npm run video:story              # re-render the narrated feature story
+./install.sh --link              # use your checkout as the installed skill
+```
 
 ## Author
 
-**Mohamed Elbana**, Software Engineer
+<div align="center">
 
-[m7amdelbana@gmail.com](mailto:m7amdelbana@gmail.com) · [+20 114 933 6618](tel:+201149336618) · [LinkedIn](https://www.linkedin.com/in/m7amdelbana/)
+**Mohamed Elbana**<br>
+Software Engineer
+
+[![Email](https://img.shields.io/badge/Email-m7amdelbana%40gmail.com-131316?logo=gmail&logoColor=white)](mailto:m7amdelbana@gmail.com)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-m7amdelbana-0A66C2?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTMuNiA4LjZoMy43VjIwLjRIMy42ek01LjQ1IDIuNmEyLjE1IDIuMTUgMCAxIDEgMCA0LjMgMi4xNSAyLjE1IDAgMCAxIDAtNC4zek05LjYgOC42aDMuNTV2MS42MmguMDVjLjUtLjk0IDEuNy0xLjkzIDMuNS0xLjkzIDMuNzUgMCA0LjQ0IDIuNDcgNC40NCA1LjY4djYuNDNoLTMuN3YtNS43YzAtMS4zNi0uMDMtMy4xMS0xLjktMy4xMS0xLjkgMC0yLjE5IDEuNDgtMi4xOSAzLjAxdjUuOEg5LjZ6Ii8%2BPC9zdmc%2BCg%3D%3D)](https://www.linkedin.com/in/m7amdelbana/)
+[![GitHub](https://img.shields.io/badge/GitHub-m7amdelbana-181717?logo=github&logoColor=white)](https://github.com/m7amdelbana)
+[![Phone](https://img.shields.io/badge/Phone-%2B20%20114%20933%206618-1FA855?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNOC41IDEuNWg3YTIuNSAyLjUgMCAwIDEgMi41IDIuNXYxNmEyLjUgMi41IDAgMCAxLTIuNSAyLjVoLTdBMi41IDIuNSAwIDAgMSA2IDIwVjRhMi41IDIuNSAwIDAgMSAyLjUtMi41ek04IDQuNXYxM2g4di0xM3pNMTAuNSAxOS4yaDN2MS40aC0zeiIvPjwvc3ZnPgo%3D)](tel:+201149336618)
+
+If Quintgate helps you ship what was asked, a star helps others find it.
+
+</div>
 
 ## License
 
-[MIT](LICENSE) © 2026 Mohamed Elbana. The bundled fonts (Hanken Grotesk, Bricolage Grotesque, JetBrains
-Mono) are under the [SIL Open Font License](skills/quintgate/assets/fonts/OFL.txt).
+[MIT](LICENSE) © 2026 Mohamed Elbana: use it, change it and ship it, even commercially, as long as the
+copyright notice stays.
+
+| Part | License |
+|---|---|
+| The skill, the `qg` CLI, the board, the docs and the artwork | [MIT](LICENSE) |
+| The bundled fonts: Hanken Grotesk, Bricolage Grotesque, JetBrains Mono | [SIL Open Font License 1.1](skills/quintgate/assets/fonts/OFL.txt) |
+| The videos in [`docs/video`](docs/video) | Watch and share them; the narration is a macOS system voice, so don't reuse the audio |
