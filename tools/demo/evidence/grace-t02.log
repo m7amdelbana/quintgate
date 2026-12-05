@@ -1,0 +1,14 @@
+QA · T-02 · Create and list invites through the API, admins only
+Environment: local API (npm run dev), seed workspace "Acme Design"
+Admin: rania@acme.design · Member: sam@acme.design
+
+TC-1  POST /invites as admin, new@acme.design, member        → 201 Created            PASS
+TC-2  POST /invites as member                                 → 403 FORBIDDEN          PASS
+TC-3  POST /invites with sam@acme.design (already a member)   → 409 ALREADY_MEMBER     PASS
+TC-4  POST /invites with "not-an-email"                       → 400 INVALID_EMAIL      PASS
+TC-5  Two POSTs, same email, 40 ms apart (double click)       → 201, 201               FAIL
+      expected: 201, then 409 ALREADY_INVITED
+      observed: GET /invites lists new2@acme.design twice; two emails queued
+TC-6  GET /invites as admin                                   → pending only, newest first   PASS
+
+Result: 5 passed, 1 failed (TC-5)

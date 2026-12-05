@@ -1,0 +1,5 @@
+{
+  "name": "quintgate",
+  "version": "1.0.0",
+  "description": "Builds features exactly to the business spec and the design, task by task on a feature branch, with a live Kanban board and five expert reviewers who must approve every task."
+}

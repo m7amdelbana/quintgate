@@ -1,0 +1,28 @@
+$ node --test test/*.test.js
+# exit 0 · 0.1s
+
+✔ a fresh invite is valid (0.3885ms)
+✔ an old invite is expired (0.061875ms)
+✔ a revoked invite looks expired (AC-5) (0.052625ms)
+✔ server codes map to the inline errors from Q-02 (0.348917ms)
+✔ unknown codes fall back to the generic error (0.0455ms)
+✔ expiry shows in the viewer's time zone (10.647875ms)
+✔ a valid invite adds the member once (1.256833ms)
+✔ an expired invite is refused (0.211041ms)
+✔ roles offered are admin and member (SF-3) (0.594458ms)
+✔ a removed member can be invited again (0.1015ms)
+✔ the subject names the workspace (0.341792ms)
+✔ an invite is valid for 7 days (1.694ms)
+✔ an invite expires at exactly 7 days (0.137625ms)
+✔ emails are stored lower-case (0.078875ms)
+✔ only the hash of the token is stored (0.128375ms)
+✔ finds members case-insensitively (0.411292ms)
+✔ removed members are not members (0.092ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.766458

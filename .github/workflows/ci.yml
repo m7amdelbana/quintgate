@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: End-to-end tests of the qg CLI and the skill package
+        run: npm test
+      - name: The example archive is up to date with the CLI
+        run: node -e "const b=require('./examples/invite-teammates/board.json'); if (b.schema !== 'quintgate/board@1' || b.feature.status !== 'archived') process.exit(1)"

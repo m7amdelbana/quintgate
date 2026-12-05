@@ -1,0 +1,3767 @@
+{
+  "schema": "quintgate/board@1",
+  "version": "1.0.0",
+  "rev": 125,
+  "createdAt": "2026-12-04T22:49:09.132Z",
+  "updatedAt": "2026-12-05T08:14:02.306Z",
+  "feature": {
+    "slug": "internet-speed-test-page",
+    "title": "Internet speed test page",
+    "status": "archived"
+  },
+  "repo": {
+    "name": "speed-test",
+    "branch": "feature/internet-speed-test-page",
+    "base": "main",
+    "baseSha": "e29256a435864cf4f68e93f77550a4d6806bd9c3"
+  },
+  "agent": {
+    "model": "Claude Opus 5.5",
+    "tool": "Claude Code"
+  },
+  "human": {
+    "id": "you",
+    "name": "Mohamed Elbana",
+    "role": "You · decide and sign off",
+    "color": "#0B0F17",
+    "human": true
+  },
+  "settings": {
+    "checks": [
+      "npm test"
+    ],
+    "wip": 1,
+    "maxRework": 3,
+    "autopilot": false,
+    "largeCommit": 400,
+    "hugeCommit": 1000
+  },
+  "brief": {
+    "goal": "Anyone can open one web page and find out how fast their internet connection really is,\non a screen that matches the provided design.",
+    "users": [
+      "A person checking their connection's speed in a browser, on a computer or a phone"
+    ],
+    "acceptance": [
+      {
+        "id": "AC-1",
+        "text": "A person who opens the page sees the Speed Test screen laid out as the design, without the avatar: the title, the gear and ring icons, the dial with its scale, the readout, the button, the info row and the dock.",
+        "source": "design; Q-04; Q-05"
+      },
+      {
+        "id": "AC-2",
+        "text": "Opening the page starts a test straight away: first download, then upload.",
+        "source": "Q-02"
+      },
+      {
+        "id": "AC-3",
+        "text": "While a test runs, the needle and the number follow the measured speed as it changes.",
+        "source": "request; design"
+      },
+      {
+        "id": "AC-4",
+        "text": "The arrow before the number shows what is being measured: ↓ while downloading, ↑ while uploading.",
+        "source": "design; Q-02"
+      },
+      {
+        "id": "AC-5",
+        "text": "Pressing Cancel while a test runs stops it straight away: the needle and the number stop following the test and no more test data is sent or received.",
+        "source": "design, the Cancel button"
+      },
+      {
+        "id": "AC-6",
+        "text": "When a test finishes, the download and the upload results stay on screen, and Test again, in place of Cancel, runs a new test.",
+        "source": "Q-02; assumption A-9"
+      },
+      {
+        "id": "AC-7",
+        "text": "After Cancel, the screen says the test was cancelled and offers Test again.",
+        "source": "assumption A-8"
+      },
+      {
+        "id": "AC-8",
+        "text": "When the test can't reach the test servers or the connection drops, the person sees that the test failed and can try again, and no speed is shown for the failed test.",
+        "source": "assumption A-6"
+      },
+      {
+        "id": "AC-9",
+        "text": "The info row shows the person's real public IP, their internet provider and their operating system.",
+        "source": "Q-03"
+      },
+      {
+        "id": "AC-10",
+        "text": "The gear, the ring and the dock icons look as in the design, do nothing when clicked, take no keyboard focus, and screen readers skip them.",
+        "source": "Q-04; Q-05"
+      },
+      {
+        "id": "AC-11",
+        "text": "On a phone-width screen (390 px), the whole screen fits the width: nothing overlaps and nothing scrolls sideways.",
+        "source": "assumption A-5"
+      }
+    ],
+    "facts": [
+      {
+        "id": "SF-1",
+        "text": "The title reads \"Speed Test\".",
+        "source": "design"
+      },
+      {
+        "id": "SF-2",
+        "text": "The dial's scale reads 0, 5, 10, 20, 50, 100, 200, evenly spaced from bottom left (0) to bottom right (200), 45° apart.",
+        "source": "design"
+      },
+      {
+        "id": "SF-3",
+        "text": "The unit under the number reads \"Mbps\".",
+        "source": "design"
+      },
+      {
+        "id": "SF-4",
+        "text": "The button reads \"Cancel\" while a test runs.",
+        "source": "design"
+      },
+      {
+        "id": "SF-5",
+        "text": "The button reads \"Test again\" after a test finishes or is cancelled.",
+        "source": "Q-02; assumption A-8"
+      },
+      {
+        "id": "SF-6",
+        "text": "A finished test shows \"↓ <download>\" and \"↑ <upload>\" side by side in the readout's place, each with \"Mbps\" under it.",
+        "source": "Q-02; assumption A-9"
+      },
+      {
+        "id": "SF-7",
+        "text": "A failed test reads \"Test failed\" in place of the number and \"Check your connection and try again.\" in place of the unit, and the button reads \"Try again\".",
+        "source": "assumption A-6"
+      },
+      {
+        "id": "SF-8",
+        "text": "A cancelled test reads \"Test cancelled\" in place of the number.",
+        "source": "assumption A-8"
+      },
+      {
+        "id": "SF-9",
+        "text": "Speeds of 10 Mbps and more show as whole numbers (\"85\"); below 10 they show one decimal (\"8.4\").",
+        "source": "the design's \"85\"; assumption A-7"
+      },
+      {
+        "id": "SF-10",
+        "text": "The info row reads \"IP:\", \"Provider:\" and \"OS:\", in that order, each label followed by its value, separated by thin vertical lines as designed. A value that can't be read shows \"–\".",
+        "source": "Q-03; design"
+      },
+      {
+        "id": "SF-11",
+        "text": "The operating system reads macOS, Windows, iOS, Android, ChromeOS or Linux.",
+        "source": "Q-03; design shows \"macOS\""
+      },
+      {
+        "id": "SF-12",
+        "text": "The test downloads from https://speed.cloudflare.com/__down and uploads to https://speed.cloudflare.com/__up; the IP and the provider come from https://speed.cloudflare.com/meta.",
+        "source": "Q-01"
+      },
+      {
+        "id": "SF-13",
+        "text": "Each direction measures for 10 seconds, or until 250 MB have moved, whichever comes first.",
+        "source": "assumption A-10"
+      }
+    ],
+    "outOfScope": [
+      "Signing in and accounts",
+      "The avatar from the design (removed at the human's request, Q-05)",
+      "Settings (the gear) and whatever the ring icon opens",
+      "The other tools in the dock",
+      "Detecting a VPN or a proxy",
+      "Choosing a test server or location",
+      "Ping, jitter, latency and packet loss",
+      "Saving, sharing or comparing results, and history",
+      "Dark mode and other languages",
+      "Hosting and deployment"
+    ],
+    "sources": [
+      {
+        "kind": "spec",
+        "label": "The request",
+        "ref": "\"build a small web page to internet speed\", in chat on 5 December 2026"
+      },
+      {
+        "kind": "design",
+        "label": "Speed Test screen, test running",
+        "ref": "docs/design/speed-test.png"
+      },
+      {
+        "kind": "api",
+        "label": "Cloudflare speed test endpoints (Q-01)",
+        "ref": "https://speed.cloudflare.com/__down, /__up and /meta"
+      },
+      {
+        "kind": "other",
+        "label": "Answers to Q-01 to Q-04",
+        "ref": "the board's Questions tab"
+      }
+    ],
+    "assumptions": [
+      "A-1: The design image is drawn at 2× (1616 × 1386 px), so the page uses half its pixel sizes: a card about 800 px wide.",
+      "A-2: Text uses the system font (SF Pro on Apple devices, Segoe UI on Windows, Roboto on Android), which is what the design shows.",
+      "A-3: The needle points at the live speed on the scale. Between two labels it moves evenly; above 200 Mbps it rests on 200 while the number shows the real speed. The design's needle (just past 50 for a reading of 85) is illustrative.",
+      "A-4: The darker ticks on the outer ring trail behind the needle and are darkest at the needle, as in the design.",
+      "A-5: On screens narrower than the design, the card fills the width, the dial shrinks to fit and the info row wraps. There is no phone design.",
+      "A-6: A failed test shows the message in SF-7 and a Try again button in the same style as Cancel. It never shows 0, which would look like a real result.",
+      "A-7: Below 10 Mbps a whole number hides too much (0.4 Mbps would read \"0\"), so slow speeds keep one decimal.",
+      "A-8: After Cancel the needle returns to 0 and the readout says the test was cancelled (SF-8), with Test again. Nothing measured before the cancel is shown.",
+      "A-9: There is no design for the finished screen, so it reuses the running readout's style twice, side by side, and the needle returns to 0.",
+      "A-10: Comparable speed tests measure each direction for about 10 seconds. The 250 MB cap keeps a test on a very fast connection from using gigabytes."
+    ],
+    "notes": "The design shows a single state: an upload in progress (↑ 85 Mbps) with Cancel. Comparable\nproducts (Speedtest, fast.com, Cloudflare's speed test) measure download first, then upload,\nand keep the result on screen with a way to run it again. Q-02 chose that pattern.\nCloudflare's /meta answers only when the request carries a Referer, which browsers send by\ndefault from an http(s) page; opened as a file, the page gets no IP or provider.\n\nThe human confirms these choices with the plan, because no source makes them: the wording of\nthe failed and cancelled screens (A-6, A-8), the finished layout (A-9), the phone layout\n(A-5) and the 10 s / 250 MB limit (A-10).\n\nWhile testing, the human asked to remove the design's avatar (Q-05: \"remove this image as not\npart i want\"). AC-1 and AC-10 no longer include it."
+  },
+  "plan": {
+    "version": 4,
+    "approvals": {
+      "elias": {
+        "verdict": "notes",
+        "version": 4,
+        "at": "2026-12-05T08:11:33.788Z",
+        "note": "Read v4 vs. F-29/F-30: avatar gone from T-04 what/AC 1/4/6, header layout stated (title centred, icons right). Sequencing, tests, endpoints sound."
+      },
+      "nora": {
+        "verdict": "notes",
+        "version": 4,
+        "at": "2026-12-05T08:11:33.875Z",
+        "note": "Every AC/SF maps to a task; avatar removed per Q-05, three-item info row per Q-03; out-of-scope explicit. Invented copy/limits must be quoted to human before build (F-09)."
+      },
+      "you": {
+        "verdict": "approve",
+        "version": 4,
+        "at": "2026-12-05T08:13:58.687Z",
+        "note": "Approved in chat: \"Approve\" (plan v4: T-04's card without the avatar, per Q-05)."
+      }
+    },
+    "approvedAt": "2026-12-05T08:13:58.687Z",
+    "findings": [
+      {
+        "id": "F-01",
+        "by": "elias",
+        "severity": "minor",
+        "where": "T-01",
+        "text": "The plan does not say how a 10 s / 250 MB download is made against __down. __down takes a bytes parameter, so say whether it is one large request or several chunked ones, and make the test cover that. The test for SF-13 and for cancel aborting the open request depends on it.",
+        "status": "answered",
+        "at": "2026-12-04T22:57:45.839Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T22:59:39.902Z",
+          "text": "Plan v2, T-01: each direction is a series of requests, first 100 kB, each next sized from the speed so far to last about a second (at most 50 MB), until 10 s or 250 MB. New acceptance check 5 covers it in tests."
+        }
+      },
+      {
+        "id": "F-02",
+        "by": "elias",
+        "severity": "minor",
+        "where": "T-02",
+        "text": "AC-1, AC-3 and AC-5 are checked only by hand in the browser. Add a small test that the app wiring (cancel, restart, and the cancelled state) works against a fake engine, so a regression in src/app.js fails npm test.",
+        "status": "answered",
+        "at": "2026-12-04T22:57:45.840Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T22:59:39.977Z",
+          "text": "Plan v2, T-02: the screen logic moves into src/controller.js, tested against a fake engine in test/controller.test.mjs (running, cancelled, restarted, late readings ignored). T-03 adds the finished and failed states to the same tests."
+        }
+      },
+      {
+        "id": "F-03",
+        "by": "elias",
+        "severity": "nit",
+        "where": "AC-3",
+        "text": "The design's needle at 85 sits near the 50 mark, and the plan calls it illustrative (A-3). Fine, but the reviewer of T-02 should compare the dial against A-3, not against the pixel position of the needle.",
+        "status": "answered",
+        "at": "2026-12-04T22:57:45.840Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T22:59:40.052Z",
+          "text": "Plan v2, T-02's description now says the needle follows A-3 and that the design's needle position at 85 is illustrative."
+        }
+      },
+      {
+        "id": "F-04",
+        "by": "nora",
+        "severity": "minor",
+        "where": "AC-6, SF-6",
+        "text": "Cites Q-02, but Q-02 only says auto-start, download then upload. Keeping both results on screen, side by side, with Test again is really assumption A-9, which has no design. Cite A-9 as well, or have the human confirm it.",
+        "status": "answered",
+        "at": "2026-12-04T22:57:47.289Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T22:59:40.127Z",
+          "text": "Brief: AC-6 now cites Q-02 and A-9. The finished layout is put to the human with the plan."
+        }
+      },
+      {
+        "id": "F-05",
+        "by": "nora",
+        "severity": "minor",
+        "where": "SF-13, A-10",
+        "text": "The 10 s / 250 MB cap is a behaviour limit that was never asked or confirmed. It is an assumption based on other tools. Put it to the human as a question or mark it as confirmed.",
+        "status": "answered",
+        "at": "2026-12-04T22:57:47.289Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T22:59:40.204Z",
+          "text": "The 10 s / 250 MB limit (A-10) is listed in the brief's notes as a choice the human confirms with the plan; it will be named in the approval question."
+        }
+      },
+      {
+        "id": "F-06",
+        "by": "nora",
+        "severity": "minor",
+        "where": "SF-7, A-6, A-8",
+        "text": "The wording for the failed and cancelled screens (Test failed, Check your connection and try again., Test cancelled, Try again) is invented, not from the design or an answer. Confirm it with the human.",
+        "status": "answered",
+        "at": "2026-12-04T22:57:47.289Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T22:59:40.279Z",
+          "text": "The failed and cancelled wording (A-6, A-8) is listed in the brief's notes for the human to confirm with the plan, quoted word for word in the approval question."
+        }
+      },
+      {
+        "id": "F-07",
+        "by": "nora",
+        "severity": "minor",
+        "where": "T-04 acceptance 5, A-5",
+        "text": "The 390 px narrow layout is a task criterion with no AC or SF behind it, so it is a behaviour nobody asked for. Add an AC for it, or drop it from T-04 and let the card scale only if the design needs that.",
+        "status": "answered",
+        "at": "2026-12-04T22:57:47.289Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T22:59:40.356Z",
+          "text": "Brief: new AC-11 (phone width, 390 px: nothing overlaps or scrolls sideways; source A-5). T-04 now serves AC-11."
+        }
+      },
+      {
+        "id": "F-08",
+        "by": "nora",
+        "severity": "nit",
+        "where": "SF-9",
+        "text": "The source says design, but the design shows only 85. The one-decimal rule below 10 comes from A-7, so cite A-7 alone.",
+        "status": "answered",
+        "at": "2026-12-04T22:57:47.289Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T22:59:40.433Z",
+          "text": "Brief: SF-9's source now reads: the design's \"85\"; assumption A-7."
+        }
+      },
+      {
+        "id": "F-09",
+        "by": "nora",
+        "severity": "minor",
+        "where": "AC-6, AC-7, AC-8, SF-7, SF-8, A-10",
+        "text": "Invented behaviour and copy (finished layout, Test cancelled, Test failed, Check your connection and try again., Try again, 10 s / 250 MB cap) has no design or answer behind it. Quote each word for word in the approval question and record the human's yes before building.",
+        "status": "answered",
+        "at": "2026-12-04T23:00:08.830Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T23:00:55.511Z",
+          "text": "Agreed. The approval question to the human quotes each one word for word: the finished layout (A-9), Test cancelled, Test failed, Check your connection and try again., Try again, and the 10 s / 250 MB limit. Building waits for their yes."
+        }
+      },
+      {
+        "id": "F-10",
+        "by": "nora",
+        "severity": "nit",
+        "where": "T-04 acceptance 4, AC-10",
+        "text": "Says the icons take no focus and screen readers skip them. AC-10 asks only that they do nothing when clicked; either add that to AC-10 or word the task as a simple consequence of inert decoration.",
+        "status": "answered",
+        "at": "2026-12-04T23:00:08.831Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T23:00:55.591Z",
+          "text": "Brief: AC-10 now says the icons do nothing when clicked, take no keyboard focus and screen readers skip them, which is what the human chose in Q-04."
+        }
+      },
+      {
+        "id": "F-11",
+        "by": "elias",
+        "severity": "minor",
+        "where": "T-03, T-04",
+        "text": "Both depend only on T-02 and both edit index.html, src/styles.css and src/app.js; run them in sequence (T-03 then T-04) or expect merge conflicts in the same files.",
+        "status": "answered",
+        "at": "2026-12-04T23:00:08.967Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T23:00:55.668Z",
+          "text": "Plan v3: T-04 now depends on T-03, so they run T-03 then T-04 (WIP 1 enforces one at a time as well)."
+        }
+      },
+      {
+        "id": "F-12",
+        "by": "elias",
+        "severity": "minor",
+        "where": "AC-10, T-04",
+        "text": "Inert icons (no focus, hidden from screen readers) are checked only by hand. Add a small test or markup check that the decorative icons carry aria-hidden and no tabindex/button/link.",
+        "status": "answered",
+        "at": "2026-12-04T23:00:08.968Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T23:00:55.748Z",
+          "text": "Plan v3, T-04: new test/markup.test.mjs checks that the icons are images hidden from screen readers with no link, button or tabindex; new acceptance check 6."
+        }
+      },
+      {
+        "id": "F-13",
+        "by": "elias",
+        "severity": "nit",
+        "where": "T-02, AC-3",
+        "text": "The design's needle at 85 sits near 50 while A-3 puts 85 about 76 degrees along; the T-02 reviewer should compare the dial to A-3 and dial.test.mjs, not the pixel position (restates F-03).",
+        "status": "answered",
+        "at": "2026-12-04T23:00:08.968Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T23:00:55.830Z",
+          "text": "Noted for T-02's review: the dial is checked against A-3 and test/dial.test.mjs, not the design's needle pixels. It is in T-02's description."
+        }
+      },
+      {
+        "id": "F-14",
+        "by": "nora",
+        "severity": "minor",
+        "where": "AC-7, A-8",
+        "text": "AC-7 says only that the screen says cancelled and offers Test again. The needle returning to 0 is in A-8 and T-02 check 4 but in no AC. Add it to AC-7 so it is a stated requirement.",
+        "status": "answered",
+        "at": "2026-12-04T23:01:14.506Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T23:02:04.108Z",
+          "text": "The needle returning to 0 after Cancel (A-8) is quoted in the human's approval question; T-02 check 4 and the controller tests cover it."
+        }
+      },
+      {
+        "id": "F-15",
+        "by": "nora",
+        "severity": "minor",
+        "where": "A-3, AC-3",
+        "text": "Needle resting on 200 above 200 Mbps and even spacing between labels are unconfirmed behaviour (the design shows 85 near 50). Include them in the human's approval question, or state them in AC-3.",
+        "status": "answered",
+        "at": "2026-12-04T23:01:14.507Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T23:02:04.185Z",
+          "text": "A-3 (even movement between labels, resting on 200 above 200 Mbps) is quoted in the human's approval question; test/dial.test.mjs covers both."
+        }
+      },
+      {
+        "id": "F-16",
+        "by": "nora",
+        "severity": "nit",
+        "where": "SF-10, T-04",
+        "text": "The design has four info items (VPN IP, Proxy, Provider, OS) and the plan shows three. This follows Q-03, but cite Q-03 explicitly in AC-1 so reviewers do not flag the missing VPN IP and Proxy as a design mismatch.",
+        "status": "answered",
+        "at": "2026-12-04T23:01:14.507Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T23:02:04.261Z",
+          "text": "Q-03 is the decision of record for the three-item info row (SF-10 cites it); T-04's reviewers compare the row against Q-03, not the design's four sample items."
+        }
+      },
+      {
+        "id": "F-17",
+        "by": "elias",
+        "severity": "minor",
+        "where": "SF-9, T-02",
+        "text": "The rounding rule has an edge. 9.96 Mbps rounds to one decimal as 10.0, but the rule says 10 and over is a whole number. State whether the choice is made before or after rounding, and add a dial or readout test for 9.96 and 9.95 (expected 10) so the format never shows 10.0.",
+        "status": "answered",
+        "at": "2026-12-04T23:01:15.422Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T23:02:04.337Z",
+          "text": "T-02: the speed is rounded to one decimal first and the whole-number rule applies to the rounded value, so 9.96 reads 10 and 9.94 reads 9.9; test/readout.test.mjs gets 9.94, 9.95, 9.96 and 10."
+        }
+      },
+      {
+        "id": "F-18",
+        "by": "elias",
+        "severity": "minor",
+        "where": "T-01, AC-8",
+        "text": "AC-8 covers a dropped connection, but a stalled request (no error, no data) is not covered. Add a stall timeout, or say that the 10 s cap also ends a stalled direction and what it reports (for example failed when no bytes have moved), with a test.",
+        "status": "answered",
+        "at": "2026-12-04T23:01:15.423Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T23:02:04.412Z",
+          "text": "T-01: the 10 s limit also ends a stalled request (the engine aborts it); a direction that moved no data in that time ends the test as failed, never 0. A stall test goes in test/speedtest.test.mjs."
+        }
+      },
+      {
+        "id": "F-19",
+        "by": "elias",
+        "severity": "nit",
+        "where": "T-04 acceptance 3",
+        "text": "The check that the info row shows a dash when the IP or the provider can't be read has no failing-fetch case spelled out in test/info.test.mjs. Add one (fetch rejects, non-OK status, missing field) so the dash behaviour is tested.",
+        "status": "answered",
+        "at": "2026-12-04T23:01:15.423Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-04T23:02:04.492Z",
+          "text": "T-04: test/info.test.mjs will cover fetch rejecting, a non-OK status and a missing field, each giving –."
+        }
+      },
+      {
+        "id": "F-29",
+        "by": "elias",
+        "severity": "major",
+        "where": "T-04",
+        "text": "T-04's what ('The avatar, the title, the gear...'), acceptance 1 ('the avatar, the title...'), acceptance 4 ('Given the avatar, the gear...') and acceptance 6 (markup test covers 'avatar') still include the avatar, and assets/* implies cutting it from the design. This contradicts AC-1, AC-10 and Out of scope (Q-05), so a builder following the task ships the avatar the human removed. Fixed: drop the avatar from all four places and from the icons cut into assets/, so the markup test checks only gear, ring and dock icons.",
+        "status": "answered",
+        "at": "2026-12-05T05:09:37.411Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-05T08:11:52.086Z",
+          "text": "Plan v4: T-04's what and acceptance 1, 4 and 6 no longer build or test the avatar (Q-05)."
+        }
+      },
+      {
+        "id": "F-30",
+        "by": "elias",
+        "severity": "minor",
+        "where": "AC-1",
+        "text": "With the avatar gone the header's layout is unstated: does the title keep its designed position, or move to the left edge or stay centred? Say so in T-04 so the comparison against the design has a defined answer (and the phone layout in AC-11 for the header row).",
+        "status": "answered",
+        "at": "2026-12-05T05:09:37.411Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-05T08:11:52.251Z",
+          "text": "Plan v4, T-04 acceptance 1: title centred, gear and ring at the right, as designed."
+        }
+      },
+      {
+        "id": "F-31",
+        "by": "nora",
+        "severity": "major",
+        "where": "T-04",
+        "text": "T-04 still builds the avatar, against Q-05 ('remove this image as not part i want'), AC-1 ('without the avatar') and Out of scope. Its 'what' says 'The avatar, the title, the gear and the ring at the top', acceptance 1 says 'the avatar, the title Speed Test, the gear and the ring sit at the top', acceptance 4 says 'Given the avatar, the gear...', acceptance 6 and 'what' say avatar icons are checked as images, and the 'icons cut from the design image into assets/' wording implies cutting the avatar. Fixed: delete every avatar mention from T-04 (what, acceptance 1, 4, 6, how to test 2), so a reviewer cannot demand it.",
+        "status": "answered",
+        "at": "2026-12-05T05:09:39.280Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-05T08:11:52.168Z",
+          "text": "Plan v4: T-04 no longer builds the avatar; commit da61697 removed it, with a markup test."
+        }
+      },
+      {
+        "id": "F-32",
+        "by": "nora",
+        "severity": "minor",
+        "where": "AC-1, T-04",
+        "text": "With the avatar gone the plan does not say where the header's title and the gear and ring sit. The design centres the title with gear and ring at the right. Say that the title stays centred and the icons stay at the right, so the empty left corner is not read as a mismatch.",
+        "status": "answered",
+        "at": "2026-12-05T05:09:39.281Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-05T08:11:52.333Z",
+          "text": "Plan v4, T-04 acceptance 1: title centred, gear and ring at the right, as designed."
+        }
+      },
+      {
+        "id": "F-33",
+        "by": "elias",
+        "severity": "minor",
+        "where": "T-01",
+        "text": "F-18's reply promised a stall rule, but T-01's text and acceptance have none → add: 10 s also ends a stalled request, zero bytes moved = failed (never 0), with a test in test/speedtest.test.mjs",
+        "status": "answered",
+        "at": "2026-12-05T08:11:33.787Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-05T08:11:52.411Z",
+          "text": "Built and tested in T-01: test/speedtest.test.mjs 'a request that stalls with no data ends at 10 s as failed, never as 0'. T-01 is done, so its card stays."
+        }
+      },
+      {
+        "id": "F-34",
+        "by": "nora",
+        "severity": "minor",
+        "where": "AC-7",
+        "text": "Needle returning to 0 after Cancel (A-8) is still in no AC → add it to AC-7 or keep it quoted in the human approval question",
+        "status": "answered",
+        "at": "2026-12-05T08:11:33.874Z",
+        "plan": true,
+        "reply": {
+          "by": "ada",
+          "at": "2026-12-05T08:11:52.489Z",
+          "text": "A-8 (needle back to 0 after Cancel) is in the human's plan approval question, quoted; T-02 check 4 and the controller tests cover it."
+        }
+      }
+    ]
+  },
+  "team": [
+    {
+      "id": "ada",
+      "name": "Ada",
+      "role": "Developer",
+      "gate": "build",
+      "plan": false,
+      "icon": "code",
+      "color": "#3D7BFA",
+      "motto": "Small commits. Honest notes. No surprises.",
+      "checks": [
+        "Reads the code around the change before writing any",
+        "Smallest diff that meets every acceptance criterion",
+        "Tests ship in the same commit as the code",
+        "One task, one commit, inside its scope",
+        "Answers every finding with a fix or with evidence"
+      ],
+      "avatar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkFkYSwgRGV2ZWxvcGVyIj4KICA8dGl0bGU+QWRhLCBEZXZlbG9wZXI8L3RpdGxlPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U2RUVGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0I0Q0JGRiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImhhbG8iIGN4PSIuNSIgY3k9Ii40NCIgcj0iLjQ2Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InRvcCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNEN0JGQSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzIzNTNENCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImhhaXIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzQjI1MTkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxRjEyMEIiLz48L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0idXJsKCNiZykiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU0IiByPSI1MiIgZmlsbD0idXJsKCNoYWxvKSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTYiIHI9IjQ1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTYiIHI9IjU3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMjgiLz4KICA8Zz4KICAgIDxwYXRoIGQ9Ik0zOSA0OGMtNSAxNi02IDMzLTIgNDUgMyA1IDEwIDUgMTMgMWwxLTIxYy02LTMtMTAtMTAtMTAuNS0xOXoiIGZpbGw9InVybCgjaGFpcikiLz4KICAgIDxwYXRoIGQ9Ik04MSA0OGM1IDE2IDYgMzMgMiA0NS0zIDUtMTAgNS0xMyAxbC0xLTIxYzYtMyAxMC0xMCAxMC41LTE5eiIgZmlsbD0idXJsKCNoYWlyKSIvPgogICAgPHBhdGggZD0iTTEyIDEyNEMxNCAxMDEgMzMgODkgNjAgODlzNDYgMTIgNDggMzV6IiBmaWxsPSJ1cmwoI3RvcCkiLz4KICAgIDxwYXRoIGQ9Ik00NSA5MWM0IDkgMjYgOSAzMCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxQzQ5QzIiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNNTEuNSAxMDRsLTUgNCA1IDRNNjguNSAxMDRsNSA0LTUgNE02MiAxMDJsLTQgMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0UwRUFGRiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgPHBhdGggZD0iTTUyIDcwaDE2djE2YzAgNi0xNiA2LTE2IDB6IiBmaWxsPSIjQ0I4QTYyIi8+CiAgICA8cGF0aCBkPSJNNTIgNzRjNC41IDUgMTEuNSA1IDE2IDB2NmMtNC41IDQuNC0xMS41IDQuNC0xNiAweiIgZmlsbD0iI0E4NkE0NSIgb3BhY2l0eT0iLjU1Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNjAiIGN5PSI1NSIgcng9IjIxIiByeT0iMjQiIGZpbGw9IiNFNkE3N0YiLz4KICAgIDxlbGxpcHNlIGN4PSIzOS42IiBjeT0iNTciIHJ4PSIzLjYiIHJ5PSI1LjIiIGZpbGw9IiNENjkzNkIiLz48ZWxsaXBzZSBjeD0iODAuNCIgY3k9IjU3IiByeD0iMy42IiByeT0iNS4yIiBmaWxsPSIjRDY5MzZCIi8+CiAgICA8cGF0aCBkPSJNMzguNSA1NkMzNiAzNyA0NyAyNyA2MSAyN2MxNCAwIDI0IDkgMjEuNSAyOS0yLTgtNi0xMy0xMS0xNS41LTUgNC0xNiA1LTI0IDMtNCAzLTcuNSA3LjUtOSAxMi41eiIgZmlsbD0idXJsKCNoYWlyKSIvPgogICAgPHBhdGggZD0iTTQ4IDM2YzUtNSAxNC03IDIyLTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4yIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNMzMuNSA1OEMzMSAxNyA4OSAxNyA4Ni41IDU4IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNDE3MUYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cmVjdCB4PSIyOSIgeT0iNTAiIHdpZHRoPSIxMC41IiBoZWlnaHQ9IjE3IiByeD0iNS4yIiBmaWxsPSIjMTQxNzFGIi8+PHJlY3QgeD0iODAuNSIgeT0iNTAiIHdpZHRoPSIxMC41IiBoZWlnaHQ9IjE3IiByeD0iNS4yIiBmaWxsPSIjMTQxNzFGIi8+CiAgICA8cmVjdCB4PSIzMS42IiB5PSI1My41IiB3aWR0aD0iMyIgaGVpZ2h0PSIxMCIgcng9IjEuNSIgZmlsbD0iIzZFQTJGRiIvPjxyZWN0IHg9Ijg1LjQiIHk9IjUzLjUiIHdpZHRoPSIzIiBoZWlnaHQ9IjEwIiByeD0iMS41IiBmaWxsPSIjNkVBMkZGIi8+CiAgICA8cGF0aCBkPSJNNDguNiA1MS4ycTQtMi4zIDcuNi0uNE02My44IDUwLjhxMy42LTEuOSA3LjYuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkExQTEyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPGVsbGlwc2UgY3g9IjUyLjUiIGN5PSI1Ny4yIiByeD0iMi41IiByeT0iMi45IiBmaWxsPSIjMTcxMjBGIi8+PGVsbGlwc2UgY3g9IjY3LjUiIGN5PSI1Ny4yIiByeD0iMi41IiByeT0iMi45IiBmaWxsPSIjMTcxMjBGIi8+CiAgICA8Y2lyY2xlIGN4PSI1My40IiBjeT0iNTYuMSIgcj0iLjkiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI2OC40IiBjeT0iNTYuMSIgcj0iLjkiIGZpbGw9IiNmZmYiLz4KICAgIDxwYXRoIGQ9Ik02MCA1OS44cS0yLjEgNCAuOCA0LjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0I0NzE0QyIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPGNpcmNsZSBjeD0iNDcuNiIgY3k9IjY0LjYiIHI9IjMuNiIgZmlsbD0iI0YyNkI1QiIgb3BhY2l0eT0iLjMiLz48Y2lyY2xlIGN4PSI3Mi40IiBjeT0iNjQuNiIgcj0iMy42IiBmaWxsPSIjRjI2QjVCIiBvcGFjaXR5PSIuMyIvPgogICAgPHBhdGggZD0iTTQ3LjYgNTYuMmwtMS42LTFNNzIuNCA1Ni4ybDEuNi0xIiBzdHJva2U9IiMxNzEyMEYiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik01NC41IDY4LjRxNS41IDQuNiAxMSAwIiBmaWxsPSJub25lIiBzdHJva2U9IiM5QTM1MjciIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPgo=",
+      "file": ".quintgate/kit/team/ada.md"
+    },
+    {
+      "id": "elias",
+      "name": "Elias",
+      "role": "Engineering Manager",
+      "gate": "review",
+      "plan": true,
+      "icon": "merge",
+      "color": "#7552FA",
+      "motto": "If I can't review it in ten minutes, it's two tasks.",
+      "checks": [
+        "The diff does the task, the whole task, and nothing else",
+        "Follows the codebase's own conventions, not new ones",
+        "Old behaviour still works for every caller",
+        "Tests prove the criteria and would fail without the change",
+        "Simple enough for a new teammate to own tomorrow"
+      ],
+      "avatar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkVsaWFzLCBFbmdpbmVlcmluZyBNYW5hZ2VyIj4KICA8dGl0bGU+RWxpYXMsIEVuZ2luZWVyaW5nIE1hbmFnZXI8L3RpdGxlPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0VFRTlGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0NEQkZGRiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImhhbG8iIGN4PSIuNSIgY3k9Ii40NCIgcj0iLjQ2Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InRvcCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzc1NTJGQSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzU1MzFERiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImhhaXIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1QTQwMzAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzRTJCMUYiLz48L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0idXJsKCNiZykiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU0IiByPSI1MiIgZmlsbD0idXJsKCNoYWxvKSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTYiIHI9IjQ1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTYiIHI9IjU3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMjgiLz4KICA8Zz4KICAgIDxwYXRoIGQ9Ik0xMiAxMjRDMTQgMTAxIDMzIDg5IDYwIDg5czQ2IDEyIDQ4IDM1eiIgZmlsbD0idXJsKCN0b3ApIi8+CiAgICA8cGF0aCBkPSJNNTAgODhsMTAgMTIgMTAtMTIiIGZpbGw9IiNGNkYzRkYiLz48cGF0aCBkPSJNNTAgODhsMTAgMTItNyA0ek03MCA4OGwtMTAgMTIgNyA0eiIgZmlsbD0iI0U3RTFGRiIvPgogICAgPHBhdGggZD0iTTYwIDEwMHYyNCIgc3Ryb2tlPSIjNEEyOEM5IiBzdHJva2Utd2lkdGg9IjIiLz4KICAgIDxwYXRoIGQ9Ik01MiA2OWgxNnYxN2MwIDYtMTYgNi0xNiAweiIgZmlsbD0iI0RFQTc4NyIvPgogICAgPHBhdGggZD0iTTUyIDczYzQuNSA1IDExLjUgNSAxNiAwdjZjLTQuNSA0LjQtMTEuNSA0LjQtMTYgMHoiIGZpbGw9IiNDMDg1NjYiIG9wYWNpdHk9Ii41Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNjAiIGN5PSI1NSIgcng9IjIxIiByeT0iMjQiIGZpbGw9IiNGM0M4QTgiLz4KICAgIDxlbGxpcHNlIGN4PSIzOS42IiBjeT0iNTciIHJ4PSIzLjYiIHJ5PSI1LjIiIGZpbGw9IiNFNkIzOTIiLz48ZWxsaXBzZSBjeD0iODAuNCIgY3k9IjU3IiByeD0iMy42IiByeT0iNS4yIiBmaWxsPSIjRTZCMzkyIi8+CiAgICA8cGF0aCBkPSJNMzkgNTJjLTEtMTUgOS0yNCAyMS41LTI0IDEyIDAgMjIgOCAyMC41IDI0LTIuNS03LTctMTEtMTMtMTIuNS01IDMtMTQgMy41LTIxIDEuNS0zLjUgMi42LTYuNCA2LjMtOCAxMXoiIGZpbGw9InVybCgjaGFpcikiLz4KICAgIDxwYXRoIGQ9Ik01NS41IDMwLjVjLTIgMy44LTIuMiA3LjItMS41IDEwIiBmaWxsPSJub25lIiBzdHJva2U9IiM2RTUxM0QiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik02MiAzMWM1LS42IDExIDEuNCAxNCA1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik0zOS41IDU4YzAgMTUgOC41IDI1IDIwLjUgMjVzMjAuNS0xMCAyMC41LTI1Yy0yIDYuNS01LjYgMTAuMi0xMCAxMS40LTMtMy4yLTE3LjgtMy4yLTIxIDAtNC40LTEuMi04LTQuOS0xMC0xMS40eiIgZmlsbD0idXJsKCNoYWlyKSIvPgogICAgPHBhdGggZD0iTTUyLjUgNjcuNmMzLTIuNiAxMi0yLjYgMTUgMC0zIDEuNS0xMiAxLjUtMTUgMHoiIGZpbGw9IiMzQjJBMUYiLz4KICAgIDxwYXRoIGQ9Ik01NS4yIDcwLjZxNC44IDMuNiA5LjYgMHEtNC44IDEuNi05LjYgMHoiIGZpbGw9IiNDNDZBNTYiLz4KICAgIDxwYXRoIGQ9Ik00OC41IDUwLjRxMy44LTEuOCA3LjQtLjJNNjQuMSA1MC4ycTMuNi0xLjYgNy40LjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNCMkExRiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxlbGxpcHNlIGN4PSI1Mi40IiBjeT0iNTYuOCIgcng9IjIuMSIgcnk9IjIuNSIgZmlsbD0iIzE3MTIwRiIvPjxlbGxpcHNlIGN4PSI2Ny42IiBjeT0iNTYuOCIgcng9IjIuMSIgcnk9IjIuNSIgZmlsbD0iIzE3MTIwRiIvPgogICAgPGNpcmNsZSBjeD0iNTMuMiIgY3k9IjU1LjkiIHI9Ii43NSIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjY4LjQiIGN5PSI1NS45IiByPSIuNzUiIGZpbGw9IiNmZmYiLz4KICAgIDxjaXJjbGUgY3g9IjUyLjQiIGN5PSI1Ni44IiByPSI2LjYiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iLjE2IiBzdHJva2U9IiMxQjFGMkEiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjY3LjYiIGN5PSI1Ni44IiByPSI2LjYiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iLjE2IiBzdHJva2U9IiMxQjFGMkEiIHN0cm9rZS13aWR0aD0iMiIvPgogICAgPHBhdGggZD0iTTU4LjYgNTZxMS40LTEuNSAyLjggME00NS44IDU1LjZsLTUuNi0xLjRNNzQuMiA1NS42bDUuNi0xLjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFCMUYyQSIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPHBhdGggZD0iTTYwIDU5LjVxLTIgMy42LjcgNC4xIiBmaWxsPSJub25lIiBzdHJva2U9IiNDOThENkIiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPgo=",
+      "file": ".quintgate/kit/team/elias.md"
+    },
+    {
+      "id": "viktor",
+      "name": "Viktor",
+      "role": "Security Engineer",
+      "gate": "review",
+      "plan": false,
+      "icon": "shield",
+      "color": "#FF5A36",
+      "motto": "Every input is hostile until proven otherwise.",
+      "checks": [
+        "Who can call this, and can they reach someone else's data?",
+        "Every input validated at the boundary, every output encoded",
+        "No secrets in code, logs, URLs or client bundles",
+        "Abuse paths rate-limited; tokens single-use and expiring",
+        "Destructive actions re-confirmed and audited"
+      ],
+      "avatar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlZpa3RvciwgU2VjdXJpdHkgRW5naW5lZXIiPgogIDx0aXRsZT5WaWt0b3IsIFNlY3VyaXR5IEVuZ2luZWVyPC90aXRsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkVBRTIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRkJGQTgiLz48L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJoYWxvIiBjeD0iLjUiIGN5PSIuNDQiIHI9Ii40NiI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9Ii44Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJ0b3AiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyNjJDM0EiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxNjFBMjQiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJoYWlyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMkYyQjI5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUUxQjE5Ii8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIGZpbGw9InVybCgjYmcpIi8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI1NCIgcj0iNTIiIGZpbGw9InVybCgjaGFsbykiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU2IiByPSI0NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjUiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU2IiByPSI1NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjI4Ii8+CiAgPGc+CiAgICA8cGF0aCBkPSJNMTAgMTI0YzItMjUgMjAtMzcgNTAtMzdzNDggMTIgNTAgMzd6IiBmaWxsPSJ1cmwoI3RvcCkiLz4KICAgIDxwYXRoIGQ9Ik0zMCA3NGMtMy0zMCAxMS01MCAzMC01MHMzMyAyMCAzMCA1MGMtMSA5LTUgMTYtMTAgMjBINDBjLTUtNC05LTExLTEwLTIweiIgZmlsbD0iIzJBMzI0MiIvPgogICAgPHBhdGggZD0iTTM2IDcyYy0yLTI0IDktNDAgMjQtNDBzMjYgMTYgMjQgNDBjLTEgNy00IDEyLTggMTVINDRjLTQtMy03LTgtOC0xNXoiIGZpbGw9IiMxMTE0MUMiLz4KICAgIDxwYXRoIGQ9Ik00MCAyOGM1LTMgMTItNCAyMC00IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik01MiA3MGgxNnYxNmMwIDYtMTYgNi0xNiAweiIgZmlsbD0iI0RGQUI4QyIvPgogICAgPGVsbGlwc2UgY3g9IjYwIiBjeT0iNTYiIHJ4PSIxOS41IiByeT0iMjIuNSIgZmlsbD0iI0Y0Q0ZCMiIvPgogICAgPHBhdGggZD0iTTQxIDUwYzMtOSAxMC0xNCAxOS0xNHMxNiA1IDE5IDE0Yy01LTQuNS0xMS02LjMtMTktNi4zUzQ2IDQ1LjUgNDEgNTB6IiBmaWxsPSJ1cmwoI2hhaXIpIi8+CiAgICA8cGF0aCBkPSJNNDIuNSA2MmMxLjUgMTAgOC41IDE2LjUgMTcuNSAxNi41Uzc2IDcyIDc3LjUgNjJjLTIuNSA1LTYgOC4yLTEwIDkuMi0yLjUtMi0xMi41LTItMTUgMC00LTEtNy41LTQuMi0xMC05LjJ6IiBmaWxsPSIjNkI1RTU3IiBvcGFjaXR5PSIuMjYiLz4KICAgIDxwYXRoIGQ9Ik00OC42IDUyLjZsNy40LS42TTY0IDUybDcuNC42IiBmaWxsPSJub25lIiBzdHJva2U9IiMyRjJCMjkiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxlbGxpcHNlIGN4PSI1Mi42IiBjeT0iNTcuNiIgcng9IjIuMiIgcnk9IjIuNSIgZmlsbD0iIzE3MTIwRiIvPjxlbGxpcHNlIGN4PSI2Ny40IiBjeT0iNTcuNiIgcng9IjIuMiIgcnk9IjIuNSIgZmlsbD0iIzE3MTIwRiIvPgogICAgPGNpcmNsZSBjeD0iNTMuNCIgY3k9IjU2LjciIHI9Ii43NSIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjY4LjIiIGN5PSI1Ni43IiByPSIuNzUiIGZpbGw9IiNmZmYiLz4KICAgIDxwYXRoIGQ9Ik02MCA2MHEtMiAzLjYuNyA0LjEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0M4OTU3QSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPHBhdGggZD0iTTU0LjUgNjkuMnE2IDIuNiAxMS41LTEuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODYzNzJBIiBzdHJva2Utd2lkdGg9IjIuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNNTIgODdsLTEuNCAxOE02OCA4N2wxLjQgMTgiIHN0cm9rZT0iI0U3RTlFRSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxjaXJjbGUgY3g9IjUwLjUiIGN5PSIxMDYiIHI9IjIiIGZpbGw9IiNFN0U5RUUiLz48Y2lyY2xlIGN4PSI2OS41IiBjeT0iMTA2IiByPSIyIiBmaWxsPSIjRTdFOUVFIi8+CiAgICA8cGF0aCBkPSJNNzUgOTZsNy0yLjYgNyAyLjZ2NS40YzAgNC44LTMuMiA4LjItNyA5LjYtMy44LTEuNC03LTQuOC03LTkuNnoiIGZpbGw9IiNGRjVBMzYiLz4KICAgIDxwYXRoIGQ9Ik03OC44IDEwMS44bDIuMyAyLjMgNC40LTQuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPC9nPgo8L3N2Zz4K",
+      "file": ".quintgate/kit/team/viktor.md"
+    },
+    {
+      "id": "grace",
+      "name": "Grace",
+      "role": "QA Engineer",
+      "gate": "qa",
+      "plan": false,
+      "icon": "flask",
+      "color": "#F2A100",
+      "motto": "If it isn't tested, it's a rumour.",
+      "checks": [
+        "Every acceptance criterion run as a real test, with evidence",
+        "Edge, negative and permission cases, not just the happy path",
+        "The whole existing suite still passes",
+        "Loading, empty, error and offline states behave",
+        "A how-to-test a human can follow in five minutes"
+      ],
+      "avatar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkdyYWNlLCBRQSBFbmdpbmVlciI+CiAgPHRpdGxlPkdyYWNlLCBRQSBFbmdpbmVlcjwvdGl0bGU+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGNEQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkZEODc3Ii8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iaGFsbyIgY3g9Ii41IiBjeT0iLjQ0IiByPSIuNDYiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIuOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idG9wIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRDk3MzBBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQjI1ODA1Ii8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iaGFpciIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJBMUUxQSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzE1MEUwQyIvPjwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTQiIHI9IjUyIiBmaWxsPSJ1cmwoI2hhbG8pIi8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI1NiIgcj0iNDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii41Ii8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI1NiIgcj0iNTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4yOCIvPgogIDxnIGZpbGw9InVybCgjaGFpcikiPgogICAgPGNpcmNsZSBjeD0iNDEiIGN5PSI0MCIgcj0iMTMiLz48Y2lyY2xlIGN4PSI1MiIgY3k9IjI4IiByPSIxMy41Ii8+PGNpcmNsZSBjeD0iNjYiIGN5PSIyNiIgcj0iMTMuNSIvPgogICAgPGNpcmNsZSBjeD0iNzkiIGN5PSIzNCIgcj0iMTMiLz48Y2lyY2xlIGN4PSI4NiIgY3k9IjQ4IiByPSIxMiIvPjxjaXJjbGUgY3g9IjM0IiBjeT0iNTMiIHI9IjExLjUiLz4KICAgIDxjaXJjbGUgY3g9Ijg3IiBjeT0iNjIiIHI9IjEwLjUiLz48Y2lyY2xlIGN4PSIzNSIgY3k9IjY2IiByPSI5LjUiLz48Y2lyY2xlIGN4PSI4NCIgY3k9IjczIiByPSI4LjUiLz48Y2lyY2xlIGN4PSIzOCIgY3k9Ijc2IiByPSI3LjUiLz4KICA8L2c+CiAgPGc+CiAgICA8cGF0aCBkPSJNNTggMThjNi0xIDEyIDAgMTYgM000NCAyN2MzLTMgNi00IDktNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjE2IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNMTIgMTI0QzE0IDEwMSAzMyA4OSA2MCA4OXM0NiAxMiA0OCAzNXoiIGZpbGw9InVybCgjdG9wKSIvPgogICAgPHBhdGggZD0iTTQ3IDkwYzUgNyAyMSA3IDI2IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzkyNDQwNCIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPGNpcmNsZSBjeD0iNDIiIGN5PSIxMDQiIHI9IjQuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGMUNGIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik00NS40IDEwNy40bDQgNCIgc3Ryb2tlPSIjRkZGMUNGIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNNTIgNzBoMTZ2MTZjMCA2LTE2IDYtMTYgMHoiIGZpbGw9IiM3QzRCMkYiLz4KICAgIDxwYXRoIGQ9Ik01MiA3NGM0LjUgNSAxMS41IDUgMTYgMHY2Yy00LjUgNC40LTExLjUgNC40LTE2IDB6IiBmaWxsPSIjNUUzNjIwIiBvcGFjaXR5PSIuNTUiLz4KICAgIDxlbGxpcHNlIGN4PSI2MCIgY3k9IjU2IiByeD0iMjAiIHJ5PSIyMyIgZmlsbD0iIzhGNUIzQyIvPgogICAgPGcgZmlsbD0idXJsKCNoYWlyKSI+PGNpcmNsZSBjeD0iNDciIGN5PSIzNiIgcj0iNyIvPjxjaXJjbGUgY3g9IjU2IiBjeT0iMzMiIHI9IjciLz48Y2lyY2xlIGN4PSI2NSIgY3k9IjMzIiByPSI3Ii8+PGNpcmNsZSBjeD0iNzMuNSIgY3k9IjM2LjUiIHI9IjYuNSIvPjwvZz4KICAgIDxjaXJjbGUgY3g9IjQwLjgiIGN5PSI2Ni41IiByPSIzIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkIyMUMiIHN0cm9rZS13aWR0aD0iMS43Ii8+PGNpcmNsZSBjeD0iNzkuMiIgY3k9IjY2LjUiIHI9IjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGQjIxQyIgc3Ryb2tlLXdpZHRoPSIxLjciLz4KICAgIDxwYXRoIGQ9Ik00OC42IDUxcTQtMi40IDcuNi0uNk02My44IDUwLjRxMy42LTEuOCA3LjYuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUExMjEwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPGVsbGlwc2UgY3g9IjUyLjUiIGN5PSI1NyIgcng9IjIuNCIgcnk9IjIuOCIgZmlsbD0iIzEyMEMwQSIvPjxlbGxpcHNlIGN4PSI2Ny41IiBjeT0iNTciIHJ4PSIyLjQiIHJ5PSIyLjgiIGZpbGw9IiMxMjBDMEEiLz4KICAgIDxjaXJjbGUgY3g9IjUzLjQiIGN5PSI1NiIgcj0iLjg1IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iNjguNCIgY3k9IjU2IiByPSIuODUiIGZpbGw9IiNmZmYiLz4KICAgIDxwYXRoIGQ9Ik02MCA1OS42cS0yLjIgMy44LjggNC40IiBmaWxsPSJub25lIiBzdHJva2U9IiM2RjQzMjkiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik01Mi44IDY3LjJxNy4yIDkuNiAxNC40IDBxLTcuMiAyLjQtMTQuNCAweiIgZmlsbD0iIzNGMUQxMiIvPgogICAgPHBhdGggZD0iTTU0LjQgNjcuOXE1LjYgMS45IDExLjIgMGwtLjUgMS41cS01LjEgMS42LTEwLjIgMHoiIGZpbGw9IiNmZmYiLz4KICA8L2c+Cjwvc3ZnPgo=",
+      "file": ".quintgate/kit/team/grace.md"
+    },
+    {
+      "id": "mike",
+      "name": "Mike",
+      "role": "UI Designer",
+      "gate": "design",
+      "plan": false,
+      "icon": "pen",
+      "color": "#EC4899",
+      "motto": "Close enough is a different design.",
+      "checks": [
+        "Matches the design reference, measured, not eyeballed",
+        "Design-system tokens and components only, no raw values",
+        "Every state: loading, empty, error, disabled, long text",
+        "Three widths, both themes, right-to-left when supported",
+        "Exact copy, visible focus, accessible names"
+      ],
+      "avatar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Ik1pa2UsIFVJIERlc2lnbmVyIj4KICA8dGl0bGU+TWlrZSwgVUkgRGVzaWduZXI8L3RpdGxlPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRThGMyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGQkNEQyIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImhhbG8iIGN4PSIuNSIgY3k9Ii40NCIgcj0iLjQ2Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InRvcCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzIyMjIyQSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEyMTIxNyIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImhhaXIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzQTI4MUUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMjE2MEYiLz48L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0idXJsKCNiZykiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU0IiByPSI1MiIgZmlsbD0idXJsKCNoYWxvKSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTYiIHI9IjQ1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTYiIHI9IjU3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMjgiLz4KICA8Zz4KICAgIDxwYXRoIGQ9Ik0xMiAxMjRDMTQgMTAxIDMzIDg5IDYwIDg5czQ2IDEyIDQ4IDM1eiIgZmlsbD0idXJsKCN0b3ApIi8+CiAgICA8cmVjdCB4PSI0OCIgeT0iODAiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxNCIgcng9IjYiIGZpbGw9IiMyQjJCMzMiLz4KICAgIDxwYXRoIGQ9Ik01MCA4NWgyME01MCA4OWgyMCIgc3Ryb2tlPSIjNDE0MTRDIiBzdHJva2Utd2lkdGg9IjEuNCIvPgogICAgPHBhdGggZD0iTTUyIDcwaDE2djEySDUyeiIgZmlsbD0iI0M0ODk1QyIvPgogICAgPHBhdGggZD0iTTUyIDczYzQuNSA0LjYgMTEuNSA0LjYgMTYgMHY1Yy00LjUgMy44LTExLjUgMy44LTE2IDB6IiBmaWxsPSIjQTM2RTQ1IiBvcGFjaXR5PSIuNSIvPgogICAgPGVsbGlwc2UgY3g9IjYwIiBjeT0iNTUiIHJ4PSIyMSIgcnk9IjI0IiBmaWxsPSIjRDg5RDZDIi8+CiAgICA8ZWxsaXBzZSBjeD0iMzkuNiIgY3k9IjU3IiByeD0iMy42IiByeT0iNS4yIiBmaWxsPSIjQzk4RTYwIi8+PGVsbGlwc2UgY3g9IjgwLjQiIGN5PSI1NyIgcng9IjMuNiIgcnk9IjUuMiIgZmlsbD0iI0M5OEU2MCIvPgogICAgPHBhdGggZD0iTTM4LjYgNTRDMzYgMzYgNDYgMjYgNjAgMjUuNGMxMy0uNSAyMi42IDYgMjMgMTcgLjEgNC0uNiA4LTEuNiAxMS42LTEuNi02LjYtNS0xMC42LTEwLTEyLjQtNS42IDIuNi0xNC42IDMtMjEuNiAxLjJDNDUgNDUgNDEgNDkgMzguNiA1NHoiIGZpbGw9InVybCgjaGFpcikiLz4KICAgIDxwYXRoIGQ9Ik00NiAzM2M1LTEyIDI1LTE1IDMzLTQtOS00LTIxLTMtMzMgNHoiIGZpbGw9InVybCgjaGFpcikiLz4KICAgIDxwYXRoIGQ9Ik01MiAzMC41YzYtNCAxNS01IDIyLTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4yIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgzOCA4NCA0NCkiPgogICAgICA8cmVjdCB4PSI4MS42IiB5PSIyNiIgd2lkdGg9IjUiIGhlaWdodD0iMjYiIHJ4PSIxIiBmaWxsPSIjRkZDODNEIi8+PHJlY3QgeD0iODEuNiIgeT0iMjYiIHdpZHRoPSI1IiBoZWlnaHQ9IjQiIGZpbGw9IiNGRjZGQjEiLz4KICAgICAgPHJlY3QgeD0iODEuNiIgeT0iMzAiIHdpZHRoPSI1IiBoZWlnaHQ9IjEuNiIgZmlsbD0iI0ExQTFBQSIvPjxwYXRoIGQ9Ik04MS42IDUyaDVsLTIuNSA2eiIgZmlsbD0iI0Y3RDZCMSIvPjxwYXRoIGQ9Ik04My4yIDU1LjhoMS42bC0uOCAyLjJ6IiBmaWxsPSIjMkIyRjM4Ii8+CiAgICA8L2c+CiAgICA8cGF0aCBkPSJNNDguMiA0OS44cTQuMi0yLjggOC0uOE02NCA0OXEzLjgtMiA4IC44IiBmaWxsPSJub25lIiBzdHJva2U9IiMyQzFFMTciIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8ZWxsaXBzZSBjeD0iNTIuNSIgY3k9IjU2LjYiIHJ4PSIyLjQiIHJ5PSIyLjgiIGZpbGw9IiMxNzEyMEYiLz48ZWxsaXBzZSBjeD0iNjcuNSIgY3k9IjU2LjYiIHJ4PSIyLjQiIHJ5PSIyLjgiIGZpbGw9IiMxNzEyMEYiLz4KICAgIDxjaXJjbGUgY3g9IjUzLjQiIGN5PSI1NS42IiByPSIuODUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI2OC40IiBjeT0iNTUuNiIgcj0iLjg1IiBmaWxsPSIjZmZmIi8+CiAgICA8cGF0aCBkPSJNNjAgNTkuNHEtMiA0IC44IDQuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQjA3NTQ4IiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSI0Ny41IiBjeT0iNjQuMiIgcj0iMy40IiBmaWxsPSIjRjI2QjVCIiBvcGFjaXR5PSIuMjIiLz48Y2lyY2xlIGN4PSI3Mi41IiBjeT0iNjQuMiIgcj0iMy40IiBmaWxsPSIjRjI2QjVCIiBvcGFjaXR5PSIuMjIiLz4KICAgIDxwYXRoIGQ9Ik01NCA2Ny44cTYgNS40IDEyIDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZCMkExQSIgc3Ryb2tlLXdpZHRoPSIyLjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwvZz4KPC9zdmc+Cg==",
+      "file": ".quintgate/kit/team/mike.md"
+    },
+    {
+      "id": "nora",
+      "name": "Nora",
+      "role": "Product Owner",
+      "gate": "accept",
+      "plan": true,
+      "icon": "target",
+      "color": "#12A594",
+      "motto": "Nothing more. Nothing less. Nothing broken.",
+      "checks": [
+        "Every criterion this task serves is met, with evidence",
+        "Nothing built that the brief didn't ask for",
+        "Every spec fact (copy, limits, numbers) is exactly right",
+        "Existing business behaviour unchanged unless asked",
+        "The business's words, not the developer's"
+      ],
+      "avatar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Ik5vcmEsIFByb2R1Y3QgT3duZXIiPgogIDx0aXRsZT5Ob3JhLCBQcm9kdWN0IE93bmVyPC90aXRsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNEREY4RjEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5OEU4RDciLz48L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJoYWxvIiBjeD0iLjUiIGN5PSIuNDQiIHI9Ii40NiI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9Ii44Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJ0b3AiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMjk2OEEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwQjcxNjYiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJoYWlyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDAwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIGZpbGw9InVybCgjYmcpIi8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI1NCIgcj0iNTIiIGZpbGw9InVybCgjaGFsbykiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU2IiByPSI0NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjUiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU2IiByPSI1NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjI4Ii8+CiAgPGc+CiAgICA8cGF0aCBkPSJNOCAxMjRjMy0yMyAxOC0zNCAzNC0zOGgzNmMxNiA0IDMxIDE1IDM0IDM4eiIgZmlsbD0idXJsKCN0b3ApIi8+CiAgICA8cGF0aCBkPSJNMzEgNjRjLTEtMjQgMTItNDAgMjktNDBzMzAgMTYgMjkgNDBjLS42IDE0LTcgMjQtMTUgMzBMNjAgOTlsLTE0LTVjLTgtNi0xNC40LTE2LTE1LTMweiIgZmlsbD0idXJsKCN0b3ApIi8+CiAgICA8cGF0aCBkPSJNNjAgOTlsMTQtNWM0IDYgMyAxNC0yIDIwLTQtNi04LTExLTEyLTE1ek02MCA5OWwtMTQtNWMtNCA2LTMgMTQgMiAyMCA0LTYgOC0xMSAxMi0xNXoiIGZpbGw9IiMwQTVGNTYiLz4KICAgIDxwYXRoIGQ9Ik0zOCA0MGM1LTkgMTMtMTQgMjItMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4yIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8ZWxsaXBzZSBjeD0iNjAiIGN5PSI1NyIgcng9IjIyLjYiIHJ5PSIyNS42IiBmaWxsPSIjMUJCOUE2Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNjAiIGN5PSI1Ny41IiByeD0iMTkuNiIgcnk9IjIyLjYiIGZpbGw9IiNFRUJBOTQiLz4KICAgIDxwYXRoIGQ9Ik00MC40IDUwYzMtMTEgMTAuNS0xNi42IDE5LjYtMTYuNlM3Ni42IDM5IDc5LjYgNTBjLTUuNC02LjQtMTItOS42LTE5LjYtOS42UzQ1LjggNDMuNiA0MC40IDUweiIgZmlsbD0iIzFCQjlBNiIvPgogICAgPHBhdGggZD0iTTQ4LjYgNTEuNnE0LTIuNiA3LjgtMU02My42IDUwLjZxMy44LTEuNiA3LjggMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM0EyNjIwIiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8ZWxsaXBzZSBjeD0iNTIuNiIgY3k9IjU3LjgiIHJ4PSIyLjMiIHJ5PSIyLjciIGZpbGw9IiMxNzEyMEYiLz48ZWxsaXBzZSBjeD0iNjcuNCIgY3k9IjU3LjgiIHJ4PSIyLjMiIHJ5PSIyLjciIGZpbGw9IiMxNzEyMEYiLz4KICAgIDxwYXRoIGQ9Ik00OS45IDU2LjRsLTEuNS0xTTcwLjEgNTYuNGwxLjUtMSIgc3Ryb2tlPSIjMTcxMjBGIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSI1My40IiBjeT0iNTYuOSIgcj0iLjgiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI2OC4yIiBjeT0iNTYuOSIgcj0iLjgiIGZpbGw9IiNmZmYiLz4KICAgIDxwYXRoIGQ9Ik02MCA2MC40cS0yIDMuNi43IDQuMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQzk4RDZCIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSI0OCIgY3k9IjY1LjUiIHI9IjMuNCIgZmlsbD0iI0YyNkI1QiIgb3BhY2l0eT0iLjI4Ii8+PGNpcmNsZSBjeD0iNzIiIGN5PSI2NS41IiByPSIzLjQiIGZpbGw9IiNGMjZCNUIiIG9wYWNpdHk9Ii4yOCIvPgogICAgPHBhdGggZD0iTTU0LjYgNjkuMnE1LjQgNC40IDEwLjggMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOEEyRTJBIiBzdHJva2Utd2lkdGg9IjIuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSI3NCIgY3k9Ijk0IiByPSIzLjQiIGZpbGw9IiNGRkQyNUUiIHN0cm9rZT0iI0IyNkIwNiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICA8L2c+Cjwvc3ZnPgo=",
+      "file": ".quintgate/kit/team/nora.md"
+    }
+  ],
+  "stages": [
+    {
+      "id": "todo",
+      "name": "To do",
+      "gate": []
+    },
+    {
+      "id": "progress",
+      "name": "In progress",
+      "gate": []
+    },
+    {
+      "id": "review",
+      "name": "Code review",
+      "gate": [
+        "elias",
+        "viktor"
+      ]
+    },
+    {
+      "id": "qa",
+      "name": "QA testing",
+      "gate": [
+        "grace"
+      ]
+    },
+    {
+      "id": "design",
+      "name": "UI review",
+      "gate": [
+        "mike"
+      ]
+    },
+    {
+      "id": "accept",
+      "name": "Acceptance",
+      "gate": [
+        "nora"
+      ]
+    },
+    {
+      "id": "done",
+      "name": "Done",
+      "gate": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T-01",
+      "title": "Measure download, then upload, against Cloudflare's speed servers",
+      "type": "logic",
+      "serves": [
+        "AC-2",
+        "AC-3",
+        "AC-5",
+        "AC-8"
+      ],
+      "facts": [
+        "SF-12",
+        "SF-13"
+      ],
+      "why": "Every state on the screen depends on a real measurement that streams live readings, stops on Cancel and fails loudly instead of reporting 0.",
+      "description": "A small engine (src/speedtest.js) runs download then upload through a transport, reports live Mbps, honours an AbortSignal and rejects on failure. Each direction is a series of requests, never one big one: the first asks for 100 kB, and each next one is sized from the speed so far to last about a second (at most 50 MB), until 10 seconds or 250 MB. The real transport (src/cloudflare.js) talks to speed.cloudflare.com: streamed fetch for download, XMLHttpRequest upload progress for upload. No screen yet.",
+      "acceptance": [
+        "Given a network that moves 10 MB a second, when a test runs, then download readings of about 80 Mbps arrive first, then upload readings, and the test ends with both results",
+        "Given a test in progress, when it is cancelled, then the open request is aborted, no new request starts and the test ends as cancelled",
+        "Given a request that fails or answers with an HTTP error, when a test runs, then it ends as failed and reports no speed",
+        "Given a very fast network, when one direction runs, then it stops at 10 seconds or 250 MB, whichever comes first",
+        "Given any network, when one direction runs, then it makes a series of requests that start at 100 kB and grow to last about a second each, at most 50 MB, never one request for the whole test",
+        "Given the real transport, then downloads go only to https://speed.cloudflare.com/__down and uploads only to https://speed.cloudflare.com/__up"
+      ],
+      "howToTest": [
+        "Run: npm test",
+        "Expect test/speedtest.test.mjs and test/cloudflare.test.mjs to pass: live readings, the download-then-upload order, the growing request sizes, cancel, failure, the 10 s / 250 MB limits and the endpoints"
+      ],
+      "scope": [
+        "package.json",
+        "src/speedtest.js",
+        "src/cloudflare.js",
+        "test/speedtest.test.mjs",
+        "test/cloudflare.test.mjs"
+      ],
+      "design": null,
+      "ui": false,
+      "dependsOn": [],
+      "blockedBy": [],
+      "estimate": "M",
+      "stage": "done",
+      "createdAt": "2026-12-04T23:00:55.429Z",
+      "startedAt": "2026-12-04T23:02:27.608Z",
+      "doneAt": "2026-12-05T04:21:31.263Z",
+      "commits": [
+        {
+          "sha": "5e8fd8d6ba78f1c4810f39e8badb6522cbc75b9b",
+          "short": "5e8fd8d",
+          "subject": "feat(speedtest): measure download, then upload, against Cloudflare's speed servers [T-01]",
+          "at": "2026-12-04T23:18:57.140Z",
+          "add": 475,
+          "del": 0,
+          "files": [
+            {
+              "file": "package.json",
+              "add": 13,
+              "del": 0
+            },
+            {
+              "file": "src/cloudflare.js",
+              "add": 60,
+              "del": 0
+            },
+            {
+              "file": "src/speedtest.js",
+              "add": 113,
+              "del": 0
+            },
+            {
+              "file": "test/cloudflare.test.mjs",
+              "add": 98,
+              "del": 0
+            },
+            {
+              "file": "test/speedtest.test.mjs",
+              "add": 191,
+              "del": 0
+            }
+          ],
+          "fixes": [],
+          "kind": "build"
+        }
+      ],
+      "reviews": {
+        "viktor": {
+          "verdict": "approve",
+          "sha": "5e8fd8d6ba78f1c4810f39e8badb6522cbc75b9b",
+          "at": "2026-12-04T23:19:18.043Z",
+          "note": "Read all of src/speedtest.js and src/cloudflare.js plus package.json. No dependencies added (no supply-chain surface). No secrets, no user-controlled input reaches a URL: SERVER is a constant and only the numeric bytes (clamped to 100 kB-50 MB by the engine) is interpolated into __down?bytes=; upload goes only to /__up, so no SSRF or injection. No HTML output, no storage, no logging of data. Upload sends zeros, no personal data. Abort is cleaned up (listeners removed, reader cancelled, xhr.abort) so no leaked requests after Cancel; 250 MB/10 s caps bound bandwidth abuse. Hardening idea only: nothing exploitable found."
+        },
+        "elias": {
+          "verdict": "approve",
+          "sha": "5e8fd8d6ba78f1c4810f39e8badb6522cbc75b9b",
+          "at": "2026-12-04T23:19:24.946Z",
+          "note": "Read commit 5e8fd8d in full (5 files, all in scope, no dependencies, no drive-bys). npm test: 18/18 pass. Checked: download then upload order with live readings; request series 100 kB growing to ~1 s, capped 50 MB; 10 s / 250 MB limits (deadline timer aborts a stalled request); cancel aborts the open request and starts no new one (AbortError); HTTP and network errors throw SpeedTestError, zero data rejects instead of reporting 0; endpoints are only speed.cloudflare.com/__down and /__up. Code is small, clear and has no dead code. Tests would fail without the change. I did not run a live browser test."
+        },
+        "grace": {
+          "verdict": "approve",
+          "sha": "5e8fd8d6ba78f1c4810f39e8badb6522cbc75b9b",
+          "at": "2026-12-04T23:20:07.693Z",
+          "note": "npm test 18/18 pass. Real headless Chrome vs speed.cloudflare.com (3s limit): download 47.9 then upload 17.6 Mbps, 43 live readings in order, 6.0s total. Cancel at 1.5s rejected AbortError at 1502ms. Read code against checks 1-6: series 100kB growing to 1s/50MB cap, 10s/250MB limits, HTTP error/network failure reject SpeedTestError, moved==0 never reported as 0, endpoints only __down/__up. /meta (SF-12 IP/provider) is not in this task's scope/files."
+        },
+        "nora": {
+          "verdict": "approve",
+          "sha": "5e8fd8d6ba78f1c4810f39e8badb6522cbc75b9b",
+          "at": "2026-12-05T04:21:31.261Z",
+          "note": "Read git show 5e8fd8d, src/speedtest.js, src/cloudflare.js and ran npm test: 18/18 pass. AC-2: runSpeedTest runs download then upload in order. AC-3: live onReading with direction and Mbps, tested. AC-5: Cancel aborts the open request, starts no new one and rejects with AbortError. AC-8: request error, HTTP error or no data rejects with SpeedTestError and returns no speed; a stall with no data fails rather than reporting 0. SF-13: LIMITS is 10 s / 250 MB, tested both. SF-12: only /__down and /__up on speed.cloudflare.com; /meta is not in this task's scope. Checks 1-6 each have a matching test (100 kB first, 50 MB cap, series of requests). Nothing extra: no UI, no other endpoints, no new settings. Release note: The speed test now measures your real download and then upload speed against Cloudflare, shows it live, stops when you cancel and reports a failure instead of a false 0."
+        }
+      },
+      "findings": [],
+      "rework": 0,
+      "touchesUi": false,
+      "checks": [
+        {
+          "at": "2026-12-04T23:18:57.560Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "npm test",
+              "ok": true,
+              "ms": 238,
+              "summary": "18/18 passed",
+              "log": "evidence/02-T-01-check.log"
+            }
+          ]
+        }
+      ],
+      "flags": [
+        {
+          "kind": "large",
+          "sha": "5e8fd8d",
+          "lines": 475,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "id": "T-02",
+      "title": "Run a live test on the designed dial as soon as the page opens",
+      "type": "ui",
+      "serves": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-7"
+      ],
+      "facts": [
+        "SF-2",
+        "SF-3",
+        "SF-4",
+        "SF-5",
+        "SF-8",
+        "SF-9"
+      ],
+      "why": "The dial is the page: AC-2 to AC-5 are what a person watches, and AC-7 keeps Cancel from leaving a dead screen.",
+      "description": "index.html with the card, the dial (scale, ticks, needle, hub), the readout and the button, styled from the design at half its pixel size. src/dial.js maps a speed to the needle's angle as A-3 says (the design's needle position at 85 is illustrative); src/readout.js formats the readout; src/controller.js runs the T-01 engine and decides what the screen shows (running, cancelled), tested against a fake engine; src/app.js binds it to the page and starts it on load. npm start serves the page locally. The header, the info row and the dock come in T-04; the finished and failed screens in T-03.",
+      "acceptance": [
+        "Given the page opens, when it loads, then a test starts by itself and the readout shows ↓ and the live download speed, then ↑ and the live upload speed",
+        "Given a live speed, then the needle points at it on the scale (evenly between labels, resting on 200 above it) and the dark ticks trail behind the needle",
+        "Given 85.4 Mbps the number reads 85; given 8.43 Mbps it reads 8.4",
+        "Given a running test, when Cancel is pressed, then no test request starts afterwards, the needle returns to 0, the readout reads Test cancelled and the button reads Test again",
+        "Given the cancelled screen, when Test again is pressed, then a new test starts with ↓",
+        "Given a fake engine, when the controller starts, is cancelled and is started again, then npm test shows the running, cancelled and restarted states, and that a cancelled test's late readings are ignored"
+      ],
+      "howToTest": [
+        "Start it: npm start, then open http://localhost:5173 in Chrome",
+        "Watch: ↓ with a live number while downloading, then ↑ while uploading; the needle follows the number",
+        "Reload, open DevTools › Network and press Cancel during the download: no new speed.cloudflare.com request starts after the press, and the screen reads Test cancelled with Test again",
+        "Press Test again: a new test starts with ↓",
+        "Compare the dial, the readout and the button with docs/design/speed-test.png at the same size"
+      ],
+      "scope": [
+        "index.html",
+        "src/styles.css",
+        "src/app.js",
+        "src/controller.js",
+        "src/dial.js",
+        "src/readout.js",
+        "test/controller.test.mjs",
+        "test/dial.test.mjs",
+        "test/readout.test.mjs",
+        "scripts/serve.mjs",
+        "package.json",
+        "README.md"
+      ],
+      "design": "design/T-02-speed-test.png",
+      "ui": true,
+      "dependsOn": [
+        "T-01"
+      ],
+      "blockedBy": [],
+      "estimate": "M",
+      "stage": "done",
+      "createdAt": "2026-12-04T23:00:55.429Z",
+      "startedAt": "2026-12-05T04:22:12.153Z",
+      "doneAt": "2026-12-05T04:48:40.770Z",
+      "commits": [
+        {
+          "sha": "7a69c311fff084abcb86064c2b64f6e26394730e",
+          "short": "7a69c31",
+          "subject": "feat(page): run a live test on the designed dial as soon as the page opens [T-02]",
+          "at": "2026-12-05T04:35:43.495Z",
+          "add": 636,
+          "del": 0,
+          "files": [
+            {
+              "file": "README.md",
+              "add": 12,
+              "del": 0
+            },
+            {
+              "file": "index.html",
+              "add": 47,
+              "del": 0
+            },
+            {
+              "file": "package.json",
+              "add": 1,
+              "del": 0
+            },
+            {
+              "file": "scripts/serve.mjs",
+              "add": 39,
+              "del": 0
+            },
+            {
+              "file": "src/app.js",
+              "add": 42,
+              "del": 0
+            },
+            {
+              "file": "src/controller.js",
+              "add": 40,
+              "del": 0
+            },
+            {
+              "file": "src/dial.js",
+              "add": 17,
+              "del": 0
+            },
+            {
+              "file": "src/readout.js",
+              "add": 29,
+              "del": 0
+            },
+            {
+              "file": "src/styles.css",
+              "add": 263,
+              "del": 0
+            },
+            {
+              "file": "test/controller.test.mjs",
+              "add": 77,
+              "del": 0
+            },
+            {
+              "file": "test/dial.test.mjs",
+              "add": 28,
+              "del": 0
+            },
+            {
+              "file": "test/readout.test.mjs",
+              "add": 41,
+              "del": 0
+            }
+          ],
+          "fixes": [],
+          "kind": "build"
+        },
+        {
+          "sha": "033154bcb013a8a3205ff62119668a51ee641f43",
+          "short": "033154b",
+          "subject": "fix(server): answer 404 to a malformed address instead of crashing [T-02]",
+          "at": "2026-12-05T04:39:45.860Z",
+          "add": 78,
+          "del": 18,
+          "files": [
+            {
+              "file": "scripts/serve.mjs",
+              "add": 30,
+              "del": 18
+            },
+            {
+              "file": "test/serve.test.mjs",
+              "add": 48,
+              "del": 0
+            }
+          ],
+          "fixes": [
+            "F-20"
+          ],
+          "kind": "fix"
+        },
+        {
+          "sha": "840f9c6dc6a9c3c84f1d733556dd2f6f79e18445",
+          "short": "840f9c6",
+          "subject": "fix(page): match the design's dial face and button edge, shadow and position [T-02]",
+          "at": "2026-12-05T04:45:37.834Z",
+          "add": 15,
+          "del": 7,
+          "files": [
+            {
+              "file": "src/styles.css",
+              "add": 15,
+              "del": 7
+            }
+          ],
+          "fixes": [
+            "F-23",
+            "F-24"
+          ],
+          "kind": "fix"
+        }
+      ],
+      "reviews": {
+        "viktor": {
+          "verdict": "approve",
+          "sha": "840f9c6dc6a9c3c84f1d733556dd2f6f79e18445",
+          "at": "2026-12-05T04:46:02.732Z",
+          "note": "Re-reviewed after 033154b/840f9c6. serve.mjs: malformed escape now caught -> 404 (F-20 fix confirmed live: /%E0%A4%A 404, server still up). Probed traversal (..%2f, %2e%2e), dotfiles (/.git/config), /%00 -> all 404; startsWith(root+sep) check, extension allow-list, dotfile block, GET-only, bound to 127.0.0.1. Client: src/app.js writes only textContent, no innerHTML/eval; no secrets, no external input rendered. Controller ignores late readings after cancel and aborts the run (AC-5). Latest changes are CSS only."
+        },
+        "elias": {
+          "verdict": "approve",
+          "sha": "840f9c6dc6a9c3c84f1d733556dd2f6f79e18445",
+          "at": "2026-12-05T04:46:05.791Z",
+          "note": "Read all three commits and the files on disk. All 12 first-commit files are in scope; the server fix adds only test/serve.test.mjs, which covers F-20. controller.js ignores a cancelled run's late readings by checking 'current === run', aborts the signal, and restarts with a download. dial.js angles match SF-2 and rest on 200 above it. readout.js matches SF-3, SF-4, SF-5, SF-8 and SF-9, rounding 9.96 to 10. The transport aborts both fetch and XHR on the signal. The malformed-URL decode is now inside the try/catch. npm test: 38/38 passed. Controller tests use a fake engine. F-22's pixel size was not re-measured by me; Ada's reply explains the helper left the readout in its message style."
+        },
+        "grace": {
+          "verdict": "approve",
+          "sha": "840f9c6dc6a9c3c84f1d733556dd2f6f79e18445",
+          "at": "2026-12-05T04:47:18.103Z",
+          "note": "npm test 38/38 pass. Real Chrome runs at 808x693@2x: TC-1 opens and auto-starts, down shows arrow-down and 51 Mbps, needle 46.2deg (between 20 and 50 labels... follows number), then up arrow-up 2.9, needle -108.5deg: PASS (AC-2,3,4). TC-2 Cancel during upload: Test cancelled, button Test again, needle -135deg (AC-5,7, SF-8, SF-5). TC-3 Cancel during download x3, then 3s watch: 0 speed.cloudflare.com requests after press (one earlier +1ms POST was the click racing the mark, not reproducible). TC-4 Test again restarts with arrow-down and Cancel. TC-5 no console errors. Visual compare of down.png with docs/design/speed-test.png: dial, ticks, labels, readout, button match; header, info row and dock are T-04 by scope. Controller tests use a fake engine and cover late readings ignored. F-20 verified fixed, F-22 reply is credible (readout 24px running style matches design)."
+        },
+        "mike": {
+          "verdict": "approve",
+          "sha": "840f9c6dc6a9c3c84f1d733556dd2f6f79e18445",
+          "at": "2026-12-05T04:48:11.458Z",
+          "note": "Re-rendered with compare.mjs at design state; bbox: readout 90x36 vs 90x37 (centre within 0.5px), unit centre within 0.5px, button 256x92 identical box and centre. Dial face, rim and button edge/shadow match side by side (F-23, F-24 fixed). F-22 confirmed: helper artifact, running readout matches."
+        },
+        "nora": {
+          "verdict": "approve",
+          "sha": "840f9c6dc6a9c3c84f1d733556dd2f6f79e18445",
+          "at": "2026-12-05T04:48:40.769Z",
+          "note": "Read controller, dial, readout, app and index.html; npm test 38/38; viewed Grace's cancelled screenshot. AC-2 auto-start via controller.start() on load; AC-3/4 arrow and number follow readings (down then up); AC-5/7 cancel aborts, ignores late readings, needle to 0, shows Test cancelled + Test again; Test again restarts with down. SF-2 scale 0..200 at 45 deg steps, SF-3 Mbps, SF-4 Cancel, SF-5 Test again, SF-8 Test cancelled, SF-9 formatSpeed rounds 85.4->85, 8.43->8.4. Nothing extra beyond a sr-only status and a dev serve script, both supportive. Release note: The page now opens straight into a live speed test on a dial, and you can cancel and test again."
+        }
+      },
+      "findings": [
+        {
+          "id": "F-20",
+          "by": "viktor",
+          "severity": "major",
+          "where": "scripts/serve.mjs:22",
+          "text": "decodeURIComponent(url.pathname) is outside the try/catch. Any local request with a malformed escape (GET /%E0%A4%A) throws in the async handler, the unhandled rejection kills the server process (reproduced: server down afterward). Fix: wrap the decode in try/catch and answer 404 (or move it inside the existing try), and add a test or check for it.",
+          "status": "verified",
+          "at": "2026-12-05T04:36:28.127Z",
+          "sha": "7a69c311fff084abcb86064c2b64f6e26394730e",
+          "fixedIn": "033154b",
+          "reply": null,
+          "verifiedAt": "2026-12-05T04:40:13.307Z"
+        },
+        {
+          "id": "F-21",
+          "by": "viktor",
+          "severity": "nit",
+          "where": "scripts/serve.mjs:39",
+          "text": "Flagged debug output is just the startup console.log with the URL; acceptable for a dev server, no secret in it.",
+          "status": "verified",
+          "at": "2026-12-05T04:36:28.128Z",
+          "sha": "7a69c311fff084abcb86064c2b64f6e26394730e",
+          "fixedIn": null,
+          "reply": {
+            "by": "ada",
+            "at": "2026-12-05T04:39:45.943Z",
+            "text": "Agreed: scripts/serve.mjs prints the address to open after npm start, on purpose. Nothing else is logged."
+          },
+          "verifiedAt": "2026-12-05T04:40:13.308Z"
+        },
+        {
+          "id": "F-22",
+          "by": "mike",
+          "severity": "major",
+          "where": "src/styles.css:187",
+          "text": "Readout arrow-and-number block measures 74x30 device px against the design's 90x37 (about 20% smaller, vertical centre 3.5px low, so the unit sits 4px low as well). .readout__line font-size 24px reads too small; the design number is about 29-30px css with the arrow scaled to match. Fix: raise the size, then re-measure with bbox until the number and unit centres match within 1px.",
+          "status": "verified",
+          "at": "2026-12-05T04:42:51.527Z",
+          "sha": "033154bcb013a8a3205ff62119668a51ee641f43",
+          "fixedIn": null,
+          "reply": {
+            "by": "ada",
+            "at": "2026-12-05T04:45:37.926Z",
+            "text": "The 74x30 block came from the comparison helper, not the page: it cancels the live test and then writes 85 into the readout, but it left the readout in its message style (the cancelled screen's 16 px), so 85 was drawn at 16 px. With the helper fixed to put the readout back in its running style, the page's running readout measures 90x36 against the design's 90x37, number and unit centres within half a device pixel (measurements and side-by-side attached). The real running screen always uses the 24 px style (see T-02-flow.png: ↓ 59)."
+          },
+          "verifiedAt": "2026-12-05T04:48:11.456Z"
+        },
+        {
+          "id": "F-23",
+          "by": "mike",
+          "severity": "minor",
+          "where": "src/styles.css:96",
+          "text": "Dial face fill is a warm grey-green (#eff3f1 to #f5f5f2) where the design's is a cool near-white with a pale blue tint, and the design has a visible 1px edge ring. Fix: sample the design face colours and match them.",
+          "status": "verified",
+          "at": "2026-12-05T04:42:51.528Z",
+          "sha": "033154bcb013a8a3205ff62119668a51ee641f43",
+          "fixedIn": "840f9c6",
+          "reply": null,
+          "verifiedAt": "2026-12-05T04:48:11.457Z"
+        },
+        {
+          "id": "F-24",
+          "by": "mike",
+          "severity": "minor",
+          "where": "src/styles.css:228",
+          "text": "Button in the design has a darker blue 1px rim (a visible outline) and a neutral grey drop shadow; the build has a light rim and a blue glow. The design's button sits 2px lower (centre y 1035.5 vs 1033.5 device px). Fix: match rim colour and shadow, and the 1px offset.",
+          "status": "verified",
+          "at": "2026-12-05T04:42:51.528Z",
+          "sha": "033154bcb013a8a3205ff62119668a51ee641f43",
+          "fixedIn": "840f9c6",
+          "reply": null,
+          "verifiedAt": "2026-12-05T04:48:11.457Z"
+        }
+      ],
+      "rework": 2,
+      "touchesUi": true,
+      "checks": [
+        {
+          "at": "2026-12-05T04:35:43.898Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "npm test",
+              "ok": true,
+              "ms": 221,
+              "summary": "34/34 passed",
+              "log": "evidence/07-T-02-check.log"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-05T04:39:46.272Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "npm test",
+              "ok": true,
+              "ms": 223,
+              "summary": "38/38 passed",
+              "log": "evidence/10-T-02-check.log"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-05T04:45:38.411Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "npm test",
+              "ok": true,
+              "ms": 277,
+              "summary": "38/38 passed",
+              "log": "evidence/22-T-02-check.log"
+            }
+          ]
+        }
+      ],
+      "flags": [
+        {
+          "kind": "large",
+          "sha": "7a69c31",
+          "lines": 636,
+          "reason": "Most of it is the design's CSS (the dial, its scale and the readout) and three test files"
+        },
+        {
+          "kind": "leftovers",
+          "sha": "7a69c31",
+          "hits": [
+            {
+              "file": "scripts/serve.mjs",
+              "line": 39,
+              "label": "debug output",
+              "text": "server.listen(port, '127.0.0.1', () => console.log(`Speed Test: http://localhost:${port}`));"
+            }
+          ]
+        },
+        {
+          "kind": "scope",
+          "sha": "033154b",
+          "files": [
+            "test/serve.test.mjs"
+          ],
+          "reason": "test/serve.test.mjs is the check Viktor asked for in F-20: a malformed address must not stop the server"
+        },
+        {
+          "kind": "leftovers",
+          "sha": "033154b",
+          "hits": [
+            {
+              "file": "scripts/serve.mjs",
+              "line": 50,
+              "label": "debug output",
+              "text": "createServer().listen(port, '127.0.0.1', () => console.log(`Speed Test: http://localhost:${port}`));"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T-03",
+      "title": "Keep both results on screen when a test ends, and say when it fails",
+      "type": "ui",
+      "serves": [
+        "AC-6",
+        "AC-8"
+      ],
+      "facts": [
+        "SF-5",
+        "SF-6",
+        "SF-7"
+      ],
+      "why": "AC-6 is the answer the person came for; AC-8 keeps a failure from looking like a slow connection.",
+      "description": "The finished screen (both results side by side in the readout's style, Test again) and the failed screen (Test failed, Try again), built on T-02's readout and button.",
+      "acceptance": [
+        "Given a test that finishes, then the needle returns to 0, the readout shows ↓ <download> and ↑ <upload> side by side, each with Mbps under it, and the button reads Test again",
+        "Given the finished screen, when Test again is pressed, then a new test starts with ↓",
+        "Given the test servers can't be reached or the connection drops mid-test, then the readout reads Test failed and Check your connection and try again., the needle returns to 0, no speed is shown and the button reads Try again",
+        "Given the failed screen, when Try again is pressed, then a new test starts with ↓",
+        "Given a fake engine that finishes or fails, then npm test shows the controller's finished and failed states"
+      ],
+      "howToTest": [
+        "npm start, open http://localhost:5173 and let the test finish: both results side by side, with Test again",
+        "Press Test again: a new test starts with ↓",
+        "Reload and switch DevTools › Network to Offline during the download: the screen reads Test failed with Try again, and shows no speed",
+        "Switch back to Online and press Try again: a new test starts"
+      ],
+      "scope": [
+        "index.html",
+        "src/styles.css",
+        "src/app.js",
+        "src/controller.js",
+        "src/readout.js",
+        "test/controller.test.mjs",
+        "test/readout.test.mjs"
+      ],
+      "design": "design/T-03-speed-test.png",
+      "ui": true,
+      "dependsOn": [
+        "T-02"
+      ],
+      "blockedBy": [],
+      "estimate": "S",
+      "stage": "done",
+      "createdAt": "2026-12-04T23:00:55.429Z",
+      "startedAt": "2026-12-05T04:48:54.674Z",
+      "doneAt": "2026-12-05T04:56:37.843Z",
+      "commits": [
+        {
+          "sha": "f3b93ce5f74e5901b69aee4bd4d5b19821f37842",
+          "short": "f3b93ce",
+          "subject": "feat(page): keep both results on screen when a test ends, and say when it fails [T-03]",
+          "at": "2026-12-05T04:51:00.244Z",
+          "add": 181,
+          "del": 48,
+          "files": [
+            {
+              "file": "index.html",
+              "add": 24,
+              "del": 13
+            },
+            {
+              "file": "src/app.js",
+              "add": 9,
+              "del": 5
+            },
+            {
+              "file": "src/controller.js",
+              "add": 17,
+              "del": 5
+            },
+            {
+              "file": "src/readout.js",
+              "add": 35,
+              "del": 16
+            },
+            {
+              "file": "src/styles.css",
+              "add": 22,
+              "del": 3
+            },
+            {
+              "file": "test/controller.test.mjs",
+              "add": 47,
+              "del": 2
+            },
+            {
+              "file": "test/readout.test.mjs",
+              "add": 27,
+              "del": 4
+            }
+          ],
+          "fixes": [],
+          "kind": "build"
+        }
+      ],
+      "reviews": {
+        "viktor": {
+          "verdict": "approve",
+          "sha": "f3b93ce5f74e5901b69aee4bd4d5b19821f37842",
+          "at": "2026-12-05T04:51:20.468Z",
+          "note": "Read f3b93ce in full (index.html, app.js, controller.js, readout.js, styles.css, tests). Client-only change with no endpoints, storage, secrets or new dependencies. All output is written with textContent (app.js render), with no innerHTML. Failed state carries no engine error text or speed, so nothing leaks to the DOM. Stale runs are guarded by current===run, so a cancelled or replaced run cannot overwrite state. No exploitable issue found."
+        },
+        "elias": {
+          "verdict": "approve",
+          "sha": "f3b93ce5f74e5901b69aee4bd4d5b19821f37842",
+          "at": "2026-12-05T04:52:01.136Z",
+          "note": "Read f3b93ce in full: only in-scope files. Controller ignores stale or cancelled runs, so cancel is not a failure, and a failure never carries a speed. Readout and render handle one or two items, and the old single-item callers are updated. Tests cover finished, failed, restart and late-replaced runs, and would fail without the change. Live run in headless Chrome: the finished screen shows both results side by side with Test again, and Test again starts with a down arrow. Going offline gives Test failed with the exact SF-7 texts and Try again, and Try again after going online starts a new test. In the failed screenshot the needle was still easing back, so I read its value after the run. Spacing of the results row vs the 0 and 200 labels is tight but clear."
+        },
+        "grace": {
+          "verdict": "approve",
+          "sha": "f3b93ce5f74e5901b69aee4bd4d5b19821f37842",
+          "at": "2026-12-05T04:53:39.542Z",
+          "note": "npm test 44/44 pass. Real headless-Chrome runs against localhost:5173. TC-1 finished: phase finished, readout shows down 59 and up 19 side by side each with Mbps, needle --needle -135deg (0), button Test again (AC-6, SF-5, SF-6). TC-2 Test again click: new running test starts with the down readout, button Cancel. TC-3 servers unreachable (host-resolver block) and network cut mid-test (--offline): phase failed, readout 'Test failed' / 'Check your connection and try again.', no speed shown, needle -135deg, button Try again, status text matches (AC-8, SF-7). TC-4 Try again after restoring network: new test starts, runs and finishes (46/20). Re-clicking Try again with servers still blocked fails again, as expected. Reviewed the diff: controller guards stale runs (cancelled/replaced runs cannot overwrite state), failed state carries no results; new controller and readout tests assert finished/failed outcomes. Screenshots checked: layout clear of the 0/200 labels, no undefined/NaN. Edge noted, not a defect: second arrow svg reuses #arrow-fade from the first item, fine as long as the first item is never hidden."
+        },
+        "mike": {
+          "verdict": "notes",
+          "sha": "f3b93ce5f74e5901b69aee4bd4d5b19821f37842",
+          "at": "2026-12-05T04:55:38.569Z",
+          "note": "Rendered at 808x693 @2x against docs/design/speed-test.png. Finished (real test): needle back at 0, down-arrow 27 and up-arrow 13 side by side each with Mbps under, in the running readout's type, button Test again; pressing it starts a new test. Failed (servers unreachable): Test failed / Check your connection and try again. in place of number and unit, needle at 0, no speed, button Try again, status text matches. Copy matches SF-5/6/7. Styles reuse the readout tokens. Only the dial, readout and button were checked; the header and info row are not on the page yet (other tasks). Not checked: other widths, keyboard focus."
+        },
+        "nora": {
+          "verdict": "approve",
+          "sha": "f3b93ce5f74e5901b69aee4bd4d5b19821f37842",
+          "at": "2026-12-05T04:56:37.842Z",
+          "note": "Checked commit f3b93ce (readout.js, controller.js, app.js, index.html, styles.css, tests) and evidence T-03-grace-36/37, ada-32, check log (44/44). AC-6 met: finished state shows both results, needle returns to 0 (render uses mbps only while running), button Test again; button click calls start when not running, so Test again and Try again start a new test with a down arrow (AC-6, AC-8, checks 2 and 4, covered by controller test). AC-8 met: any rejection of a current run gives phase failed, with no speed; cancel is not treated as failure. SF-5/6/7 exact: Test again, down/up arrows with Mbps under each, Test failed, Check your connection and try again., Try again. No extra features found; F-25 is a 3px nit deferred to T-04. Release note: when a speed test ends you now see both download and upload speeds and can run it again, and if the connection fails you are told so and can try again."
+        }
+      },
+      "findings": [
+        {
+          "id": "F-25",
+          "by": "mike",
+          "severity": "nit",
+          "where": "src/styles.css:~215",
+          "text": "On the failed screen the line Check your connection and try again. is about 210px wide and its ends run about 3px past the inner dial edge at that height (screenshot ui3/fail.png). Optional: let it wrap or shrink it slightly.",
+          "status": "verified",
+          "at": "2026-12-05T04:55:38.567Z",
+          "sha": "f3b93ce5f74e5901b69aee4bd4d5b19821f37842",
+          "fixedIn": "a56a981",
+          "reply": {
+            "by": "ada",
+            "at": "2026-12-05T04:56:19.337Z",
+            "text": "Agreed: at 12 px the detail line is about 200 px wide, and 108 px below the centre the face is only about 180 px across. T-03 has moved on to acceptance, so the fix lands with T-04's style changes: the message readout moves 7 px up, where the face is wide enough and the resting needle has already ended. Mike can check it in T-04's UI review."
+          },
+          "fixedBy": "T-04",
+          "verifiedAt": "2026-12-05T05:05:16.606Z"
+        }
+      ],
+      "rework": 0,
+      "touchesUi": true,
+      "checks": [
+        {
+          "at": "2026-12-05T04:51:00.674Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "npm test",
+              "ok": true,
+              "ms": 239,
+              "summary": "44/44 passed",
+              "log": "evidence/33-T-03-check.log"
+            }
+          ]
+        }
+      ],
+      "flags": []
+    },
+    {
+      "id": "T-04",
+      "title": "Frame the screen as designed: header, info row with real details, and dock",
+      "type": "ui",
+      "serves": [
+        "AC-1",
+        "AC-9",
+        "AC-10",
+        "AC-11"
+      ],
+      "facts": [
+        "SF-1",
+        "SF-10",
+        "SF-11",
+        "SF-12"
+      ],
+      "why": "AC-1 needs the whole design on screen, AC-9 makes the info row real, AC-10 keeps the decorative icons inert and AC-11 covers phones.",
+      "description": "Header: the title centred, the gear and ring at the right, no avatar (Q-05). Info row and dock at the bottom; icons cut from the design into assets/. src/info.js reads IP and provider from /meta, the OS from the browser. Phone layout (AC-11).",
+      "acceptance": [
+        "Given the page opens, then the title Speed Test is centred at the top with the gear and ring at the right, there is no avatar (Q-05), and the info row and dock sit at the bottom as designed",
+        "Given the page is served over http, when it loads, then the info row reads IP: <the public IP>, Provider: <the provider's name> and OS: <this device's system>",
+        "Given the IP or the provider can't be read (the request fails, or the page is opened as a file), then that value reads –",
+        "Given the gear, the ring or a dock icon, when it is clicked or tabbed to, then nothing happens; it takes no focus and screen readers skip it",
+        "Given a 390 px wide screen, then the card fills the width, the dial shrinks to fit and the info row wraps without overlapping",
+        "Given index.html, then npm test checks that the gear, ring and dock icons are images hidden from screen readers, with no link, button or tabindex, and that there is no avatar"
+      ],
+      "howToTest": [
+        "npm start and open http://localhost:5173",
+        "Compare the header, the info row and the dock with docs/design/speed-test.png",
+        "Check the IP and the provider against https://speed.cloudflare.com, and the OS against this computer",
+        "Click every icon and press Tab through the page: nothing happens, and focus lands only on the button",
+        "Narrow the window to 390 px: everything fits and nothing overlaps"
+      ],
+      "scope": [
+        "index.html",
+        "src/styles.css",
+        "src/app.js",
+        "src/info.js",
+        "test/info.test.mjs",
+        "test/markup.test.mjs",
+        "assets/*"
+      ],
+      "design": "design/T-04-speed-test.png",
+      "ui": true,
+      "dependsOn": [
+        "T-03"
+      ],
+      "blockedBy": [],
+      "estimate": "M",
+      "stage": "done",
+      "createdAt": "2026-12-04T23:00:55.429Z",
+      "startedAt": "2026-12-05T04:57:34.182Z",
+      "doneAt": "2026-12-05T08:13:34.601Z",
+      "commits": [
+        {
+          "sha": "a56a981a5060447dd988bbfbc7572c2c249959c6",
+          "short": "a56a981",
+          "subject": "feat(page): frame the screen as designed: header, info row with real details, and dock [T-04]",
+          "at": "2026-12-05T05:01:34.991Z",
+          "add": 292,
+          "del": 1,
+          "files": [
+            {
+              "file": "assets/avatar.png",
+              "add": 0,
+              "del": 0
+            },
+            {
+              "file": "assets/dock-dashboard.png",
+              "add": 0,
+              "del": 0
+            },
+            {
+              "file": "assets/dock-debug.png",
+              "add": 0,
+              "del": 0
+            },
+            {
+              "file": "assets/dock-network.png",
+              "add": 0,
+              "del": 0
+            },
+            {
+              "file": "assets/dock-passwords.png",
+              "add": 0,
+              "del": 0
+            },
+            {
+              "file": "assets/dock-speed.png",
+              "add": 0,
+              "del": 0
+            },
+            {
+              "file": "assets/ring.png",
+              "add": 0,
+              "del": 0
+            },
+            {
+              "file": "assets/settings.png",
+              "add": 0,
+              "del": 0
+            },
+            {
+              "file": "index.html",
+              "add": 20,
+              "del": 0
+            },
+            {
+              "file": "src/app.js",
+              "add": 9,
+              "del": 0
+            },
+            {
+              "file": "src/info.js",
+              "add": 36,
+              "del": 0
+            },
+            {
+              "file": "src/styles.css",
+              "add": 132,
+              "del": 1
+            },
+            {
+              "file": "test/info.test.mjs",
+              "add": 55,
+              "del": 0
+            },
+            {
+              "file": "test/markup.test.mjs",
+              "add": 40,
+              "del": 0
+            }
+          ],
+          "fixes": [
+            "F-25"
+          ],
+          "kind": "fix"
+        },
+        {
+          "sha": "9b37df7988a170c6822c4132dcb6eb9a143b787d",
+          "short": "9b37df7",
+          "subject": "fix(page): wrap the failed screen's second line inside the dial [T-04]",
+          "at": "2026-12-05T05:09:24.852Z",
+          "add": 7,
+          "del": 0,
+          "files": [
+            {
+              "file": "src/styles.css",
+              "add": 7,
+              "del": 0
+            }
+          ],
+          "fixes": [
+            "F-26",
+            "F-27"
+          ],
+          "kind": "fix"
+        },
+        {
+          "sha": "da61697887e19b1598c7eba96c008aeb81dec1c9",
+          "short": "da61697",
+          "subject": "fix(page): remove the avatar, as asked in Q-05 [T-04]",
+          "at": "2026-12-05T05:13:55.961Z",
+          "add": 5,
+          "del": 10,
+          "files": [
+            {
+              "file": "assets/avatar.png",
+              "add": 0,
+              "del": 0
+            },
+            {
+              "file": "index.html",
+              "add": 0,
+              "del": 1
+            },
+            {
+              "file": "src/styles.css",
+              "add": 3,
+              "del": 7
+            },
+            {
+              "file": "test/markup.test.mjs",
+              "add": 2,
+              "del": 2
+            }
+          ],
+          "fixes": [
+            "F-28"
+          ],
+          "kind": "fix"
+        }
+      ],
+      "reviews": {
+        "viktor": {
+          "verdict": "approve",
+          "sha": "da61697887e19b1598c7eba96c008aeb81dec1c9",
+          "at": "2026-12-05T08:11:48.774Z",
+          "note": "Values from /meta set via textContent (no HTML injection), no secrets, no new deps; failures fall back to the dash; icons inert and aria-hidden, no links or tabindex."
+        },
+        "elias": {
+          "verdict": "approve",
+          "sha": "da61697887e19b1598c7eba96c008aeb81dec1c9",
+          "at": "2026-12-05T08:11:48.696Z",
+          "note": "Read all 3 commits; avatar gone, scope held, F-26 wrap in place, info/markup tests cover AC-9/10/6; live 900px and 390px render match design, no sideways scroll."
+        },
+        "grace": {
+          "verdict": "approve",
+          "sha": "da61697887e19b1598c7eba96c008aeb81dec1c9",
+          "at": "2026-12-05T08:13:07.206Z",
+          "note": "npm test 55/55; live: IP/provider/OS real (true), – on blocked network, 0 avatar imgs, clicks/Tab land only on button, 390px scrollWidth=390, no console errors"
+        },
+        "mike": {
+          "verdict": "approve",
+          "sha": "da61697887e19b1598c7eba96c008aeb81dec1c9",
+          "at": "2026-12-05T08:13:07.288Z",
+          "note": "Compared header/info/dock with design: title centred, gear+ring right, no avatar; F-26 fixed (failed line wraps inside dial, bottom ~815 vs face 865); 390px info stacks, no overlap"
+        },
+        "nora": {
+          "verdict": "approve",
+          "sha": "da61697887e19b1598c7eba96c008aeb81dec1c9",
+          "at": "2026-12-05T08:13:34.600Z",
+          "note": "AC-1/9/10/11 and SF-1/10/11/12 checked in diff and screenshots (desktop, failed, 390px): no avatar, info row real or –, icons inert, failed text inside dial. Release note: page shows your IP, provider and OS."
+        },
+        "you": {
+          "verdict": "changes",
+          "sha": "a56a981a5060447dd988bbfbc7572c2c249959c6",
+          "at": "2026-12-05T05:09:13.332Z",
+          "note": "In chat while testing, with a screenshot of the avatar: \"remove this image as not part i want\" (Q-05)."
+        }
+      },
+      "findings": [
+        {
+          "id": "F-26",
+          "by": "mike",
+          "severity": "nit",
+          "where": "src/styles.css:277",
+          "text": "F-25 not fully gone: 'Check your connection and try again.' (12px, 211px wide) still touches the inner dial edge at the bottom of its line box (about 3-5px past at 808 width). Let it wrap to two lines or use max-width about 190px.",
+          "status": "verified",
+          "at": "2026-12-05T05:05:16.607Z",
+          "sha": "a56a981a5060447dd988bbfbc7572c2c249959c6",
+          "fixedIn": "9b37df7",
+          "reply": null,
+          "verifiedAt": "2026-12-05T08:13:07.286Z"
+        },
+        {
+          "id": "F-27",
+          "by": "you",
+          "severity": "major",
+          "where": "src/styles.css",
+          "text": "Fix it first (F-26): on the failed screen, \"Check your connection and try again.\" must stay inside the dial face before sign-off.",
+          "status": "fixed",
+          "at": "2026-12-05T05:07:55.607Z",
+          "sha": "a56a981a5060447dd988bbfbc7572c2c249959c6",
+          "fixedIn": "9b37df7",
+          "reply": null
+        },
+        {
+          "id": "F-28",
+          "by": "you",
+          "severity": "major",
+          "where": "index.html",
+          "text": "Remove the avatar (Q-05): \"remove this image as not part i want\". AC-1 and AC-10 no longer include it.",
+          "status": "fixed",
+          "at": "2026-12-05T05:09:13.331Z",
+          "sha": "a56a981a5060447dd988bbfbc7572c2c249959c6",
+          "fixedIn": "da61697",
+          "reply": null
+        }
+      ],
+      "rework": 2,
+      "touchesUi": true,
+      "checks": [
+        {
+          "at": "2026-12-05T05:01:42.253Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "npm test",
+              "ok": true,
+              "ms": 229,
+              "summary": "55/55 passed",
+              "log": "evidence/43-T-04-check.log"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-05T08:11:09.828Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "npm test",
+              "ok": true,
+              "ms": 238,
+              "summary": "55/55 passed",
+              "log": "evidence/56-T-04-check.log"
+            }
+          ]
+        }
+      ],
+      "flags": [],
+      "sentBack": null
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q-01",
+      "type": "api",
+      "text": "There is no backend in the request. Where should the test download from and upload to?",
+      "why": "Blocks the plan: the measurement depends on it. Cloudflare's servers (speed.cloudflare.com) are free, need no server of ours and also report your IP and provider, but the test data goes to Cloudflare. Our own server would only measure the speed to wherever we host it.",
+      "options": [
+        "Cloudflare's public speed servers",
+        "Our own small server",
+        "Simulated numbers (a demo)"
+      ],
+      "default": "Cloudflare's public speed servers",
+      "blocks": [
+        "plan"
+      ],
+      "status": "answered",
+      "askedBy": "ada",
+      "askedAt": "2026-12-04T22:51:04.151Z",
+      "answer": "Cloudflare's public speed servers",
+      "answeredBy": "Mohamed Elbana",
+      "answeredAt": "2026-12-04T22:53:36.603Z"
+    },
+    {
+      "id": "Q-02",
+      "type": "business",
+      "text": "The design shows only a test in progress (↑ 85 with Cancel). What should a whole test do?",
+      "why": "Blocks the plan. With the default the readout shows ↓ while downloading and ↑ while uploading, and at the end both results stay on screen with a Test again button in place of Cancel.",
+      "options": [
+        "Auto-start: download then upload",
+        "Start button first",
+        "Upload only"
+      ],
+      "default": "Auto-start: download then upload",
+      "blocks": [
+        "plan"
+      ],
+      "status": "answered",
+      "askedBy": "ada",
+      "askedAt": "2026-12-04T22:51:04.231Z",
+      "answer": "Auto-start: download then upload",
+      "answeredBy": "Mohamed Elbana",
+      "answeredAt": "2026-12-04T22:53:36.679Z"
+    },
+    {
+      "id": "Q-03",
+      "type": "design",
+      "text": "The info row reads VPN IP, Proxy, Provider and OS. A web page can read your public IP, your provider and your OS, but it can't tell whether a VPN or a proxy is on. What should the row show?",
+      "why": "Blocks the plan. The default renames VPN IP to IP and drops Proxy, so nothing on screen is made up. Keeping all four labels shows a dash for Proxy.",
+      "options": [
+        "IP, Provider and OS (real)",
+        "Keep all four labels",
+        "Design's sample text"
+      ],
+      "default": "IP, Provider and OS (real)",
+      "blocks": [
+        "plan"
+      ],
+      "status": "answered",
+      "askedBy": "ada",
+      "askedAt": "2026-12-04T22:51:04.307Z",
+      "answer": "IP, Provider and OS (real)",
+      "answeredBy": "Mohamed Elbana",
+      "answeredAt": "2026-12-04T22:53:36.754Z"
+    },
+    {
+      "id": "Q-04",
+      "type": "design",
+      "text": "The avatar, the gear, the ring and the five dock icons exist only inside the flattened design image, and the request gives them no behaviour. What should they be?",
+      "why": "Blocks the screen task. The default cuts them from the design image so they match it exactly; clicking them does nothing, and screen readers skip them.",
+      "options": [
+        "As designed, not clickable",
+        "Leave them out",
+        "I'll send assets"
+      ],
+      "default": "As designed, not clickable",
+      "blocks": [
+        "plan"
+      ],
+      "status": "answered",
+      "askedBy": "ada",
+      "askedAt": "2026-12-04T22:51:04.384Z",
+      "answer": "As designed, not clickable",
+      "answeredBy": "Mohamed Elbana",
+      "answeredAt": "2026-12-04T22:53:36.835Z"
+    },
+    {
+      "id": "Q-05",
+      "type": "design",
+      "text": "The avatar photo at the top left of the card: keep it as designed, or remove it?",
+      "why": "Raised by the human while testing, with a screenshot of the avatar.",
+      "options": [
+        "Keep it as designed",
+        "Remove it"
+      ],
+      "default": null,
+      "blocks": [
+        "T-04"
+      ],
+      "status": "answered",
+      "askedBy": "ada",
+      "askedAt": "2026-12-05T05:09:05.064Z",
+      "answer": "remove this image as not part i want",
+      "answeredBy": "Mohamed Elbana",
+      "answeredAt": "2026-12-05T05:09:05.140Z"
+    }
+  ],
+  "activity": [
+    {
+      "id": 1,
+      "at": "2026-12-04T22:49:09.157Z",
+      "kind": "init",
+      "actor": "ada",
+      "text": "Opened the board and the branch feature/internet-speed-test-page (from main)."
+    },
+    {
+      "id": 2,
+      "at": "2026-12-04T22:51:04.074Z",
+      "kind": "brief",
+      "actor": "ada",
+      "text": "Wrote the brief: 4 acceptance criteria, 6 spec facts, 2 sources."
+    },
+    {
+      "id": 3,
+      "at": "2026-12-04T22:51:04.152Z",
+      "kind": "question",
+      "actor": "ada",
+      "task": null,
+      "question": "Q-01",
+      "text": "There is no backend in the request. Where should the test download from and upload to?"
+    },
+    {
+      "id": 4,
+      "at": "2026-12-04T22:51:04.232Z",
+      "kind": "question",
+      "actor": "ada",
+      "task": null,
+      "question": "Q-02",
+      "text": "The design shows only a test in progress (↑ 85 with Cancel). What should a whole test do?"
+    },
+    {
+      "id": 5,
+      "at": "2026-12-04T22:51:04.308Z",
+      "kind": "question",
+      "actor": "ada",
+      "task": null,
+      "question": "Q-03",
+      "text": "The info row reads VPN IP, Proxy, Provider and OS. A web page can read your public IP, your provider and your OS, but it can't tell whether a VPN or a proxy is on. What should the row show?"
+    },
+    {
+      "id": 6,
+      "at": "2026-12-04T22:51:04.385Z",
+      "kind": "question",
+      "actor": "ada",
+      "task": null,
+      "question": "Q-04",
+      "text": "The avatar, the gear, the ring and the five dock icons exist only inside the flattened design image, and the request gives them no behaviour. What should they be?"
+    },
+    {
+      "id": 7,
+      "at": "2026-12-04T22:53:36.604Z",
+      "kind": "answer",
+      "actor": "you",
+      "task": null,
+      "question": "Q-01",
+      "text": "Cloudflare's public speed servers"
+    },
+    {
+      "id": 8,
+      "at": "2026-12-04T22:53:36.680Z",
+      "kind": "answer",
+      "actor": "you",
+      "task": null,
+      "question": "Q-02",
+      "text": "Auto-start: download then upload"
+    },
+    {
+      "id": 9,
+      "at": "2026-12-04T22:53:36.755Z",
+      "kind": "answer",
+      "actor": "you",
+      "task": null,
+      "question": "Q-03",
+      "text": "IP, Provider and OS (real)"
+    },
+    {
+      "id": 10,
+      "at": "2026-12-04T22:53:36.835Z",
+      "kind": "answer",
+      "actor": "you",
+      "task": null,
+      "question": "Q-04",
+      "text": "As designed, not clickable"
+    },
+    {
+      "id": 11,
+      "at": "2026-12-04T22:56:19.422Z",
+      "kind": "brief",
+      "actor": "ada",
+      "text": "Updated the brief: 10 acceptance criteria, 13 spec facts, 4 sources."
+    },
+    {
+      "id": 12,
+      "at": "2026-12-04T22:56:19.502Z",
+      "kind": "plan",
+      "actor": "ada",
+      "text": "Plan v1: 4 tasks covering AC-1…AC-10 and SF-1…SF-13."
+    },
+    {
+      "id": 13,
+      "at": "2026-12-04T22:57:45.840Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": null,
+      "target": "plan",
+      "verdict": "notes",
+      "text": "Checked the plan against the design image and my persona's checklist (scope, fit, safety, correctness, tests, ownership). Scale labels and 45 degree spacing match the design. The four tasks split cleanly: engine, live dial, finished/failed screens, frame. Every AC and SF is mapped to a task. T-02 to T-04 share index.html, app.js and styles.css, but they run in sequence so this is fine. Two small gaps are logged.",
+      "findings": [
+        "F-01",
+        "F-02",
+        "F-03"
+      ]
+    },
+    {
+      "id": 14,
+      "at": "2026-12-04T22:57:47.289Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": null,
+      "target": "plan",
+      "verdict": "notes",
+      "text": "Read nora.md and the design image and compared them with the plan. Every AC and SF maps to a task, and every task serves an AC. Out-of-scope is explicit. The design matches SF-1, SF-2 (0/5/10/20/50/100/200 over 270 degrees), SF-3 and SF-4, and the design's VPN IP and Proxy are dropped per Q-03. Gaps are in provenance and one uncovered behaviour, none blocking.",
+      "findings": [
+        "F-04",
+        "F-05",
+        "F-06",
+        "F-07",
+        "F-08"
+      ]
+    },
+    {
+      "id": 15,
+      "at": "2026-12-04T22:59:04.375Z",
+      "kind": "brief",
+      "actor": "ada",
+      "text": "Updated the brief: 11 acceptance criteria, 13 spec facts, 4 sources."
+    },
+    {
+      "id": 16,
+      "at": "2026-12-04T22:59:04.455Z",
+      "kind": "plan",
+      "actor": "ada",
+      "text": "Plan v2: 4 tasks covering AC-1…AC-11 and SF-1…SF-13."
+    },
+    {
+      "id": 17,
+      "at": "2026-12-04T22:59:39.903Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-01",
+      "text": "Plan v2, T-01: each direction is a series of requests, first 100 kB, each next sized from the speed so far to last about a second (at most 50 MB), until 10 s or 250 MB. New acceptance check 5 covers it in tests."
+    },
+    {
+      "id": 18,
+      "at": "2026-12-04T22:59:39.978Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-02",
+      "text": "Plan v2, T-02: the screen logic moves into src/controller.js, tested against a fake engine in test/controller.test.mjs (running, cancelled, restarted, late readings ignored). T-03 adds the finished and failed states to the same tests."
+    },
+    {
+      "id": 19,
+      "at": "2026-12-04T22:59:40.053Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-03",
+      "text": "Plan v2, T-02's description now says the needle follows A-3 and that the design's needle position at 85 is illustrative."
+    },
+    {
+      "id": 20,
+      "at": "2026-12-04T22:59:40.127Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-04",
+      "text": "Brief: AC-6 now cites Q-02 and A-9. The finished layout is put to the human with the plan."
+    },
+    {
+      "id": 21,
+      "at": "2026-12-04T22:59:40.205Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-05",
+      "text": "The 10 s / 250 MB limit (A-10) is listed in the brief's notes as a choice the human confirms with the plan; it will be named in the approval question."
+    },
+    {
+      "id": 22,
+      "at": "2026-12-04T22:59:40.280Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-06",
+      "text": "The failed and cancelled wording (A-6, A-8) is listed in the brief's notes for the human to confirm with the plan, quoted word for word in the approval question."
+    },
+    {
+      "id": 23,
+      "at": "2026-12-04T22:59:40.357Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-07",
+      "text": "Brief: new AC-11 (phone width, 390 px: nothing overlaps or scrolls sideways; source A-5). T-04 now serves AC-11."
+    },
+    {
+      "id": 24,
+      "at": "2026-12-04T22:59:40.433Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-08",
+      "text": "Brief: SF-9's source now reads: the design's \"85\"; assumption A-7."
+    },
+    {
+      "id": 25,
+      "at": "2026-12-04T23:00:08.831Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": null,
+      "target": "plan",
+      "verdict": "notes",
+      "text": "Read nora.md and the design image. Every AC-1..11 and SF-1..13 maps to a task, and every task serves an AC. SF-2 matches the design (0,5,10,20,50,100,200 on a 270 degree sweep, 45 degrees apart). The title, Mbps, Cancel and the 85 readout match the design. Out-of-scope list is explicit and covers the VPN/Proxy fields the design shows but Q-03 dropped. Earlier findings F-04..F-08 are addressed in v2. Remaining risk is that behaviour and wording with no source (A-3, A-6, A-8, A-9, A-10, SF-7, SF-8, Test again, Try again) must be confirmed by the human in the approval question as Ada said. Nothing blocking.",
+      "findings": [
+        "F-09",
+        "F-10"
+      ]
+    },
+    {
+      "id": 26,
+      "at": "2026-12-04T23:00:08.968Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": null,
+      "target": "plan",
+      "verdict": "notes",
+      "text": "Read persona and design image. Checked tasks for size, order, scope, conventions, test coverage and the earlier findings F-01 to F-03 (all addressed in v2). Each task is reviewable alone, the T-01 engine is separated from UI via a transport and fake engine, and the dial scale (0..200 over 270 degrees, 45 degrees apart) matches the design. Only non-blocking points remain.",
+      "findings": [
+        "F-11",
+        "F-12",
+        "F-13"
+      ]
+    },
+    {
+      "id": 27,
+      "at": "2026-12-04T23:00:55.349Z",
+      "kind": "brief",
+      "actor": "ada",
+      "text": "Updated the brief: 11 acceptance criteria, 13 spec facts, 4 sources."
+    },
+    {
+      "id": 28,
+      "at": "2026-12-04T23:00:55.429Z",
+      "kind": "plan",
+      "actor": "ada",
+      "text": "Plan v3: 4 tasks covering AC-1…AC-11 and SF-1…SF-13."
+    },
+    {
+      "id": 29,
+      "at": "2026-12-04T23:00:55.512Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-09",
+      "text": "Agreed. The approval question to the human quotes each one word for word: the finished layout (A-9), Test cancelled, Test failed, Check your connection and try again., Try again, and the 10 s / 250 MB limit. Building waits for their yes."
+    },
+    {
+      "id": 30,
+      "at": "2026-12-04T23:00:55.592Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-10",
+      "text": "Brief: AC-10 now says the icons do nothing when clicked, take no keyboard focus and screen readers skip them, which is what the human chose in Q-04."
+    },
+    {
+      "id": 31,
+      "at": "2026-12-04T23:00:55.669Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-11",
+      "text": "Plan v3: T-04 now depends on T-03, so they run T-03 then T-04 (WIP 1 enforces one at a time as well)."
+    },
+    {
+      "id": 32,
+      "at": "2026-12-04T23:00:55.748Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-12",
+      "text": "Plan v3, T-04: new test/markup.test.mjs checks that the icons are images hidden from screen readers with no link, button or tabindex; new acceptance check 6."
+    },
+    {
+      "id": 33,
+      "at": "2026-12-04T23:00:55.830Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-13",
+      "text": "Noted for T-02's review: the dial is checked against A-3 and test/dial.test.mjs, not the design's needle pixels. It is in T-02's description."
+    },
+    {
+      "id": 34,
+      "at": "2026-12-04T23:01:14.507Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": null,
+      "target": "plan",
+      "verdict": "notes",
+      "text": "Read persona and design image. Every AC-1..11 and SF-1..13 maps to a task and every task serves an AC. Design matches SF-1..4 and SF-2 (0,5,10,20,50,100,200 at 45 deg steps, bottom-left to bottom-right), Mbps, Cancel, avatar/gear/ring/dock. The VPN IP and Proxy cells being replaced by IP/Provider/OS follows Q-03. Out-of-scope list is explicit. Earlier F-04..F-10 are answered, with the human's yes on invented copy and the A-10 cap pending before build. Only minor notes remain.",
+      "findings": [
+        "F-14",
+        "F-15",
+        "F-16"
+      ]
+    },
+    {
+      "id": 35,
+      "at": "2026-12-04T23:01:15.423Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": null,
+      "target": "plan",
+      "verdict": "notes",
+      "text": "Read the persona, the plan and the design image. Tasks are small and ordered T-01, T-02, T-03, T-04. T-03 and T-04 are now sequenced so they no longer conflict on shared files. Criteria are testable. The engine, controller, dial, readout, info and markup each have a test at the right level, and the earlier findings F-01, F-02, F-11 and F-12 are addressed. The scale in SF-2 matches the design (7 labels, 45 degrees apart, 270 degrees in total). Two small gaps remain, neither blocking.",
+      "findings": [
+        "F-17",
+        "F-18",
+        "F-19"
+      ]
+    },
+    {
+      "id": 36,
+      "at": "2026-12-04T23:02:04.109Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-14",
+      "text": "The needle returning to 0 after Cancel (A-8) is quoted in the human's approval question; T-02 check 4 and the controller tests cover it."
+    },
+    {
+      "id": 37,
+      "at": "2026-12-04T23:02:04.185Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-15",
+      "text": "A-3 (even movement between labels, resting on 200 above 200 Mbps) is quoted in the human's approval question; test/dial.test.mjs covers both."
+    },
+    {
+      "id": 38,
+      "at": "2026-12-04T23:02:04.262Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-16",
+      "text": "Q-03 is the decision of record for the three-item info row (SF-10 cites it); T-04's reviewers compare the row against Q-03, not the design's four sample items."
+    },
+    {
+      "id": 39,
+      "at": "2026-12-04T23:02:04.338Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-17",
+      "text": "T-02: the speed is rounded to one decimal first and the whole-number rule applies to the rounded value, so 9.96 reads 10 and 9.94 reads 9.9; test/readout.test.mjs gets 9.94, 9.95, 9.96 and 10."
+    },
+    {
+      "id": 40,
+      "at": "2026-12-04T23:02:04.412Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-18",
+      "text": "T-01: the 10 s limit also ends a stalled request (the engine aborts it); a direction that moved no data in that time ends the test as failed, never 0. A stall test goes in test/speedtest.test.mjs."
+    },
+    {
+      "id": 41,
+      "at": "2026-12-04T23:02:04.492Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-19",
+      "text": "T-04: test/info.test.mjs will cover fetch rejecting, a non-OK status and a missing field, each giving –."
+    },
+    {
+      "id": 42,
+      "at": "2026-12-04T23:02:27.521Z",
+      "kind": "review",
+      "actor": "you",
+      "task": null,
+      "target": "plan",
+      "verdict": "approve",
+      "text": "Approved in chat: \"Approve the plan\". This also confirms the six choices listed in the question: even needle movement and resting on 200 (A-3), 10 s or 250 MB per direction (A-10), the finished layout (A-9), the cancelled screen (A-8), the failed screen's wording (A-6) and the phone layout (A-5).",
+      "findings": []
+    },
+    {
+      "id": 43,
+      "at": "2026-12-04T23:02:27.521Z",
+      "kind": "plan-approved",
+      "actor": "system",
+      "text": "Plan v3 approved. Building starts."
+    },
+    {
+      "id": 44,
+      "at": "2026-12-04T23:02:27.609Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-01",
+      "from": "todo",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 45,
+      "at": "2026-12-04T23:06:08.008Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-01",
+      "text": "Plan: (1) src/speedtest.js: runSpeedTest({ transport, signal, onReading, clock, limits }) measures download, then upload. Each direction is a series of requests (100 kB first, then sized from the last request to last about a second, at most 50 MB) until 10 s or 250 MB (SF-13). A live reading is the speed over the last second, at most every 100 ms. A deadline timer also ends a stalled request. No data means SpeedTestError, never 0; Cancel means AbortError and the open request is aborted. (2) src/cloudflare.js: the transport for speed.cloudflare.com (SF-12): streamed fetch for __down, XMLHttpRequest upload progress for __up, both abortable. (3) node:test with a fake clock and a fake network (order, live readings, request sizes, limits, stall, cancel, failure), and transport tests with a fake fetch and a fake XHR, never the real network. (4) package.json: npm test, no dependencies, Node 18+.",
+      "evidence": []
+    },
+    {
+      "id": 46,
+      "at": "2026-12-04T23:18:57.141Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-01",
+      "sha": "5e8fd8d",
+      "text": "feat(speedtest): measure download, then upload, against Cloudflare's speed servers [T-01]",
+      "add": 475,
+      "del": 0,
+      "fixes": [],
+      "warnings": [
+        "Large commit: 475 lines"
+      ]
+    },
+    {
+      "id": 47,
+      "at": "2026-12-04T23:18:57.219Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-01",
+      "text": "Tried it for real in headless Chrome against speed.cloudflare.com (evidence attached). Full run: 20.0 s (10 s per direction), download 39.2 Mbps, upload 13.8 Mbps, 171 live readings, none from the download after the upload began. Cancel at 2.5 s: AbortError, 5 requests before, 0 after, 0 readings after. Found and fixed before submitting: a large typed-array upload body stalled Chrome (1 MB and up, through XHR and fetch alike); upload bodies are now Blob slices, which stream (5 MB in 2.7 s with progress; abort at 1.5 s works). The result is the throughput of one connection over the whole 10 s, so it can read a little lower than tools that open several connections at once.",
+      "evidence": [
+        "evidence/T-01-ada-01-T-01-real-run.txt"
+      ]
+    },
+    {
+      "id": 48,
+      "at": "2026-12-04T23:18:57.561Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-01",
+      "ok": true,
+      "text": "✓ npm test · 18/18 passed",
+      "evidence": [
+        "evidence/02-T-01-check.log"
+      ]
+    },
+    {
+      "id": 49,
+      "at": "2026-12-04T23:18:57.561Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-01",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 50,
+      "at": "2026-12-04T23:19:18.044Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-01",
+      "verdict": "approve",
+      "sha": "5e8fd8d6ba78f1c4810f39e8badb6522cbc75b9b",
+      "text": "Read all of src/speedtest.js and src/cloudflare.js plus package.json. No dependencies added (no supply-chain surface). No secrets, no user-controlled input reaches a URL: SERVER is a constant and only the numeric bytes (clamped to 100 kB-50 MB by the engine) is interpolated into __down?bytes=; upload goes only to /__up, so no SSRF or injection. No HTML output, no storage, no logging of data. Upload sends zeros, no personal data. Abort is cleaned up (listeners removed, reader cancelled, xhr.abort) so no leaked requests after Cancel; 250 MB/10 s caps bound bandwidth abuse. Hardening idea only: nothing exploitable found.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 51,
+      "at": "2026-12-04T23:19:24.947Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-01",
+      "verdict": "approve",
+      "sha": "5e8fd8d6ba78f1c4810f39e8badb6522cbc75b9b",
+      "text": "Read commit 5e8fd8d in full (5 files, all in scope, no dependencies, no drive-bys). npm test: 18/18 pass. Checked: download then upload order with live readings; request series 100 kB growing to ~1 s, capped 50 MB; 10 s / 250 MB limits (deadline timer aborts a stalled request); cancel aborts the open request and starts no new one (AbortError); HTTP and network errors throw SpeedTestError, zero data rejects instead of reporting 0; endpoints are only speed.cloudflare.com/__down and /__up. Code is small, clear and has no dead code. Tests would fail without the change. I did not run a live browser test.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 52,
+      "at": "2026-12-04T23:19:24.947Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-01",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 53,
+      "at": "2026-12-04T23:20:07.693Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-01",
+      "verdict": "approve",
+      "sha": "5e8fd8d6ba78f1c4810f39e8badb6522cbc75b9b",
+      "text": "npm test 18/18 pass. Real headless Chrome vs speed.cloudflare.com (3s limit): download 47.9 then upload 17.6 Mbps, 43 live readings in order, 6.0s total. Cancel at 1.5s rejected AbortError at 1502ms. Read code against checks 1-6: series 100kB growing to 1s/50MB cap, 10s/250MB limits, HTTP error/network failure reject SpeedTestError, moved==0 never reported as 0, endpoints only __down/__up. /meta (SF-12 IP/provider) is not in this task's scope/files.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 54,
+      "at": "2026-12-04T23:20:07.694Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-01",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 55,
+      "at": "2026-12-04T23:20:07.694Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-01",
+      "from": "design",
+      "to": "accept",
+      "text": "UI review not needed: this task changes no screen."
+    },
+    {
+      "id": 56,
+      "at": "2026-12-05T04:21:31.263Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": "T-01",
+      "verdict": "approve",
+      "sha": "5e8fd8d6ba78f1c4810f39e8badb6522cbc75b9b",
+      "text": "Read git show 5e8fd8d, src/speedtest.js, src/cloudflare.js and ran npm test: 18/18 pass. AC-2: runSpeedTest runs download then upload in order. AC-3: live onReading with direction and Mbps, tested. AC-5: Cancel aborts the open request, starts no new one and rejects with AbortError. AC-8: request error, HTTP error or no data rejects with SpeedTestError and returns no speed; a stall with no data fails rather than reporting 0. SF-13: LIMITS is 10 s / 250 MB, tested both. SF-12: only /__down and /__up on speed.cloudflare.com; /meta is not in this task's scope. Checks 1-6 each have a matching test (100 kB first, 50 MB cap, series of requests). Nothing extra: no UI, no other endpoints, no new settings. Release note: The speed test now measures your real download and then upload speed against Cloudflare, shows it live, stops when you cancel and reports a failure instead of a false 0.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 57,
+      "at": "2026-12-05T04:21:31.263Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-01",
+      "from": "accept",
+      "to": "done",
+      "text": null
+    },
+    {
+      "id": 58,
+      "at": "2026-12-05T04:22:12.166Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-02",
+      "from": "todo",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 59,
+      "at": "2026-12-05T04:22:12.424Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-02",
+      "text": "Plan: (1) index.html + src/styles.css: the card and the dial as designed at half the image's pixel size (ticks as CSS conic gradients, the dark trail masked to end at the needle, labels on a 115 px circle, needle and hub), the readout and the blue button; checked by overlaying screenshots on the design. (2) src/dial.js: angleFor(mbps), evenly between labels and resting on 200 (A-3). src/readout.js: formatSpeed (rounds first, so 9.96 reads 10) and the readout per state. (3) src/controller.js: start, cancel and Test again around the T-01 engine; a cancelled run's late readings are ignored; tested with a fake engine. src/app.js only binds it to the page and starts it on load. (4) scripts/serve.mjs (npm start, 127.0.0.1 only, no files outside the project), README run steps. (5) A visually hidden status line tells screen readers which phase is running, since the number changes ten times a second.",
+      "evidence": []
+    },
+    {
+      "id": 60,
+      "at": "2026-12-05T04:35:43.496Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-02",
+      "sha": "7a69c31",
+      "text": "feat(page): run a live test on the designed dial as soon as the page opens [T-02]",
+      "add": 636,
+      "del": 0,
+      "fixes": [],
+      "warnings": [
+        "Large commit: 636 lines (Most of it is the design's CSS (the dial, its scale and the readout) and three test files)",
+        "1 leftover to check: scripts/serve.mjs:39 (debug output)"
+      ]
+    },
+    {
+      "id": 61,
+      "at": "2026-12-05T04:35:43.577Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-02",
+      "text": "Built and checked against the design by screenshot at 2x with the card where the design puts it: every scale label, the readout and the button land within one device pixel (half a CSS pixel) of the design. Found on the way: the design PNG is tagged Display P3, so its colours are given as color(display-p3 …) with sRGB fallbacks, which is why the blue now matches. Real run in Chrome against speed.cloudflare.com: ↓ 59 Mbps while downloading, ↑ while uploading, Cancel shows Test cancelled with the needle back at 0 and 0 requests after the press, Test again starts a new download. Also fixed before submitting: Test cancelled at the number's size crossed the resting needle, so messages use a smaller style. The local server refuses dotfiles and path traversal (404) and answers the favicon with 204, so the console is clean. 34 tests pass.",
+      "evidence": [
+        "evidence/T-02-ada-03-T-02-design-vs-page.png",
+        "evidence/T-02-ada-04-T-02-difference.png",
+        "evidence/T-02-ada-05-T-02-flow.png",
+        "evidence/T-02-ada-06-T-02-cancelled.png"
+      ]
+    },
+    {
+      "id": 62,
+      "at": "2026-12-05T04:35:43.899Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-02",
+      "ok": true,
+      "text": "✓ npm test · 34/34 passed",
+      "evidence": [
+        "evidence/07-T-02-check.log"
+      ]
+    },
+    {
+      "id": 63,
+      "at": "2026-12-05T04:35:43.899Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-02",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 64,
+      "at": "2026-12-05T04:36:02.365Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-02",
+      "text": "On the leftover flag: scripts/serve.mjs:39 is the server's startup line (it prints the address to open after npm start), kept on purpose.",
+      "evidence": []
+    },
+    {
+      "id": 65,
+      "at": "2026-12-05T04:36:28.128Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-02",
+      "verdict": "changes",
+      "sha": "7a69c311fff084abcb86064c2b64f6e26394730e",
+      "text": "Read all of 7a69c31 (serve.mjs, app.js, controller.js, readout.js, index.html CSP). Static server traversal is handled: /../, /%2e%2e/, dotfiles (.git) and non-listed extensions all returned 404. Page has a CSP (default-src self, connect-src speed.cloudflare.com), uses textContent only, no innerHTML/eval, no secrets. Found a reproducible crash: curl http://localhost:5173/%E0%A4%A made decodeURIComponent throw inside the async handler (unhandled rejection) and the node process exited; afterwards port 5173 refused connections and pgrep found no serve.mjs. I caused this during review, so the server on 5173 is now down and needs npm start. Cancel path in controller aborts the signal and ignores late readings, fine.",
+      "findings": [
+        "F-20",
+        "F-21"
+      ],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 66,
+      "at": "2026-12-05T04:36:28.128Z",
+      "kind": "move",
+      "actor": "viktor",
+      "task": "T-02",
+      "from": "review",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 67,
+      "at": "2026-12-05T04:39:01.838Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "7a69c311fff084abcb86064c2b64f6e26394730e",
+      "text": "Read all of 7a69c31: all files in scope, no drive-bys. controller/dial/readout are small and tested against a fake engine (cancel, late readings ignored, restart, double start); npm test 34/34. Live Chrome run at 808x693@2x: auto-starts with down arrow and live number, Cancel gives 0 requests afterwards, Test cancelled, Test again, needle -135deg; Test again restarts with down arrow. Dial, readout, button match the design. serve.mjs:39 is the normal startup message, not debug output. Finished-test screen is T-03's.",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-02-elias-08-run.png",
+        "evidence/T-02-elias-09-cancel.png"
+      ]
+    },
+    {
+      "id": 68,
+      "at": "2026-12-05T04:39:45.861Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-02",
+      "sha": "033154b",
+      "text": "fix(server): answer 404 to a malformed address instead of crashing [T-02]",
+      "add": 78,
+      "del": 18,
+      "fixes": [
+        "F-20"
+      ],
+      "warnings": [
+        "Outside scope (test/serve.test.mjs): test/serve.test.mjs is the check Viktor asked for in F-20: a malformed address must not stop the server",
+        "1 leftover to check: scripts/serve.mjs:50 (debug output)"
+      ]
+    },
+    {
+      "id": 69,
+      "at": "2026-12-05T04:39:45.944Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": "T-02",
+      "finding": "F-21",
+      "text": "Agreed: scripts/serve.mjs prints the address to open after npm start, on purpose. Nothing else is logged."
+    },
+    {
+      "id": 70,
+      "at": "2026-12-05T04:39:46.273Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-02",
+      "ok": true,
+      "text": "✓ npm test · 38/38 passed",
+      "evidence": [
+        "evidence/10-T-02-check.log"
+      ]
+    },
+    {
+      "id": 71,
+      "at": "2026-12-05T04:39:46.273Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-02",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 72,
+      "at": "2026-12-05T04:40:13.143Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "033154bcb013a8a3205ff62119668a51ee641f43",
+      "text": "Read both commits and the files on disk. Scope holds (serve.test.mjs is the F-20 check). Controller, dial, readout and app match the criteria. Cancel aborts the run and clears current, so late readings are ignored. Test again restarts with download. Dial angles are right: 5 gives -90, 200 and above rests at 135. SF-9 rounding is correct. The F-20 fix puts the decode inside try and returns 404, with a test. npm test passes 38/38. Did not drive the browser.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 73,
+      "at": "2026-12-05T04:40:13.308Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "033154bcb013a8a3205ff62119668a51ee641f43",
+      "text": "Re-read 033154b and scripts/serve.mjs. F-20 fixed: decodeURIComponent is inside try/catch (serve.mjs:27-31) and answers 404; a catch on the async handler (:19-22) turns any other failure into 500 so no unhandled rejection can stop the server. Live probes on the running server: /%E0%A4%A -> 404, /%00.js -> 404, / -> 200. test/serve.test.mjs covers malformed escapes, dotfiles, traversal (/../.., /%2e%2e/), non-asset types and favicon. Traversal guard unchanged: file.startsWith(root+sep), dotfile segments refused, extension allow-list, GET only, 127.0.0.1 bind. src has no innerHTML/eval/document.write. npm test 38/38. F-21: startup log prints only the URL, no secret; accepted.",
+      "findings": [],
+      "verified": [
+        "F-20",
+        "F-21"
+      ],
+      "evidence": []
+    },
+    {
+      "id": 74,
+      "at": "2026-12-05T04:40:13.308Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-02",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 75,
+      "at": "2026-12-05T04:41:38.004Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "033154bcb013a8a3205ff62119668a51ee641f43",
+      "text": "npm test 38/38 pass. Live runs in headless Chrome at 808x693@2x. TC-1 auto-start: a test starts on load and shows down arrow with live number (47, needle 40deg), then up arrow (2.3, needle -114deg); console clean. TC-2 needle: matches angleFor, dark trail ends at needle tip; screenshot matches design layout (scale 0..200, readout, Mbps, Cancel). TC-3 SF-9 covered by readout tests. TC-4 Cancel in download and in upload: 0 requests to speed.cloudflare.com afterwards (5 s watched), readout 'Test cancelled', button 'Test again', needle -135deg. TC-5 Test again starts a new test with down arrow and Cancel; real new requests seen. TC-6 controller tests cover running, cancelled, restart and ignoring late readings. Edge: rapid double click after cancel starts then cancels cleanly, no stuck state. Header, info row and dock absent by design (T-04).",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-02-grace-11-down.png",
+        "evidence/T-02-grace-12-up.png",
+        "evidence/T-02-grace-13-cancelled.png"
+      ]
+    },
+    {
+      "id": 76,
+      "at": "2026-12-05T04:41:38.004Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-02",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 77,
+      "at": "2026-12-05T04:42:51.533Z",
+      "kind": "review",
+      "actor": "mike",
+      "task": "T-02",
+      "verdict": "changes",
+      "sha": "033154bcb013a8a3205ff62119668a51ee641f43",
+      "text": "Rendered at 808x693 @2x in the design's state (arrow up, 85, Cancel, needle 52deg) and compared with docs/design/speed-test.png (side crops, diff, bbox). Matches: dial ring, tick trail, scale labels (within 1px), needle and hub, Mbps unit size, button size and copy. Cancel flow works: readout 'Test cancelled', button 'Test again', needle back to 0. Mismatches: the readout number is visibly smaller than designed; the dial face and the button rim differ in colour. Not checked: other widths (the card is a fixed 800px design). Evidence in the attached files.",
+      "findings": [
+        "F-22",
+        "F-23",
+        "F-24"
+      ],
+      "verified": [],
+      "evidence": [
+        "evidence/T-02-mike-14-side-dial.png",
+        "evidence/T-02-mike-15-side-readout.png",
+        "evidence/T-02-mike-16-side-button.png",
+        "evidence/T-02-mike-17-diff.png",
+        "evidence/T-02-mike-18-cancelled.png"
+      ]
+    },
+    {
+      "id": 78,
+      "at": "2026-12-05T04:42:51.533Z",
+      "kind": "move",
+      "actor": "mike",
+      "task": "T-02",
+      "from": "design",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 79,
+      "at": "2026-12-05T04:45:37.835Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-02",
+      "sha": "840f9c6",
+      "text": "fix(page): match the design's dial face and button edge, shadow and position [T-02]",
+      "add": 15,
+      "del": 7,
+      "fixes": [
+        "F-23",
+        "F-24"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 80,
+      "at": "2026-12-05T04:45:37.926Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": "T-02",
+      "finding": "F-22",
+      "text": "The 74x30 block came from the comparison helper, not the page: it cancels the live test and then writes 85 into the readout, but it left the readout in its message style (the cancelled screen's 16 px), so 85 was drawn at 16 px. With the helper fixed to put the readout back in its running style, the page's running readout measures 90x36 against the design's 90x37, number and unit centres within half a device pixel (measurements and side-by-side attached). The real running screen always uses the 24 px style (see T-02-flow.png: ↓ 59)."
+    },
+    {
+      "id": 81,
+      "at": "2026-12-05T04:45:38.015Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-02",
+      "text": "Evidence for F-22, F-23 and F-24.",
+      "evidence": [
+        "evidence/T-02-ada-19-T-02-F22-measurements.txt",
+        "evidence/T-02-ada-20-T-02-F22-readout-button-dial.png",
+        "evidence/T-02-ada-21-T-02-F22-cause-message-style.png"
+      ]
+    },
+    {
+      "id": 82,
+      "at": "2026-12-05T04:45:38.411Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-02",
+      "ok": true,
+      "text": "✓ npm test · 38/38 passed",
+      "evidence": [
+        "evidence/22-T-02-check.log"
+      ]
+    },
+    {
+      "id": 83,
+      "at": "2026-12-05T04:45:38.412Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-02",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 84,
+      "at": "2026-12-05T04:46:02.733Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "840f9c6dc6a9c3c84f1d733556dd2f6f79e18445",
+      "text": "Re-reviewed after 033154b/840f9c6. serve.mjs: malformed escape now caught -> 404 (F-20 fix confirmed live: /%E0%A4%A 404, server still up). Probed traversal (..%2f, %2e%2e), dotfiles (/.git/config), /%00 -> all 404; startsWith(root+sep) check, extension allow-list, dotfile block, GET-only, bound to 127.0.0.1. Client: src/app.js writes only textContent, no innerHTML/eval; no secrets, no external input rendered. Controller ignores late readings after cancel and aborts the run (AC-5). Latest changes are CSS only.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 85,
+      "at": "2026-12-05T04:46:05.792Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "840f9c6dc6a9c3c84f1d733556dd2f6f79e18445",
+      "text": "Read all three commits and the files on disk. All 12 first-commit files are in scope; the server fix adds only test/serve.test.mjs, which covers F-20. controller.js ignores a cancelled run's late readings by checking 'current === run', aborts the signal, and restarts with a download. dial.js angles match SF-2 and rest on 200 above it. readout.js matches SF-3, SF-4, SF-5, SF-8 and SF-9, rounding 9.96 to 10. The transport aborts both fetch and XHR on the signal. The malformed-URL decode is now inside the try/catch. npm test: 38/38 passed. Controller tests use a fake engine. F-22's pixel size was not re-measured by me; Ada's reply explains the helper left the readout in its message style.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 86,
+      "at": "2026-12-05T04:46:05.792Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-02",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 87,
+      "at": "2026-12-05T04:47:18.107Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "840f9c6dc6a9c3c84f1d733556dd2f6f79e18445",
+      "text": "npm test 38/38 pass. Real Chrome runs at 808x693@2x: TC-1 opens and auto-starts, down shows arrow-down and 51 Mbps, needle 46.2deg (between 20 and 50 labels... follows number), then up arrow-up 2.9, needle -108.5deg: PASS (AC-2,3,4). TC-2 Cancel during upload: Test cancelled, button Test again, needle -135deg (AC-5,7, SF-8, SF-5). TC-3 Cancel during download x3, then 3s watch: 0 speed.cloudflare.com requests after press (one earlier +1ms POST was the click racing the mark, not reproducible). TC-4 Test again restarts with arrow-down and Cancel. TC-5 no console errors. Visual compare of down.png with docs/design/speed-test.png: dial, ticks, labels, readout, button match; header, info row and dock are T-04 by scope. Controller tests use a fake engine and cover late readings ignored. F-20 verified fixed, F-22 reply is credible (readout 24px running style matches design).",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-02-grace-23-down.png",
+        "evidence/T-02-grace-24-up.png",
+        "evidence/T-02-grace-25-cancelled.png"
+      ]
+    },
+    {
+      "id": 88,
+      "at": "2026-12-05T04:47:18.107Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-02",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 89,
+      "at": "2026-12-05T04:48:11.458Z",
+      "kind": "review",
+      "actor": "mike",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "840f9c6dc6a9c3c84f1d733556dd2f6f79e18445",
+      "text": "Re-rendered with compare.mjs at design state; bbox: readout 90x36 vs 90x37 (centre within 0.5px), unit centre within 0.5px, button 256x92 identical box and centre. Dial face, rim and button edge/shadow match side by side (F-23, F-24 fixed). F-22 confirmed: helper artifact, running readout matches.",
+      "findings": [],
+      "verified": [
+        "F-22",
+        "F-23",
+        "F-24"
+      ],
+      "evidence": [
+        "evidence/T-02-mike-26-side-dial.png",
+        "evidence/T-02-mike-27-side-readout.png",
+        "evidence/T-02-mike-28-side-button.png"
+      ]
+    },
+    {
+      "id": 90,
+      "at": "2026-12-05T04:48:11.458Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-02",
+      "from": "design",
+      "to": "accept",
+      "text": null
+    },
+    {
+      "id": 91,
+      "at": "2026-12-05T04:48:40.770Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "840f9c6dc6a9c3c84f1d733556dd2f6f79e18445",
+      "text": "Read controller, dial, readout, app and index.html; npm test 38/38; viewed Grace's cancelled screenshot. AC-2 auto-start via controller.start() on load; AC-3/4 arrow and number follow readings (down then up); AC-5/7 cancel aborts, ignores late readings, needle to 0, shows Test cancelled + Test again; Test again restarts with down. SF-2 scale 0..200 at 45 deg steps, SF-3 Mbps, SF-4 Cancel, SF-5 Test again, SF-8 Test cancelled, SF-9 formatSpeed rounds 85.4->85, 8.43->8.4. Nothing extra beyond a sr-only status and a dev serve script, both supportive. Release note: The page now opens straight into a live speed test on a dial, and you can cancel and test again.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 92,
+      "at": "2026-12-05T04:48:40.770Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-02",
+      "from": "accept",
+      "to": "done",
+      "text": null
+    },
+    {
+      "id": 93,
+      "at": "2026-12-05T04:48:54.675Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-03",
+      "from": "todo",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 94,
+      "at": "2026-12-05T04:48:54.771Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-03",
+      "text": "Plan: (1) src/controller.js: the run's outcome now counts. Finished shows { phase: finished, results }, and any failure of the current run shows { phase: failed }; a cancelled or replaced run's outcome is ignored, so Cancel never turns into Test failed. (2) src/readout.js: every state is one or two items (arrow, number or message, the line under it). Finished is ↓ download and ↑ upload with Mbps (SF-6) and Test again (SF-5); failed is Test failed / Check your connection and try again. / Try again (SF-7), with no speed. (3) index.html + src/styles.css + src/app.js: a second readout item side by side for the results; the needle returns to 0 (A-9, A-6). (4) Tests: controller (finished, failed, Test again and Try again, late outcomes ignored) and readout (finished and failed words). Checked in Chrome: a real finished run, and a failure by cutting the network mid-test.",
+      "evidence": []
+    },
+    {
+      "id": 95,
+      "at": "2026-12-05T04:51:00.245Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-03",
+      "sha": "f3b93ce",
+      "text": "feat(page): keep both results on screen when a test ends, and say when it fails [T-03]",
+      "add": 181,
+      "del": 48,
+      "fixes": [],
+      "warnings": []
+    },
+    {
+      "id": 96,
+      "at": "2026-12-05T04:51:00.327Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-03",
+      "text": "Tried for real in Chrome against speed.cloudflare.com. A full test ends on ↓ 54 Mbps and ↑ 3.4 Mbps side by side with Test again, the needle at 0, and the screen-reader status 'Download 54 Mbps, upload 3.4 Mbps'. Cutting the network 2.5 s into the download shows Test failed / Check your connection and try again. with Try again and no speed; back online, Try again starts a new download (↓ 58). Found and fixed before submitting: with the results at the running readout's height the resting needle ran into the left result and three-digit speeds (↓ 940 ↑ 120) ran into the 200 label, so the results row sits just below the scale labels (screenshots attached). The console line in the offline run is the browser reporting the request the test cut off. 44 tests pass.",
+      "evidence": [
+        "evidence/T-03-ada-29-T-03-finished-real-run.png",
+        "evidence/T-03-ada-30-T-03-failed-network-drop.png",
+        "evidence/T-03-ada-31-T-03-try-again.png",
+        "evidence/T-03-ada-32-T-03-results-clear-of-needle-and-labels.png"
+      ]
+    },
+    {
+      "id": 97,
+      "at": "2026-12-05T04:51:00.675Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-03",
+      "ok": true,
+      "text": "✓ npm test · 44/44 passed",
+      "evidence": [
+        "evidence/33-T-03-check.log"
+      ]
+    },
+    {
+      "id": 98,
+      "at": "2026-12-05T04:51:00.675Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-03",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 99,
+      "at": "2026-12-05T04:51:20.471Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "f3b93ce5f74e5901b69aee4bd4d5b19821f37842",
+      "text": "Read f3b93ce in full (index.html, app.js, controller.js, readout.js, styles.css, tests). Client-only change with no endpoints, storage, secrets or new dependencies. All output is written with textContent (app.js render), with no innerHTML. Failed state carries no engine error text or speed, so nothing leaks to the DOM. Stale runs are guarded by current===run, so a cancelled or replaced run cannot overwrite state. No exploitable issue found.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 100,
+      "at": "2026-12-05T04:52:01.136Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "f3b93ce5f74e5901b69aee4bd4d5b19821f37842",
+      "text": "Read f3b93ce in full: only in-scope files. Controller ignores stale or cancelled runs, so cancel is not a failure, and a failure never carries a speed. Readout and render handle one or two items, and the old single-item callers are updated. Tests cover finished, failed, restart and late-replaced runs, and would fail without the change. Live run in headless Chrome: the finished screen shows both results side by side with Test again, and Test again starts with a down arrow. Going offline gives Test failed with the exact SF-7 texts and Try again, and Try again after going online starts a new test. In the failed screenshot the needle was still easing back, so I read its value after the run. Spacing of the results row vs the 0 and 200 labels is tight but clear.",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-03-elias-34-elias-finished.png",
+        "evidence/T-03-elias-35-elias-failed.png"
+      ]
+    },
+    {
+      "id": 101,
+      "at": "2026-12-05T04:52:01.136Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 102,
+      "at": "2026-12-05T04:53:39.543Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "f3b93ce5f74e5901b69aee4bd4d5b19821f37842",
+      "text": "npm test 44/44 pass. Real headless-Chrome runs against localhost:5173. TC-1 finished: phase finished, readout shows down 59 and up 19 side by side each with Mbps, needle --needle -135deg (0), button Test again (AC-6, SF-5, SF-6). TC-2 Test again click: new running test starts with the down readout, button Cancel. TC-3 servers unreachable (host-resolver block) and network cut mid-test (--offline): phase failed, readout 'Test failed' / 'Check your connection and try again.', no speed shown, needle -135deg, button Try again, status text matches (AC-8, SF-7). TC-4 Try again after restoring network: new test starts, runs and finishes (46/20). Re-clicking Try again with servers still blocked fails again, as expected. Reviewed the diff: controller guards stale runs (cancelled/replaced runs cannot overwrite state), failed state carries no results; new controller and readout tests assert finished/failed outcomes. Screenshots checked: layout clear of the 0/200 labels, no undefined/NaN. Edge noted, not a defect: second arrow svg reuses #arrow-fade from the first item, fine as long as the first item is never hidden.",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-03-grace-36-finished.png",
+        "evidence/T-03-grace-37-failed.png"
+      ]
+    },
+    {
+      "id": 103,
+      "at": "2026-12-05T04:53:39.543Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 104,
+      "at": "2026-12-05T04:55:38.569Z",
+      "kind": "review",
+      "actor": "mike",
+      "task": "T-03",
+      "verdict": "notes",
+      "sha": "f3b93ce5f74e5901b69aee4bd4d5b19821f37842",
+      "text": "Rendered at 808x693 @2x against docs/design/speed-test.png. Finished (real test): needle back at 0, down-arrow 27 and up-arrow 13 side by side each with Mbps under, in the running readout's type, button Test again; pressing it starts a new test. Failed (servers unreachable): Test failed / Check your connection and try again. in place of number and unit, needle at 0, no speed, button Try again, status text matches. Copy matches SF-5/6/7. Styles reuse the readout tokens. Only the dial, readout and button were checked; the header and info row are not on the page yet (other tasks). Not checked: other widths, keyboard focus.",
+      "findings": [
+        "F-25"
+      ],
+      "verified": [],
+      "evidence": [
+        "evidence/T-03-mike-38-fin.png",
+        "evidence/T-03-mike-39-fail.png"
+      ]
+    },
+    {
+      "id": 105,
+      "at": "2026-12-05T04:55:38.569Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "design",
+      "to": "accept",
+      "text": null
+    },
+    {
+      "id": 106,
+      "at": "2026-12-05T04:56:19.338Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": "T-03",
+      "finding": "F-25",
+      "text": "Agreed: at 12 px the detail line is about 200 px wide, and 108 px below the centre the face is only about 180 px across. T-03 has moved on to acceptance, so the fix lands with T-04's style changes: the message readout moves 7 px up, where the face is wide enough and the resting needle has already ended. Mike can check it in T-04's UI review."
+    },
+    {
+      "id": 107,
+      "at": "2026-12-05T04:56:37.843Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "f3b93ce5f74e5901b69aee4bd4d5b19821f37842",
+      "text": "Checked commit f3b93ce (readout.js, controller.js, app.js, index.html, styles.css, tests) and evidence T-03-grace-36/37, ada-32, check log (44/44). AC-6 met: finished state shows both results, needle returns to 0 (render uses mbps only while running), button Test again; button click calls start when not running, so Test again and Try again start a new test with a down arrow (AC-6, AC-8, checks 2 and 4, covered by controller test). AC-8 met: any rejection of a current run gives phase failed, with no speed; cancel is not treated as failure. SF-5/6/7 exact: Test again, down/up arrows with Mbps under each, Test failed, Check your connection and try again., Try again. No extra features found; F-25 is a 3px nit deferred to T-04. Release note: when a speed test ends you now see both download and upload speeds and can run it again, and if the connection fails you are told so and can try again.",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-03-grace-36-finished.png",
+        "evidence/T-03-grace-37-failed.png",
+        "evidence/T-03-ada-32-T-03-results-clear-of-needle-and-labels.png"
+      ]
+    },
+    {
+      "id": 108,
+      "at": "2026-12-05T04:56:37.843Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "accept",
+      "to": "done",
+      "text": null
+    },
+    {
+      "id": 109,
+      "at": "2026-12-05T04:57:34.182Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-04",
+      "from": "todo",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 110,
+      "at": "2026-12-05T04:57:34.261Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-04",
+      "text": "Plan: (1) index.html + src/styles.css: the header row (avatar, Speed Test, gear and ring), the info row as a description list (IP:, Provider:, OS: with the design's thin dividers) and the dock, placed where the design puts them at half its pixel size. The icons are cut from the design image into assets/ at 2x, keeping its Display P3 profile, as Q-04 chose: decorative images (alt=\"\"), the icon groups aria-hidden, no links, buttons or tabindex. (2) src/info.js: the IP and the provider from https://speed.cloudflare.com/meta (SF-12) and the OS from the browser, named as SF-11 lists them; anything unreadable shows – (SF-10). src/app.js fills the row on load. (3) Phones (AC-11): at 600 px and below the info row stacks without dividers, and under 380 px the dial zooms down to fit. (4) Tests: test/info.test.mjs (meta OK, fetch rejects, non-OK status, missing field, not JSON; OS names) and test/markup.test.mjs (the icons are decorative, with nothing focusable). (5) Also fixes Mike's F-25 from T-03: the message readout moves 7 px up so the failed screen's detail line stays inside the face.",
+      "evidence": []
+    },
+    {
+      "id": 111,
+      "at": "2026-12-05T05:01:34.992Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-04",
+      "sha": "a56a981",
+      "text": "feat(page): frame the screen as designed: header, info row with real details, and dock [T-04]",
+      "add": 292,
+      "del": 1,
+      "fixes": [
+        "F-25"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 112,
+      "at": "2026-12-05T05:01:41.909Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-04",
+      "text": "Built and checked. Against the design at 2x (sample values in the info row, never a real IP): avatar, gear, ring and all five dock icons within one device pixel, info row centre within half a pixel, title within one pixel. Real data in Chrome: the IP and the provider equal Cloudflare's /meta answer and the OS reads macOS (values withheld in the evidence; they identify the tester). Phones: found and fixed a sideways scroll at 390 px (the page's grid column grew to the 800 px card); now 390, 360 and 320 px have no sideways scroll and nothing outside the card. F-25 from T-03 is fixed here: the message readout moved 7 px up. 55 tests pass.",
+      "evidence": [
+        "evidence/T-04-ada-40-T-04-design-vs-page.png",
+        "evidence/T-04-ada-41-T-04-phone-390.png",
+        "evidence/T-04-ada-42-T-04-checks.txt"
+      ]
+    },
+    {
+      "id": 113,
+      "at": "2026-12-05T05:01:42.254Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-04",
+      "ok": true,
+      "text": "✓ npm test · 55/55 passed",
+      "evidence": [
+        "evidence/43-T-04-check.log"
+      ]
+    },
+    {
+      "id": 114,
+      "at": "2026-12-05T05:01:42.254Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-04",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 115,
+      "at": "2026-12-05T05:02:09.772Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-04",
+      "verdict": "approve",
+      "sha": "a56a981a5060447dd988bbfbc7572c2c249959c6",
+      "text": "Checked a56a981 diff. Tainted data: IP/provider come from Cloudflare /meta and are written only with textContent (src/app.js info row), type-checked and trimmed in src/info.js text(); no innerHTML/eval/insertAdjacent anywhere in src or index.html (grep empty). OS is a fixed map, never raw UA text. CSP in index.html:6 (default-src 'self'; connect-src speed.cloudflare.com only) already covers the meta fetch and local PNG assets; no new origins, no secrets, no cookies, no new packages. Fetch failures and non-OK/non-JSON bodies resolve to null so the row shows the dash; no unhandled rejection. Icons are plain img alt='' under aria-hidden containers with no a/button/tabindex, tests enforce it. Dev server (scripts/serve.mjs) unchanged: GET only, allow-listed types, no dotfiles, root-confined. Privacy: the user's IP is displayed locally and sent nowhere except the Cloudflare request that returns it. npm test passes.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 116,
+      "at": "2026-12-05T05:02:26.644Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-04",
+      "verdict": "approve",
+      "sha": "a56a981a5060447dd988bbfbc7572c2c249959c6",
+      "text": "Read commit a56a981 and the files on disk; every changed file is in scope. npm test passes 55/55. In headless Chrome the header, info row and dock match the layout. The info row's IP and provider match Cloudflare /meta (true), OS is macOS, and there is no sideways scroll at 390px (scrollWidth equals the viewport). Clicking icons and pressing Tab lands only on the Cancel button. The markup tests check alt, no link/button/tabindex and aria-hidden, and the info tests cover failure, non-JSON and OS cases. I replaced the real IP and provider in the screenshots with sample values. Nit: the dial doesn't shrink at 390px, but it fits the width, so AC-11 holds.",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-04-elias-44-desk.png",
+        "evidence/T-04-elias-45-phone.png"
+      ]
+    },
+    {
+      "id": 117,
+      "at": "2026-12-05T05:02:26.644Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-04",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 118,
+      "at": "2026-12-05T05:03:22.771Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-04",
+      "verdict": "approve",
+      "sha": "a56a981a5060447dd988bbfbc7572c2c249959c6",
+      "text": "npm test 55/55 pass. TC-1 desktop 1280: avatar, Speed Test title, gear, ring top; info row and 5-icon dock bottom, matches design except VPN IP/Proxy replaced per Q-03 (pass). TC-2 info row: IP and Provider equal Cloudflare /meta (ipMatch true, provMatch true, values masked in screenshots), OS macOS correct (pass). TC-3 Cloudflare unreachable via host-resolver-rules: IP and Provider read –, OS macOS (pass). TC-4 clicked avatar, gear/ring, dock icon: no change, no console errors; first Tab lands on BUTTON.action, second leaves page; markup test checks alt empty, aria-hidden, no a/tabindex (pass). TC-5 390px: scrollWidth 390 = clientWidth 390, card 382 wide, dial shrinks, info row wraps to three centred lines without overlap, thin separators drop when wrapped (pass, acceptable). TC-6 markup.test.mjs asserts icons are alt=\"\" images with no link/button/tabindex, hidden from screen readers (pass). Info and markup tests assert outcomes. Not checked: opening as file:// directly.",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-04-grace-46-desktop.png",
+        "evidence/T-04-grace-47-phone.png",
+        "evidence/T-04-grace-48-offline.png"
+      ]
+    },
+    {
+      "id": 119,
+      "at": "2026-12-05T05:03:22.771Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-04",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 120,
+      "at": "2026-12-05T05:05:16.613Z",
+      "kind": "review",
+      "actor": "mike",
+      "task": "T-04",
+      "verdict": "notes",
+      "sha": "a56a981a5060447dd988bbfbc7572c2c249959c6",
+      "text": "Rendered at 808x693@2x against docs/design/speed-test.png (compare.mjs): header (avatar, Speed Test title, gear, ring) overlays the design with no visible offset; dock icons match in size, spacing and crop; info row sits at the designed height with the designed 14px label/value styling and thin dividers, three items per Q-03. Real values: IP and provider fill in after /meta (IP shape ###.###.##.##, provider present), OS reads macOS. With speed.cloudflare.com blocked the row reads IP: – Provider: – OS: macOS (SF-10, check 3). Icons are img alt='' inside aria-hidden containers, no tabindex; first Tab lands on the action button. 390 and 340 widths: scrollWidth equals viewport, card fills width, dial shrinks (365px at 390), info row stacks centred without overlap, dock fits (p390.png). F-25 verified only partly: the failed-state line is still 211px wide (299.7 to 510.8) and its bottom edge sits about 3-5px outside the inner dial edge (face centre 404,281.5 r150); at mid-line height it now sits inside by about 2px, so it reads as inside on screen but is still tight. Not worth blocking.",
+      "findings": [
+        "F-26"
+      ],
+      "verified": [
+        "F-25"
+      ],
+      "evidence": [
+        "evidence/T-04-mike-49-diff.png",
+        "evidence/T-04-mike-50-side-header.png",
+        "evidence/T-04-mike-51-side-info.png",
+        "evidence/T-04-mike-52-side-dock.png",
+        "evidence/T-04-mike-53-p390.png",
+        "evidence/T-04-mike-54-fail.png"
+      ]
+    },
+    {
+      "id": 121,
+      "at": "2026-12-05T05:05:16.613Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-04",
+      "from": "design",
+      "to": "accept",
+      "text": null
+    },
+    {
+      "id": 122,
+      "at": "2026-12-05T05:06:06.491Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": "T-04",
+      "verdict": "approve",
+      "sha": "a56a981a5060447dd988bbfbc7572c2c249959c6",
+      "text": "Checked commit a56a981, the design image, Mike's design diff and 390px shots, and Ada's checks file. AC-1: avatar, Speed Test title (SF-1), gear, ring, info row and five dock icons are all in place and match the design positions. AC-9/SF-10/SF-11/SF-12: src/info.js reads clientIp and asOrganization from https://speed.cloudflare.com/meta and the OS from the browser (macOS, Windows, iOS, Android, ChromeOS, Linux). The row reads IP:, Provider:, OS: in that order with thin dividers, and any value that cannot be read stays an en dash. Ada confirmed the IP and provider match Cloudflare's answer (true/false only, values not recorded). Brief Q-03 replaces the design's VPN IP and Proxy, so that is correct. AC-10: the avatar and icons are img alt='' with no link, button or tabindex, and the gear/ring and dock are aria-hidden. test/markup.test.mjs enforces this (acceptance check 6). AC-11: at 390px the card is 382px with no sideways scroll, and the info row stacks without overlap; Ada also checked 360 and 320. Nothing extra was built. The only open item is Mike's F-26, a nit: the failed-screen line still touches the dial edge by 3-5px. That is cosmetic and is not one of this task's criteria. Release note: the speed test page now shows the full screen as designed, with your IP address, internet provider and operating system along the bottom.",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-04-mike-49-diff.png",
+        "evidence/T-04-mike-53-p390.png",
+        "evidence/T-04-ada-42-T-04-checks.txt"
+      ]
+    },
+    {
+      "id": 123,
+      "at": "2026-12-05T05:06:06.492Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-04",
+      "from": "accept",
+      "to": "done",
+      "text": null
+    },
+    {
+      "id": 124,
+      "at": "2026-12-05T05:06:15.634Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": null,
+      "ok": true,
+      "text": "✓ npm test · 55/55 passed",
+      "evidence": [
+        "evidence/55-feature-check.log"
+      ]
+    },
+    {
+      "id": 125,
+      "at": "2026-12-05T05:06:15.635Z",
+      "kind": "handoff",
+      "actor": "ada",
+      "text": "Every task passed all its gates. Over to you: test it and sign off."
+    },
+    {
+      "id": 126,
+      "at": "2026-12-05T05:07:55.608Z",
+      "kind": "review",
+      "actor": "you",
+      "task": "T-04",
+      "verdict": "changes",
+      "sha": "a56a981a5060447dd988bbfbc7572c2c249959c6",
+      "text": "In chat after testing: \"Works, sign it off\", and for Mike's F-26: \"Fix it first\". Sign-off waits for this fix.",
+      "findings": [
+        "F-27"
+      ],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 127,
+      "at": "2026-12-05T05:07:55.608Z",
+      "kind": "move",
+      "actor": "you",
+      "task": "T-04",
+      "from": "done",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 128,
+      "at": "2026-12-05T05:09:05.065Z",
+      "kind": "question",
+      "actor": "ada",
+      "task": "T-04",
+      "question": "Q-05",
+      "text": "The avatar photo at the top left of the card: keep it as designed, or remove it?"
+    },
+    {
+      "id": 129,
+      "at": "2026-12-05T05:09:05.141Z",
+      "kind": "answer",
+      "actor": "you",
+      "task": "T-04",
+      "question": "Q-05",
+      "text": "remove this image as not part i want"
+    },
+    {
+      "id": 130,
+      "at": "2026-12-05T05:09:13.255Z",
+      "kind": "brief",
+      "actor": "ada",
+      "text": "Updated the brief: 11 acceptance criteria, 13 spec facts, 4 sources. Why: Q-05: while testing, the human asked to remove the avatar (\"remove this image as not part i want\")."
+    },
+    {
+      "id": 131,
+      "at": "2026-12-05T05:09:13.332Z",
+      "kind": "review",
+      "actor": "you",
+      "task": "T-04",
+      "verdict": "changes",
+      "sha": "a56a981a5060447dd988bbfbc7572c2c249959c6",
+      "text": "In chat while testing, with a screenshot of the avatar: \"remove this image as not part i want\" (Q-05).",
+      "findings": [
+        "F-28"
+      ],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 132,
+      "at": "2026-12-05T05:09:24.853Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-04",
+      "sha": "9b37df7",
+      "text": "fix(page): wrap the failed screen's second line inside the dial [T-04]",
+      "add": 7,
+      "del": 0,
+      "fixes": [
+        "F-26",
+        "F-27"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 133,
+      "at": "2026-12-05T05:09:37.411Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": null,
+      "target": "plan",
+      "verdict": "changes",
+      "text": "Read persona, brief, board history (Q-05). The avatar removal reached AC-1, AC-10, SF and Out of scope, but T-04 still builds it. Other earlier fixes (F-01 to F-19) hold: T-01 chunked requests and stall, T-02 controller tests, T-03 then T-04 order, markup and info tests, rounding.",
+      "findings": [
+        "F-29",
+        "F-30"
+      ]
+    },
+    {
+      "id": 134,
+      "at": "2026-12-05T05:09:39.281Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": null,
+      "target": "plan",
+      "verdict": "changes",
+      "text": "Read persona, brief and docs/design/speed-test.png. AC/SF coverage is complete and every task serves an AC. The v3 amendment for Q-05 (remove the avatar) reached AC-1, AC-10 and the out-of-scope list but not T-04, which still builds the avatar. Everything else checks out: SF-2 scale, the Q-03 info row, the assumptions queued for the human's confirmation.",
+      "findings": [
+        "F-31",
+        "F-32"
+      ]
+    },
+    {
+      "id": 135,
+      "at": "2026-12-05T05:13:55.963Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-04",
+      "sha": "da61697",
+      "text": "fix(page): remove the avatar, as asked in Q-05 [T-04]",
+      "add": 5,
+      "del": 10,
+      "fixes": [
+        "F-28"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 136,
+      "at": "2026-12-05T08:10:13.262Z",
+      "kind": "plan",
+      "actor": "ada",
+      "text": "Plan v4: amended T-04. Why: Q-05: the human removed the avatar; T-04's card now says so, and where the title and icons sit."
+    },
+    {
+      "id": 137,
+      "at": "2026-12-05T08:11:09.829Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-04",
+      "ok": true,
+      "text": "✓ npm test · 55/55 passed",
+      "evidence": [
+        "evidence/56-T-04-check.log"
+      ]
+    },
+    {
+      "id": 138,
+      "at": "2026-12-05T08:11:09.829Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-04",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 139,
+      "at": "2026-12-05T08:11:33.788Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": null,
+      "target": "plan",
+      "verdict": "notes",
+      "text": "Read v4 vs. F-29/F-30: avatar gone from T-04 what/AC 1/4/6, header layout stated (title centred, icons right). Sequencing, tests, endpoints sound.",
+      "findings": [
+        "F-33"
+      ]
+    },
+    {
+      "id": 140,
+      "at": "2026-12-05T08:11:33.875Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": null,
+      "target": "plan",
+      "verdict": "notes",
+      "text": "Every AC/SF maps to a task; avatar removed per Q-05, three-item info row per Q-03; out-of-scope explicit. Invented copy/limits must be quoted to human before build (F-09).",
+      "findings": [
+        "F-34"
+      ]
+    },
+    {
+      "id": 141,
+      "at": "2026-12-05T08:11:48.697Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-04",
+      "verdict": "approve",
+      "sha": "da61697887e19b1598c7eba96c008aeb81dec1c9",
+      "text": "Read all 3 commits; avatar gone, scope held, F-26 wrap in place, info/markup tests cover AC-9/10/6; live 900px and 390px render match design, no sideways scroll.",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-04-elias-57-speed-test.png"
+      ]
+    },
+    {
+      "id": 142,
+      "at": "2026-12-05T08:11:48.775Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-04",
+      "verdict": "approve",
+      "sha": "da61697887e19b1598c7eba96c008aeb81dec1c9",
+      "text": "Values from /meta set via textContent (no HTML injection), no secrets, no new deps; failures fall back to the dash; icons inert and aria-hidden, no links or tabindex.",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-04-viktor-58-index.html",
+        "evidence/T-04-viktor-59-info.js"
+      ]
+    },
+    {
+      "id": 143,
+      "at": "2026-12-05T08:11:48.775Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-04",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 144,
+      "at": "2026-12-05T08:11:52.086Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-29",
+      "text": "Plan v4: T-04's what and acceptance 1, 4 and 6 no longer build or test the avatar (Q-05)."
+    },
+    {
+      "id": 145,
+      "at": "2026-12-05T08:11:52.169Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-31",
+      "text": "Plan v4: T-04 no longer builds the avatar; commit da61697 removed it, with a markup test."
+    },
+    {
+      "id": 146,
+      "at": "2026-12-05T08:11:52.252Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-30",
+      "text": "Plan v4, T-04 acceptance 1: title centred, gear and ring at the right, as designed."
+    },
+    {
+      "id": 147,
+      "at": "2026-12-05T08:11:52.334Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-32",
+      "text": "Plan v4, T-04 acceptance 1: title centred, gear and ring at the right, as designed."
+    },
+    {
+      "id": 148,
+      "at": "2026-12-05T08:11:52.412Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-33",
+      "text": "Built and tested in T-01: test/speedtest.test.mjs 'a request that stalls with no data ends at 10 s as failed, never as 0'. T-01 is done, so its card stays."
+    },
+    {
+      "id": 149,
+      "at": "2026-12-05T08:11:52.490Z",
+      "kind": "reply",
+      "actor": "ada",
+      "task": null,
+      "target": "plan",
+      "finding": "F-34",
+      "text": "A-8 (needle back to 0 after Cancel) is in the human's plan approval question, quoted; T-02 check 4 and the controller tests cover it."
+    },
+    {
+      "id": 150,
+      "at": "2026-12-05T08:13:07.206Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-04",
+      "verdict": "approve",
+      "sha": "da61697887e19b1598c7eba96c008aeb81dec1c9",
+      "text": "npm test 55/55; live: IP/provider/OS real (true), – on blocked network, 0 avatar imgs, clicks/Tab land only on button, 390px scrollWidth=390, no console errors",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-04-grace-60-main.png",
+        "evidence/T-04-grace-61-fail.png",
+        "evidence/T-04-grace-62-phone.png"
+      ]
+    },
+    {
+      "id": 151,
+      "at": "2026-12-05T08:13:07.206Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-04",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 152,
+      "at": "2026-12-05T08:13:07.288Z",
+      "kind": "review",
+      "actor": "mike",
+      "task": "T-04",
+      "verdict": "approve",
+      "sha": "da61697887e19b1598c7eba96c008aeb81dec1c9",
+      "text": "Compared header/info/dock with design: title centred, gear+ring right, no avatar; F-26 fixed (failed line wraps inside dial, bottom ~815 vs face 865); 390px info stacks, no overlap",
+      "findings": [],
+      "verified": [
+        "F-26"
+      ],
+      "evidence": [
+        "evidence/T-04-mike-63-side-header.png",
+        "evidence/T-04-mike-64-fail.png",
+        "evidence/T-04-mike-65-phone.png"
+      ]
+    },
+    {
+      "id": 153,
+      "at": "2026-12-05T08:13:07.289Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-04",
+      "from": "design",
+      "to": "accept",
+      "text": null
+    },
+    {
+      "id": 154,
+      "at": "2026-12-05T08:13:34.600Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": "T-04",
+      "verdict": "approve",
+      "sha": "da61697887e19b1598c7eba96c008aeb81dec1c9",
+      "text": "AC-1/9/10/11 and SF-1/10/11/12 checked in diff and screenshots (desktop, failed, 390px): no avatar, info row real or –, icons inert, failed text inside dial. Release note: page shows your IP, provider and OS.",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-04-grace-60-main.png",
+        "evidence/T-04-mike-64-fail.png",
+        "evidence/T-04-mike-65-phone.png"
+      ]
+    },
+    {
+      "id": 155,
+      "at": "2026-12-05T08:13:34.601Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-04",
+      "from": "accept",
+      "to": "done",
+      "text": null
+    },
+    {
+      "id": 156,
+      "at": "2026-12-05T08:13:58.687Z",
+      "kind": "review",
+      "actor": "you",
+      "task": null,
+      "target": "plan",
+      "verdict": "approve",
+      "text": "Approved in chat: \"Approve\" (plan v4: T-04's card without the avatar, per Q-05).",
+      "findings": []
+    },
+    {
+      "id": 157,
+      "at": "2026-12-05T08:13:58.687Z",
+      "kind": "plan-approved",
+      "actor": "system",
+      "text": "Plan v4 approved. Building starts."
+    },
+    {
+      "id": 158,
+      "at": "2026-12-05T08:13:59.079Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": null,
+      "ok": true,
+      "text": "✓ npm test · 55/55 passed",
+      "evidence": [
+        "evidence/66-feature-check.log"
+      ]
+    },
+    {
+      "id": 159,
+      "at": "2026-12-05T08:13:59.080Z",
+      "kind": "handoff",
+      "actor": "ada",
+      "text": "Every task passed all its gates. Over to you: test it and sign off."
+    },
+    {
+      "id": 160,
+      "at": "2026-12-05T08:14:02.196Z",
+      "kind": "signoff",
+      "actor": "you",
+      "text": "Mohamed Elbana tested the feature and signed off: In chat after the last fixes: \"Works, sign it off\"."
+    },
+    {
+      "id": 161,
+      "at": "2026-12-05T08:14:02.306Z",
+      "kind": "archive",
+      "actor": "ada",
+      "text": "Archived the board to docs/quintgate/2026-12-04-internet-speed-test-page."
+    }
+  ],
+  "checks": [
+    {
+      "at": "2026-12-05T05:06:15.633Z",
+      "ok": true,
+      "results": [
+        {
+          "cmd": "npm test",
+          "ok": true,
+          "ms": 301,
+          "summary": "55/55 passed",
+          "log": "evidence/55-feature-check.log"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T08:13:59.078Z",
+      "ok": true,
+      "results": [
+        {
+          "cmd": "npm test",
+          "ok": true,
+          "ms": 282,
+          "summary": "55/55 passed",
+          "log": "evidence/66-feature-check.log"
+        }
+      ]
+    }
+  ],
+  "handoff": {
+    "at": "2026-12-05T08:13:59.079Z",
+    "commits": 8
+  },
+  "signoff": {
+    "by": "Mohamed Elbana",
+    "at": "2026-12-05T08:14:02.195Z",
+    "note": "In chat after the last fixes: \"Works, sign it off\"."
+  },
+  "archive": {
+    "at": "2026-12-05T08:14:02.305Z",
+    "dir": "docs/quintgate/2026-12-04-internet-speed-test-page"
+  }
+}

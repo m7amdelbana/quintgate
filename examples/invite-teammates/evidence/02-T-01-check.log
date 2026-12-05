@@ -1,0 +1,17 @@
+$ node --test test/*.test.js
+# exit 0 · 0.1s
+
+✔ an invite is valid for 7 days (0.723667ms)
+✔ an invite expires at exactly 7 days (0.086875ms)
+✔ emails are stored lower-case (0.072625ms)
+✔ only the hash of the token is stored (0.104875ms)
+✔ finds members case-insensitively (0.516709ms)
+✔ removed members are not members (0.11725ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.04475

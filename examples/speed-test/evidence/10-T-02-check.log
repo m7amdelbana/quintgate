@@ -1,0 +1,53 @@
+$ npm test
+# exit 0 · 0.2s
+
+
+> speed-test@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ talks only to speed.cloudflare.com (0.725041ms)
+✔ downloads from __down, asking for the requested bytes, and counts each chunk (14.117917ms)
+✔ a download the server refuses fails with its status (0.730042ms)
+✔ a download that cannot connect fails (0.11ms)
+✔ uploads to __up with XMLHttpRequest and reports upload progress (0.259125ms)
+✔ an upload the server refuses, or that breaks, fails (0.1895ms)
+✔ aborting the signal aborts the upload (0.260458ms)
+✔ an upload asked for after Cancel never starts (0.126959ms)
+✔ start shows a running download at 0, then follows the readings (0.933666ms)
+✔ Cancel aborts the run and shows the cancelled state (0.133667ms)
+✔ readings that arrive after Cancel are ignored (0.08375ms)
+✔ Test again starts a new run with a download, and only its readings count (0.5255ms)
+✔ starting again while a run is open aborts the open run first (0.164125ms)
+✔ Cancel does nothing when no test is running (0.063791ms)
+✔ each scale label sits 45° after the one before, from -135° to 135° (SF-2) (0.933083ms)
+✔ between two labels the needle moves evenly (A-3) (0.134208ms)
+✔ above 200 Mbps the needle rests on 200 (0.063ms)
+✔ nothing measured yet, or a bad value, rests on 0 (0.066084ms)
+✔ 10 Mbps and more read as whole numbers, slower speeds keep one decimal (SF-9) (0.471625ms)
+✔ the decimal is rounded first, so 9.96 reads 10, not "10.0" (0.077834ms)
+✔ a running download shows ↓, the speed, Mbps and Cancel (SF-3, SF-4) (0.397792ms)
+✔ a running upload shows ↑ (0.066625ms)
+✔ a cancelled test reads Test cancelled and offers Test again (SF-5, SF-8) (0.499417ms)
+✔ a state the screen does not know is an error, not a blank screen (0.196ms)
+✔ a malformed address answers 404 and the server keeps serving (11.918542ms)
+✔ serves the page and its scripts with their types (2.268291ms)
+✔ nothing else: dotfiles, other kinds of file and paths that climb out answer 404 (3.004125ms)
+✔ the browser's icon request gets an empty answer (0.654416ms)
+✔ measures download first, then upload, with live readings and both results (7.836959ms)
+✔ makes a series of requests: 100 kB first, then sized to last about a second (3.818916ms)
+✔ never asks for more than 50 MB in one request (1.184833ms)
+✔ stops a direction after 10 seconds, ending the request still running (3.822958ms)
+✔ stops a direction at 250 MB on a very fast network (0.20825ms)
+✔ Cancel aborts the open request, starts no new one and rejects with AbortError (2.291708ms)
+✔ a test cancelled before it starts makes no request (0.293917ms)
+✔ a failing request ends the test as failed, with no result (0.202542ms)
+✔ a request that stalls with no data ends at 10 s as failed, never as 0 (0.597083ms)
+✔ a stall after some data ends at 10 s and reports what was measured (2.29525ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.877708

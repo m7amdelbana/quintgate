@@ -1,0 +1,39 @@
+{
+  "name": "quintgate",
+  "version": "1.0.0",
+  "description": "An Agent Skill that builds features exactly to the business spec and the design, task by task, on a live board with five expert reviewers.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "demo": "node tools/demo/build.mjs",
+    "assets": "node tools/build-assets.mjs",
+    "video": "node tools/video/build.mjs",
+    "video:story": "node tools/video/feature-story/build.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "agent-skills",
+    "skills",
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "copilot",
+    "grok",
+    "kanban",
+    "code-review",
+    "spec-driven-development"
+  ],
+  "author": "Mohamed Elbana <m7amdelbana@gmail.com> (https://www.linkedin.com/in/m7amdelbana/)",
+  "homepage": "https://github.com/m7amdelbana/quintgate",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/m7amdelbana/quintgate.git"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "opentype.js": "^2.0.0"
+  }
+}

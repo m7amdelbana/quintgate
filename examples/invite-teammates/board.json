@@ -1,0 +1,3405 @@
+{
+  "schema": "quintgate/board@1",
+  "version": "1.0.0",
+  "rev": 98,
+  "createdAt": "2026-11-24T09:00:00.000Z",
+  "updatedAt": "2026-11-25T15:42:00.000Z",
+  "feature": {
+    "slug": "invite-teammates",
+    "title": "Invite teammates",
+    "status": "archived"
+  },
+  "repo": {
+    "name": "orbit",
+    "branch": "feature/invite-teammates",
+    "base": "main",
+    "baseSha": "a4b073911f885933ee4cf42995a43357f09cbd96"
+  },
+  "agent": {
+    "model": "Claude Opus 5.5",
+    "tool": "Claude Code"
+  },
+  "human": {
+    "id": "you",
+    "name": "Alex Morgan",
+    "role": "You · decide and sign off",
+    "color": "#0B0F17",
+    "human": true
+  },
+  "settings": {
+    "checks": [
+      "node --test test/*.test.js"
+    ],
+    "wip": 2,
+    "maxRework": 3,
+    "autopilot": false,
+    "largeCommit": 400,
+    "hugeCommit": 1000,
+    "pace": "fast",
+    "rework": "resume"
+  },
+  "brief": {
+    "goal": "Workspace admins invite teammates by email, so a new colleague can start working the same day without a support ticket.",
+    "users": [
+      "Workspace admin",
+      "Invited teammate"
+    ],
+    "acceptance": [
+      {
+        "id": "AC-1",
+        "text": "An admin enters an email and a role on Members and sends the invite → it appears under Pending with its expiry date.",
+        "source": "spec 2.1"
+      },
+      {
+        "id": "AC-2",
+        "text": "A member who isn't an admin doesn't see Send invite, and the API refuses them.",
+        "source": "spec 2.2"
+      },
+      {
+        "id": "AC-3",
+        "text": "Inviting someone who is already a member shows \"Already in this workspace\" under the email field.",
+        "source": "spec 2.1, Q-02"
+      },
+      {
+        "id": "AC-4",
+        "text": "The invitee opens the link → sees the workspace name and Join, and lands on the workspace home after joining.",
+        "source": "spec 3"
+      },
+      {
+        "id": "AC-5",
+        "text": "An expired or revoked link shows the expired message and no Join button.",
+        "source": "spec 3.2"
+      },
+      {
+        "id": "AC-6",
+        "text": "The invitee receives an email with the workspace name and a link to join.",
+        "source": "spec 2.4"
+      }
+    ],
+    "facts": [
+      {
+        "id": "SF-1",
+        "text": "Invites expire 7 days after they are sent.",
+        "source": "Q-01"
+      },
+      {
+        "id": "SF-2",
+        "text": "The dialog's primary button says \"Send invite\".",
+        "source": "design frame 12:34"
+      },
+      {
+        "id": "SF-3",
+        "text": "Roles offered: Admin and Member, Member preselected.",
+        "source": "spec 2.1"
+      },
+      {
+        "id": "SF-4",
+        "text": "Expired message: \"This invite has expired. Ask your admin for a new one.\"",
+        "source": "spec 3.2"
+      }
+    ],
+    "outOfScope": [
+      "Resending an invite (spec 5, a later iteration)",
+      "Bulk CSV invites",
+      "Invite links without an email address",
+      "Changing a member's role"
+    ],
+    "sources": [
+      {
+        "kind": "spec",
+        "label": "Invites spec",
+        "ref": "docs/specs/invites.md"
+      },
+      {
+        "kind": "design",
+        "label": "Invite dialog, frame 12:34",
+        "ref": "docs/design/invite-dialog.png"
+      },
+      {
+        "kind": "api",
+        "label": "Orbit API",
+        "ref": "docs/api/openapi.yaml"
+      }
+    ],
+    "assumptions": [
+      "A-1: Email addresses are compared case-insensitively, as in the members repository."
+    ],
+    "notes": ""
+  },
+  "plan": {
+    "version": 2,
+    "approvals": {
+      "nora": {
+        "verdict": "approve",
+        "version": 2,
+        "at": "2026-11-24T10:06:00.000Z",
+        "note": "Plan v2: AC-1…AC-6 and SF-1…SF-4 each have a task, nothing serves anything outside the brief, and Resend is gone. Re-read spec 2–3 against the criteria: they match."
+      },
+      "elias": {
+        "verdict": "approve",
+        "version": 2,
+        "at": "2026-11-24T10:08:00.000Z",
+        "note": "Vertical slices in a sensible order: storage, API, then the screens that call it. Every task is S or M with a tight scope. T-04 only needs T-01, so it can follow T-03 without waiting."
+      },
+      "you": {
+        "verdict": "approve",
+        "version": 2,
+        "at": "2026-11-24T10:21:00.000Z",
+        "note": "Looks right. Go."
+      }
+    },
+    "approvedAt": "2026-11-24T10:21:00.000Z",
+    "findings": []
+  },
+  "team": [
+    {
+      "id": "ada",
+      "name": "Ada",
+      "role": "Developer",
+      "gate": "build",
+      "plan": false,
+      "icon": "code",
+      "color": "#3D7BFA",
+      "motto": "Small commits. Honest notes. No surprises.",
+      "checks": [
+        "Reads the code around the change before writing any",
+        "Smallest diff that meets every acceptance criterion",
+        "Tests ship in the same commit as the code",
+        "One task, one commit, inside its scope",
+        "Answers every finding with a fix or with evidence"
+      ],
+      "avatar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkFkYSwgRGV2ZWxvcGVyIj4KICA8dGl0bGU+QWRhLCBEZXZlbG9wZXI8L3RpdGxlPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U2RUVGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0I0Q0JGRiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImhhbG8iIGN4PSIuNSIgY3k9Ii40NCIgcj0iLjQ2Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InRvcCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNEN0JGQSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzIzNTNENCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImhhaXIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzQjI1MTkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxRjEyMEIiLz48L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0idXJsKCNiZykiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU0IiByPSI1MiIgZmlsbD0idXJsKCNoYWxvKSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTYiIHI9IjQ1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTYiIHI9IjU3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMjgiLz4KICA8Zz4KICAgIDxwYXRoIGQ9Ik0zOSA0OGMtNSAxNi02IDMzLTIgNDUgMyA1IDEwIDUgMTMgMWwxLTIxYy02LTMtMTAtMTAtMTAuNS0xOXoiIGZpbGw9InVybCgjaGFpcikiLz4KICAgIDxwYXRoIGQ9Ik04MSA0OGM1IDE2IDYgMzMgMiA0NS0zIDUtMTAgNS0xMyAxbC0xLTIxYzYtMyAxMC0xMCAxMC41LTE5eiIgZmlsbD0idXJsKCNoYWlyKSIvPgogICAgPHBhdGggZD0iTTEyIDEyNEMxNCAxMDEgMzMgODkgNjAgODlzNDYgMTIgNDggMzV6IiBmaWxsPSJ1cmwoI3RvcCkiLz4KICAgIDxwYXRoIGQ9Ik00NSA5MWM0IDkgMjYgOSAzMCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxQzQ5QzIiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNNTEuNSAxMDRsLTUgNCA1IDRNNjguNSAxMDRsNSA0LTUgNE02MiAxMDJsLTQgMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0UwRUFGRiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgPHBhdGggZD0iTTUyIDcwaDE2djE2YzAgNi0xNiA2LTE2IDB6IiBmaWxsPSIjQ0I4QTYyIi8+CiAgICA8cGF0aCBkPSJNNTIgNzRjNC41IDUgMTEuNSA1IDE2IDB2NmMtNC41IDQuNC0xMS41IDQuNC0xNiAweiIgZmlsbD0iI0E4NkE0NSIgb3BhY2l0eT0iLjU1Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNjAiIGN5PSI1NSIgcng9IjIxIiByeT0iMjQiIGZpbGw9IiNFNkE3N0YiLz4KICAgIDxlbGxpcHNlIGN4PSIzOS42IiBjeT0iNTciIHJ4PSIzLjYiIHJ5PSI1LjIiIGZpbGw9IiNENjkzNkIiLz48ZWxsaXBzZSBjeD0iODAuNCIgY3k9IjU3IiByeD0iMy42IiByeT0iNS4yIiBmaWxsPSIjRDY5MzZCIi8+CiAgICA8cGF0aCBkPSJNMzguNSA1NkMzNiAzNyA0NyAyNyA2MSAyN2MxNCAwIDI0IDkgMjEuNSAyOS0yLTgtNi0xMy0xMS0xNS41LTUgNC0xNiA1LTI0IDMtNCAzLTcuNSA3LjUtOSAxMi41eiIgZmlsbD0idXJsKCNoYWlyKSIvPgogICAgPHBhdGggZD0iTTQ4IDM2YzUtNSAxNC03IDIyLTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4yIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNMzMuNSA1OEMzMSAxNyA4OSAxNyA4Ni41IDU4IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNDE3MUYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cmVjdCB4PSIyOSIgeT0iNTAiIHdpZHRoPSIxMC41IiBoZWlnaHQ9IjE3IiByeD0iNS4yIiBmaWxsPSIjMTQxNzFGIi8+PHJlY3QgeD0iODAuNSIgeT0iNTAiIHdpZHRoPSIxMC41IiBoZWlnaHQ9IjE3IiByeD0iNS4yIiBmaWxsPSIjMTQxNzFGIi8+CiAgICA8cmVjdCB4PSIzMS42IiB5PSI1My41IiB3aWR0aD0iMyIgaGVpZ2h0PSIxMCIgcng9IjEuNSIgZmlsbD0iIzZFQTJGRiIvPjxyZWN0IHg9Ijg1LjQiIHk9IjUzLjUiIHdpZHRoPSIzIiBoZWlnaHQ9IjEwIiByeD0iMS41IiBmaWxsPSIjNkVBMkZGIi8+CiAgICA8cGF0aCBkPSJNNDguNiA1MS4ycTQtMi4zIDcuNi0uNE02My44IDUwLjhxMy42LTEuOSA3LjYuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkExQTEyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPGVsbGlwc2UgY3g9IjUyLjUiIGN5PSI1Ny4yIiByeD0iMi41IiByeT0iMi45IiBmaWxsPSIjMTcxMjBGIi8+PGVsbGlwc2UgY3g9IjY3LjUiIGN5PSI1Ny4yIiByeD0iMi41IiByeT0iMi45IiBmaWxsPSIjMTcxMjBGIi8+CiAgICA8Y2lyY2xlIGN4PSI1My40IiBjeT0iNTYuMSIgcj0iLjkiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI2OC40IiBjeT0iNTYuMSIgcj0iLjkiIGZpbGw9IiNmZmYiLz4KICAgIDxwYXRoIGQ9Ik02MCA1OS44cS0yLjEgNCAuOCA0LjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0I0NzE0QyIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPGNpcmNsZSBjeD0iNDcuNiIgY3k9IjY0LjYiIHI9IjMuNiIgZmlsbD0iI0YyNkI1QiIgb3BhY2l0eT0iLjMiLz48Y2lyY2xlIGN4PSI3Mi40IiBjeT0iNjQuNiIgcj0iMy42IiBmaWxsPSIjRjI2QjVCIiBvcGFjaXR5PSIuMyIvPgogICAgPHBhdGggZD0iTTQ3LjYgNTYuMmwtMS42LTFNNzIuNCA1Ni4ybDEuNi0xIiBzdHJva2U9IiMxNzEyMEYiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik01NC41IDY4LjRxNS41IDQuNiAxMSAwIiBmaWxsPSJub25lIiBzdHJva2U9IiM5QTM1MjciIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPgo=",
+      "file": ".quintgate/kit/team/ada.md"
+    },
+    {
+      "id": "elias",
+      "name": "Elias",
+      "role": "Engineering Manager",
+      "gate": "review",
+      "plan": true,
+      "icon": "merge",
+      "color": "#7552FA",
+      "motto": "If I can't review it in ten minutes, it's two tasks.",
+      "checks": [
+        "The diff does the task, the whole task, and nothing else",
+        "Follows the codebase's own conventions, not new ones",
+        "Old behaviour still works for every caller",
+        "Tests prove the criteria and would fail without the change",
+        "Simple enough for a new teammate to own tomorrow"
+      ],
+      "avatar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkVsaWFzLCBFbmdpbmVlcmluZyBNYW5hZ2VyIj4KICA8dGl0bGU+RWxpYXMsIEVuZ2luZWVyaW5nIE1hbmFnZXI8L3RpdGxlPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0VFRTlGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0NEQkZGRiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImhhbG8iIGN4PSIuNSIgY3k9Ii40NCIgcj0iLjQ2Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InRvcCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzc1NTJGQSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzU1MzFERiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImhhaXIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1QTQwMzAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzRTJCMUYiLz48L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0idXJsKCNiZykiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU0IiByPSI1MiIgZmlsbD0idXJsKCNoYWxvKSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTYiIHI9IjQ1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTYiIHI9IjU3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMjgiLz4KICA8Zz4KICAgIDxwYXRoIGQ9Ik0xMiAxMjRDMTQgMTAxIDMzIDg5IDYwIDg5czQ2IDEyIDQ4IDM1eiIgZmlsbD0idXJsKCN0b3ApIi8+CiAgICA8cGF0aCBkPSJNNTAgODhsMTAgMTIgMTAtMTIiIGZpbGw9IiNGNkYzRkYiLz48cGF0aCBkPSJNNTAgODhsMTAgMTItNyA0ek03MCA4OGwtMTAgMTIgNyA0eiIgZmlsbD0iI0U3RTFGRiIvPgogICAgPHBhdGggZD0iTTYwIDEwMHYyNCIgc3Ryb2tlPSIjNEEyOEM5IiBzdHJva2Utd2lkdGg9IjIiLz4KICAgIDxwYXRoIGQ9Ik01MiA2OWgxNnYxN2MwIDYtMTYgNi0xNiAweiIgZmlsbD0iI0RFQTc4NyIvPgogICAgPHBhdGggZD0iTTUyIDczYzQuNSA1IDExLjUgNSAxNiAwdjZjLTQuNSA0LjQtMTEuNSA0LjQtMTYgMHoiIGZpbGw9IiNDMDg1NjYiIG9wYWNpdHk9Ii41Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNjAiIGN5PSI1NSIgcng9IjIxIiByeT0iMjQiIGZpbGw9IiNGM0M4QTgiLz4KICAgIDxlbGxpcHNlIGN4PSIzOS42IiBjeT0iNTciIHJ4PSIzLjYiIHJ5PSI1LjIiIGZpbGw9IiNFNkIzOTIiLz48ZWxsaXBzZSBjeD0iODAuNCIgY3k9IjU3IiByeD0iMy42IiByeT0iNS4yIiBmaWxsPSIjRTZCMzkyIi8+CiAgICA8cGF0aCBkPSJNMzkgNTJjLTEtMTUgOS0yNCAyMS41LTI0IDEyIDAgMjIgOCAyMC41IDI0LTIuNS03LTctMTEtMTMtMTIuNS01IDMtMTQgMy41LTIxIDEuNS0zLjUgMi42LTYuNCA2LjMtOCAxMXoiIGZpbGw9InVybCgjaGFpcikiLz4KICAgIDxwYXRoIGQ9Ik01NS41IDMwLjVjLTIgMy44LTIuMiA3LjItMS41IDEwIiBmaWxsPSJub25lIiBzdHJva2U9IiM2RTUxM0QiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik02MiAzMWM1LS42IDExIDEuNCAxNCA1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik0zOS41IDU4YzAgMTUgOC41IDI1IDIwLjUgMjVzMjAuNS0xMCAyMC41LTI1Yy0yIDYuNS01LjYgMTAuMi0xMCAxMS40LTMtMy4yLTE3LjgtMy4yLTIxIDAtNC40LTEuMi04LTQuOS0xMC0xMS40eiIgZmlsbD0idXJsKCNoYWlyKSIvPgogICAgPHBhdGggZD0iTTUyLjUgNjcuNmMzLTIuNiAxMi0yLjYgMTUgMC0zIDEuNS0xMiAxLjUtMTUgMHoiIGZpbGw9IiMzQjJBMUYiLz4KICAgIDxwYXRoIGQ9Ik01NS4yIDcwLjZxNC44IDMuNiA5LjYgMHEtNC44IDEuNi05LjYgMHoiIGZpbGw9IiNDNDZBNTYiLz4KICAgIDxwYXRoIGQ9Ik00OC41IDUwLjRxMy44LTEuOCA3LjQtLjJNNjQuMSA1MC4ycTMuNi0xLjYgNy40LjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNCMkExRiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxlbGxpcHNlIGN4PSI1Mi40IiBjeT0iNTYuOCIgcng9IjIuMSIgcnk9IjIuNSIgZmlsbD0iIzE3MTIwRiIvPjxlbGxpcHNlIGN4PSI2Ny42IiBjeT0iNTYuOCIgcng9IjIuMSIgcnk9IjIuNSIgZmlsbD0iIzE3MTIwRiIvPgogICAgPGNpcmNsZSBjeD0iNTMuMiIgY3k9IjU1LjkiIHI9Ii43NSIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjY4LjQiIGN5PSI1NS45IiByPSIuNzUiIGZpbGw9IiNmZmYiLz4KICAgIDxjaXJjbGUgY3g9IjUyLjQiIGN5PSI1Ni44IiByPSI2LjYiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iLjE2IiBzdHJva2U9IiMxQjFGMkEiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjY3LjYiIGN5PSI1Ni44IiByPSI2LjYiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iLjE2IiBzdHJva2U9IiMxQjFGMkEiIHN0cm9rZS13aWR0aD0iMiIvPgogICAgPHBhdGggZD0iTTU4LjYgNTZxMS40LTEuNSAyLjggME00NS44IDU1LjZsLTUuNi0xLjRNNzQuMiA1NS42bDUuNi0xLjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFCMUYyQSIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPHBhdGggZD0iTTYwIDU5LjVxLTIgMy42LjcgNC4xIiBmaWxsPSJub25lIiBzdHJva2U9IiNDOThENkIiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPgo=",
+      "file": ".quintgate/kit/team/elias.md"
+    },
+    {
+      "id": "viktor",
+      "name": "Viktor",
+      "role": "Security Engineer",
+      "gate": "review",
+      "plan": false,
+      "icon": "shield",
+      "color": "#FF5A36",
+      "motto": "Every input is hostile until proven otherwise.",
+      "checks": [
+        "Who can call this, and can they reach someone else's data?",
+        "Every input validated at the boundary, every output encoded",
+        "No secrets in code, logs, URLs or client bundles",
+        "Abuse paths rate-limited; tokens single-use and expiring",
+        "Destructive actions re-confirmed and audited"
+      ],
+      "avatar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlZpa3RvciwgU2VjdXJpdHkgRW5naW5lZXIiPgogIDx0aXRsZT5WaWt0b3IsIFNlY3VyaXR5IEVuZ2luZWVyPC90aXRsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkVBRTIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRkJGQTgiLz48L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJoYWxvIiBjeD0iLjUiIGN5PSIuNDQiIHI9Ii40NiI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9Ii44Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJ0b3AiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyNjJDM0EiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxNjFBMjQiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJoYWlyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMkYyQjI5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUUxQjE5Ii8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIGZpbGw9InVybCgjYmcpIi8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI1NCIgcj0iNTIiIGZpbGw9InVybCgjaGFsbykiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU2IiByPSI0NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjUiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU2IiByPSI1NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjI4Ii8+CiAgPGc+CiAgICA8cGF0aCBkPSJNMTAgMTI0YzItMjUgMjAtMzcgNTAtMzdzNDggMTIgNTAgMzd6IiBmaWxsPSJ1cmwoI3RvcCkiLz4KICAgIDxwYXRoIGQ9Ik0zMCA3NGMtMy0zMCAxMS01MCAzMC01MHMzMyAyMCAzMCA1MGMtMSA5LTUgMTYtMTAgMjBINDBjLTUtNC05LTExLTEwLTIweiIgZmlsbD0iIzJBMzI0MiIvPgogICAgPHBhdGggZD0iTTM2IDcyYy0yLTI0IDktNDAgMjQtNDBzMjYgMTYgMjQgNDBjLTEgNy00IDEyLTggMTVINDRjLTQtMy03LTgtOC0xNXoiIGZpbGw9IiMxMTE0MUMiLz4KICAgIDxwYXRoIGQ9Ik00MCAyOGM1LTMgMTItNCAyMC00IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik01MiA3MGgxNnYxNmMwIDYtMTYgNi0xNiAweiIgZmlsbD0iI0RGQUI4QyIvPgogICAgPGVsbGlwc2UgY3g9IjYwIiBjeT0iNTYiIHJ4PSIxOS41IiByeT0iMjIuNSIgZmlsbD0iI0Y0Q0ZCMiIvPgogICAgPHBhdGggZD0iTTQxIDUwYzMtOSAxMC0xNCAxOS0xNHMxNiA1IDE5IDE0Yy01LTQuNS0xMS02LjMtMTktNi4zUzQ2IDQ1LjUgNDEgNTB6IiBmaWxsPSJ1cmwoI2hhaXIpIi8+CiAgICA8cGF0aCBkPSJNNDIuNSA2MmMxLjUgMTAgOC41IDE2LjUgMTcuNSAxNi41Uzc2IDcyIDc3LjUgNjJjLTIuNSA1LTYgOC4yLTEwIDkuMi0yLjUtMi0xMi41LTItMTUgMC00LTEtNy41LTQuMi0xMC05LjJ6IiBmaWxsPSIjNkI1RTU3IiBvcGFjaXR5PSIuMjYiLz4KICAgIDxwYXRoIGQ9Ik00OC42IDUyLjZsNy40LS42TTY0IDUybDcuNC42IiBmaWxsPSJub25lIiBzdHJva2U9IiMyRjJCMjkiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxlbGxpcHNlIGN4PSI1Mi42IiBjeT0iNTcuNiIgcng9IjIuMiIgcnk9IjIuNSIgZmlsbD0iIzE3MTIwRiIvPjxlbGxpcHNlIGN4PSI2Ny40IiBjeT0iNTcuNiIgcng9IjIuMiIgcnk9IjIuNSIgZmlsbD0iIzE3MTIwRiIvPgogICAgPGNpcmNsZSBjeD0iNTMuNCIgY3k9IjU2LjciIHI9Ii43NSIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjY4LjIiIGN5PSI1Ni43IiByPSIuNzUiIGZpbGw9IiNmZmYiLz4KICAgIDxwYXRoIGQ9Ik02MCA2MHEtMiAzLjYuNyA0LjEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0M4OTU3QSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPHBhdGggZD0iTTU0LjUgNjkuMnE2IDIuNiAxMS41LTEuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODYzNzJBIiBzdHJva2Utd2lkdGg9IjIuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNNTIgODdsLTEuNCAxOE02OCA4N2wxLjQgMTgiIHN0cm9rZT0iI0U3RTlFRSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxjaXJjbGUgY3g9IjUwLjUiIGN5PSIxMDYiIHI9IjIiIGZpbGw9IiNFN0U5RUUiLz48Y2lyY2xlIGN4PSI2OS41IiBjeT0iMTA2IiByPSIyIiBmaWxsPSIjRTdFOUVFIi8+CiAgICA8cGF0aCBkPSJNNzUgOTZsNy0yLjYgNyAyLjZ2NS40YzAgNC44LTMuMiA4LjItNyA5LjYtMy44LTEuNC03LTQuOC03LTkuNnoiIGZpbGw9IiNGRjVBMzYiLz4KICAgIDxwYXRoIGQ9Ik03OC44IDEwMS44bDIuMyAyLjMgNC40LTQuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPC9nPgo8L3N2Zz4K",
+      "file": ".quintgate/kit/team/viktor.md"
+    },
+    {
+      "id": "grace",
+      "name": "Grace",
+      "role": "QA Engineer",
+      "gate": "qa",
+      "plan": false,
+      "icon": "flask",
+      "color": "#F2A100",
+      "motto": "If it isn't tested, it's a rumour.",
+      "checks": [
+        "Every acceptance criterion run as a real test, with evidence",
+        "Edge, negative and permission cases, not just the happy path",
+        "The whole existing suite still passes",
+        "Loading, empty, error and offline states behave",
+        "A how-to-test a human can follow in five minutes"
+      ],
+      "avatar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkdyYWNlLCBRQSBFbmdpbmVlciI+CiAgPHRpdGxlPkdyYWNlLCBRQSBFbmdpbmVlcjwvdGl0bGU+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGNEQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkZEODc3Ii8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iaGFsbyIgY3g9Ii41IiBjeT0iLjQ0IiByPSIuNDYiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIuOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idG9wIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRDk3MzBBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQjI1ODA1Ii8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iaGFpciIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJBMUUxQSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzE1MEUwQyIvPjwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTQiIHI9IjUyIiBmaWxsPSJ1cmwoI2hhbG8pIi8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI1NiIgcj0iNDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii41Ii8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI1NiIgcj0iNTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4yOCIvPgogIDxnIGZpbGw9InVybCgjaGFpcikiPgogICAgPGNpcmNsZSBjeD0iNDEiIGN5PSI0MCIgcj0iMTMiLz48Y2lyY2xlIGN4PSI1MiIgY3k9IjI4IiByPSIxMy41Ii8+PGNpcmNsZSBjeD0iNjYiIGN5PSIyNiIgcj0iMTMuNSIvPgogICAgPGNpcmNsZSBjeD0iNzkiIGN5PSIzNCIgcj0iMTMiLz48Y2lyY2xlIGN4PSI4NiIgY3k9IjQ4IiByPSIxMiIvPjxjaXJjbGUgY3g9IjM0IiBjeT0iNTMiIHI9IjExLjUiLz4KICAgIDxjaXJjbGUgY3g9Ijg3IiBjeT0iNjIiIHI9IjEwLjUiLz48Y2lyY2xlIGN4PSIzNSIgY3k9IjY2IiByPSI5LjUiLz48Y2lyY2xlIGN4PSI4NCIgY3k9IjczIiByPSI4LjUiLz48Y2lyY2xlIGN4PSIzOCIgY3k9Ijc2IiByPSI3LjUiLz4KICA8L2c+CiAgPGc+CiAgICA8cGF0aCBkPSJNNTggMThjNi0xIDEyIDAgMTYgM000NCAyN2MzLTMgNi00IDktNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjE2IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNMTIgMTI0QzE0IDEwMSAzMyA4OSA2MCA4OXM0NiAxMiA0OCAzNXoiIGZpbGw9InVybCgjdG9wKSIvPgogICAgPHBhdGggZD0iTTQ3IDkwYzUgNyAyMSA3IDI2IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzkyNDQwNCIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPGNpcmNsZSBjeD0iNDIiIGN5PSIxMDQiIHI9IjQuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGMUNGIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik00NS40IDEwNy40bDQgNCIgc3Ryb2tlPSIjRkZGMUNGIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNNTIgNzBoMTZ2MTZjMCA2LTE2IDYtMTYgMHoiIGZpbGw9IiM3QzRCMkYiLz4KICAgIDxwYXRoIGQ9Ik01MiA3NGM0LjUgNSAxMS41IDUgMTYgMHY2Yy00LjUgNC40LTExLjUgNC40LTE2IDB6IiBmaWxsPSIjNUUzNjIwIiBvcGFjaXR5PSIuNTUiLz4KICAgIDxlbGxpcHNlIGN4PSI2MCIgY3k9IjU2IiByeD0iMjAiIHJ5PSIyMyIgZmlsbD0iIzhGNUIzQyIvPgogICAgPGcgZmlsbD0idXJsKCNoYWlyKSI+PGNpcmNsZSBjeD0iNDciIGN5PSIzNiIgcj0iNyIvPjxjaXJjbGUgY3g9IjU2IiBjeT0iMzMiIHI9IjciLz48Y2lyY2xlIGN4PSI2NSIgY3k9IjMzIiByPSI3Ii8+PGNpcmNsZSBjeD0iNzMuNSIgY3k9IjM2LjUiIHI9IjYuNSIvPjwvZz4KICAgIDxjaXJjbGUgY3g9IjQwLjgiIGN5PSI2Ni41IiByPSIzIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkIyMUMiIHN0cm9rZS13aWR0aD0iMS43Ii8+PGNpcmNsZSBjeD0iNzkuMiIgY3k9IjY2LjUiIHI9IjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGQjIxQyIgc3Ryb2tlLXdpZHRoPSIxLjciLz4KICAgIDxwYXRoIGQ9Ik00OC42IDUxcTQtMi40IDcuNi0uNk02My44IDUwLjRxMy42LTEuOCA3LjYuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUExMjEwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPGVsbGlwc2UgY3g9IjUyLjUiIGN5PSI1NyIgcng9IjIuNCIgcnk9IjIuOCIgZmlsbD0iIzEyMEMwQSIvPjxlbGxpcHNlIGN4PSI2Ny41IiBjeT0iNTciIHJ4PSIyLjQiIHJ5PSIyLjgiIGZpbGw9IiMxMjBDMEEiLz4KICAgIDxjaXJjbGUgY3g9IjUzLjQiIGN5PSI1NiIgcj0iLjg1IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iNjguNCIgY3k9IjU2IiByPSIuODUiIGZpbGw9IiNmZmYiLz4KICAgIDxwYXRoIGQ9Ik02MCA1OS42cS0yLjIgMy44LjggNC40IiBmaWxsPSJub25lIiBzdHJva2U9IiM2RjQzMjkiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik01Mi44IDY3LjJxNy4yIDkuNiAxNC40IDBxLTcuMiAyLjQtMTQuNCAweiIgZmlsbD0iIzNGMUQxMiIvPgogICAgPHBhdGggZD0iTTU0LjQgNjcuOXE1LjYgMS45IDExLjIgMGwtLjUgMS41cS01LjEgMS42LTEwLjIgMHoiIGZpbGw9IiNmZmYiLz4KICA8L2c+Cjwvc3ZnPgo=",
+      "file": ".quintgate/kit/team/grace.md"
+    },
+    {
+      "id": "mike",
+      "name": "Mike",
+      "role": "UI Designer",
+      "gate": "design",
+      "plan": false,
+      "icon": "pen",
+      "color": "#EC4899",
+      "motto": "Close enough is a different design.",
+      "checks": [
+        "Matches the design reference, measured, not eyeballed",
+        "Design-system tokens and components only, no raw values",
+        "Every state: loading, empty, error, disabled, long text",
+        "Three widths, both themes, right-to-left when supported",
+        "Exact copy, visible focus, accessible names"
+      ],
+      "avatar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Ik1pa2UsIFVJIERlc2lnbmVyIj4KICA8dGl0bGU+TWlrZSwgVUkgRGVzaWduZXI8L3RpdGxlPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRThGMyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGQkNEQyIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImhhbG8iIGN4PSIuNSIgY3k9Ii40NCIgcj0iLjQ2Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InRvcCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzIyMjIyQSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEyMTIxNyIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImhhaXIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzQTI4MUUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMjE2MEYiLz48L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0idXJsKCNiZykiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU0IiByPSI1MiIgZmlsbD0idXJsKCNoYWxvKSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTYiIHI9IjQ1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNTYiIHI9IjU3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMjgiLz4KICA8Zz4KICAgIDxwYXRoIGQ9Ik0xMiAxMjRDMTQgMTAxIDMzIDg5IDYwIDg5czQ2IDEyIDQ4IDM1eiIgZmlsbD0idXJsKCN0b3ApIi8+CiAgICA8cmVjdCB4PSI0OCIgeT0iODAiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxNCIgcng9IjYiIGZpbGw9IiMyQjJCMzMiLz4KICAgIDxwYXRoIGQ9Ik01MCA4NWgyME01MCA4OWgyMCIgc3Ryb2tlPSIjNDE0MTRDIiBzdHJva2Utd2lkdGg9IjEuNCIvPgogICAgPHBhdGggZD0iTTUyIDcwaDE2djEySDUyeiIgZmlsbD0iI0M0ODk1QyIvPgogICAgPHBhdGggZD0iTTUyIDczYzQuNSA0LjYgMTEuNSA0LjYgMTYgMHY1Yy00LjUgMy44LTExLjUgMy44LTE2IDB6IiBmaWxsPSIjQTM2RTQ1IiBvcGFjaXR5PSIuNSIvPgogICAgPGVsbGlwc2UgY3g9IjYwIiBjeT0iNTUiIHJ4PSIyMSIgcnk9IjI0IiBmaWxsPSIjRDg5RDZDIi8+CiAgICA8ZWxsaXBzZSBjeD0iMzkuNiIgY3k9IjU3IiByeD0iMy42IiByeT0iNS4yIiBmaWxsPSIjQzk4RTYwIi8+PGVsbGlwc2UgY3g9IjgwLjQiIGN5PSI1NyIgcng9IjMuNiIgcnk9IjUuMiIgZmlsbD0iI0M5OEU2MCIvPgogICAgPHBhdGggZD0iTTM4LjYgNTRDMzYgMzYgNDYgMjYgNjAgMjUuNGMxMy0uNSAyMi42IDYgMjMgMTcgLjEgNC0uNiA4LTEuNiAxMS42LTEuNi02LjYtNS0xMC42LTEwLTEyLjQtNS42IDIuNi0xNC42IDMtMjEuNiAxLjJDNDUgNDUgNDEgNDkgMzguNiA1NHoiIGZpbGw9InVybCgjaGFpcikiLz4KICAgIDxwYXRoIGQ9Ik00NiAzM2M1LTEyIDI1LTE1IDMzLTQtOS00LTIxLTMtMzMgNHoiIGZpbGw9InVybCgjaGFpcikiLz4KICAgIDxwYXRoIGQ9Ik01MiAzMC41YzYtNCAxNS01IDIyLTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4yIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgzOCA4NCA0NCkiPgogICAgICA8cmVjdCB4PSI4MS42IiB5PSIyNiIgd2lkdGg9IjUiIGhlaWdodD0iMjYiIHJ4PSIxIiBmaWxsPSIjRkZDODNEIi8+PHJlY3QgeD0iODEuNiIgeT0iMjYiIHdpZHRoPSI1IiBoZWlnaHQ9IjQiIGZpbGw9IiNGRjZGQjEiLz4KICAgICAgPHJlY3QgeD0iODEuNiIgeT0iMzAiIHdpZHRoPSI1IiBoZWlnaHQ9IjEuNiIgZmlsbD0iI0ExQTFBQSIvPjxwYXRoIGQ9Ik04MS42IDUyaDVsLTIuNSA2eiIgZmlsbD0iI0Y3RDZCMSIvPjxwYXRoIGQ9Ik04My4yIDU1LjhoMS42bC0uOCAyLjJ6IiBmaWxsPSIjMkIyRjM4Ii8+CiAgICA8L2c+CiAgICA8cGF0aCBkPSJNNDguMiA0OS44cTQuMi0yLjggOC0uOE02NCA0OXEzLjgtMiA4IC44IiBmaWxsPSJub25lIiBzdHJva2U9IiMyQzFFMTciIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8ZWxsaXBzZSBjeD0iNTIuNSIgY3k9IjU2LjYiIHJ4PSIyLjQiIHJ5PSIyLjgiIGZpbGw9IiMxNzEyMEYiLz48ZWxsaXBzZSBjeD0iNjcuNSIgY3k9IjU2LjYiIHJ4PSIyLjQiIHJ5PSIyLjgiIGZpbGw9IiMxNzEyMEYiLz4KICAgIDxjaXJjbGUgY3g9IjUzLjQiIGN5PSI1NS42IiByPSIuODUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI2OC40IiBjeT0iNTUuNiIgcj0iLjg1IiBmaWxsPSIjZmZmIi8+CiAgICA8cGF0aCBkPSJNNjAgNTkuNHEtMiA0IC44IDQuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQjA3NTQ4IiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSI0Ny41IiBjeT0iNjQuMiIgcj0iMy40IiBmaWxsPSIjRjI2QjVCIiBvcGFjaXR5PSIuMjIiLz48Y2lyY2xlIGN4PSI3Mi41IiBjeT0iNjQuMiIgcj0iMy40IiBmaWxsPSIjRjI2QjVCIiBvcGFjaXR5PSIuMjIiLz4KICAgIDxwYXRoIGQ9Ik01NCA2Ny44cTYgNS40IDEyIDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZCMkExQSIgc3Ryb2tlLXdpZHRoPSIyLjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwvZz4KPC9zdmc+Cg==",
+      "file": ".quintgate/kit/team/mike.md"
+    },
+    {
+      "id": "nora",
+      "name": "Nora",
+      "role": "Product Owner",
+      "gate": "accept",
+      "plan": true,
+      "icon": "target",
+      "color": "#12A594",
+      "motto": "Nothing more. Nothing less. Nothing broken.",
+      "checks": [
+        "Every criterion this task serves is met, with evidence",
+        "Nothing built that the brief didn't ask for",
+        "Every spec fact (copy, limits, numbers) is exactly right",
+        "Existing business behaviour unchanged unless asked",
+        "The business's words, not the developer's"
+      ],
+      "avatar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Ik5vcmEsIFByb2R1Y3QgT3duZXIiPgogIDx0aXRsZT5Ob3JhLCBQcm9kdWN0IE93bmVyPC90aXRsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNEREY4RjEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5OEU4RDciLz48L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJoYWxvIiBjeD0iLjUiIGN5PSIuNDQiIHI9Ii40NiI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9Ii44Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJ0b3AiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMjk2OEEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwQjcxNjYiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJoYWlyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDAwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIGZpbGw9InVybCgjYmcpIi8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI1NCIgcj0iNTIiIGZpbGw9InVybCgjaGFsbykiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU2IiByPSI0NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjUiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjU2IiByPSI1NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjI4Ii8+CiAgPGc+CiAgICA8cGF0aCBkPSJNOCAxMjRjMy0yMyAxOC0zNCAzNC0zOGgzNmMxNiA0IDMxIDE1IDM0IDM4eiIgZmlsbD0idXJsKCN0b3ApIi8+CiAgICA8cGF0aCBkPSJNMzEgNjRjLTEtMjQgMTItNDAgMjktNDBzMzAgMTYgMjkgNDBjLS42IDE0LTcgMjQtMTUgMzBMNjAgOTlsLTE0LTVjLTgtNi0xNC40LTE2LTE1LTMweiIgZmlsbD0idXJsKCN0b3ApIi8+CiAgICA8cGF0aCBkPSJNNjAgOTlsMTQtNWM0IDYgMyAxNC0yIDIwLTQtNi04LTExLTEyLTE1ek02MCA5OWwtMTQtNWMtNCA2LTMgMTQgMiAyMCA0LTYgOC0xMSAxMi0xNXoiIGZpbGw9IiMwQTVGNTYiLz4KICAgIDxwYXRoIGQ9Ik0zOCA0MGM1LTkgMTMtMTQgMjItMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4yIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8ZWxsaXBzZSBjeD0iNjAiIGN5PSI1NyIgcng9IjIyLjYiIHJ5PSIyNS42IiBmaWxsPSIjMUJCOUE2Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNjAiIGN5PSI1Ny41IiByeD0iMTkuNiIgcnk9IjIyLjYiIGZpbGw9IiNFRUJBOTQiLz4KICAgIDxwYXRoIGQ9Ik00MC40IDUwYzMtMTEgMTAuNS0xNi42IDE5LjYtMTYuNlM3Ni42IDM5IDc5LjYgNTBjLTUuNC02LjQtMTItOS42LTE5LjYtOS42UzQ1LjggNDMuNiA0MC40IDUweiIgZmlsbD0iIzFCQjlBNiIvPgogICAgPHBhdGggZD0iTTQ4LjYgNTEuNnE0LTIuNiA3LjgtMU02My42IDUwLjZxMy44LTEuNiA3LjggMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM0EyNjIwIiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8ZWxsaXBzZSBjeD0iNTIuNiIgY3k9IjU3LjgiIHJ4PSIyLjMiIHJ5PSIyLjciIGZpbGw9IiMxNzEyMEYiLz48ZWxsaXBzZSBjeD0iNjcuNCIgY3k9IjU3LjgiIHJ4PSIyLjMiIHJ5PSIyLjciIGZpbGw9IiMxNzEyMEYiLz4KICAgIDxwYXRoIGQ9Ik00OS45IDU2LjRsLTEuNS0xTTcwLjEgNTYuNGwxLjUtMSIgc3Ryb2tlPSIjMTcxMjBGIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSI1My40IiBjeT0iNTYuOSIgcj0iLjgiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI2OC4yIiBjeT0iNTYuOSIgcj0iLjgiIGZpbGw9IiNmZmYiLz4KICAgIDxwYXRoIGQ9Ik02MCA2MC40cS0yIDMuNi43IDQuMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQzk4RDZCIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSI0OCIgY3k9IjY1LjUiIHI9IjMuNCIgZmlsbD0iI0YyNkI1QiIgb3BhY2l0eT0iLjI4Ii8+PGNpcmNsZSBjeD0iNzIiIGN5PSI2NS41IiByPSIzLjQiIGZpbGw9IiNGMjZCNUIiIG9wYWNpdHk9Ii4yOCIvPgogICAgPHBhdGggZD0iTTU0LjYgNjkuMnE1LjQgNC40IDEwLjggMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOEEyRTJBIiBzdHJva2Utd2lkdGg9IjIuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSI3NCIgY3k9Ijk0IiByPSIzLjQiIGZpbGw9IiNGRkQyNUUiIHN0cm9rZT0iI0IyNkIwNiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICA8L2c+Cjwvc3ZnPgo=",
+      "file": ".quintgate/kit/team/nora.md"
+    }
+  ],
+  "stages": [
+    {
+      "id": "todo",
+      "name": "To do",
+      "gate": []
+    },
+    {
+      "id": "progress",
+      "name": "In progress",
+      "gate": []
+    },
+    {
+      "id": "review",
+      "name": "Code review",
+      "gate": [
+        "elias",
+        "viktor"
+      ]
+    },
+    {
+      "id": "qa",
+      "name": "QA testing",
+      "gate": [
+        "grace"
+      ]
+    },
+    {
+      "id": "design",
+      "name": "UI review",
+      "gate": [
+        "mike"
+      ]
+    },
+    {
+      "id": "accept",
+      "name": "Acceptance",
+      "gate": [
+        "nora"
+      ]
+    },
+    {
+      "id": "done",
+      "name": "Done",
+      "gate": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T-01",
+      "title": "Store invitations with a 7-day expiry",
+      "type": "db",
+      "serves": [
+        "AC-1",
+        "AC-5"
+      ],
+      "facts": [
+        "SF-1"
+      ],
+      "why": "Pending invites need a home; SF-1 sets their lifetime.",
+      "description": null,
+      "acceptance": [
+        "Given a new invite, when it is saved, then it stores the email, the role, a token and an expiry 7 days later",
+        "Given an invite 7 days old, when it is read, then it reports itself as expired"
+      ],
+      "howToTest": [
+        "Run node --test test/*.test.js",
+        "Expect the expiry tests to pass at 6 days 23 hours (valid) and 7 days (expired)"
+      ],
+      "scope": [
+        "db/migrations/**",
+        "src/invites/store.js",
+        "test/invites.store.test.js"
+      ],
+      "design": null,
+      "ui": false,
+      "dependsOn": [],
+      "blockedBy": [],
+      "estimate": "S",
+      "stage": "done",
+      "createdAt": "2026-11-24T10:03:00.000Z",
+      "startedAt": "2026-11-24T10:24:00.000Z",
+      "doneAt": "2026-11-24T11:30:00.000Z",
+      "commits": [
+        {
+          "sha": "49017b7a556dfa46551a534eed6742607388c617",
+          "short": "49017b7",
+          "subject": "feat(invites): store invitations with a 7-day expiry [T-01]",
+          "at": "2026-11-24T10:49:00.000Z",
+          "add": 28,
+          "del": 0,
+          "files": [
+            {
+              "file": "db/migrations/0007_invitations.sql",
+              "add": 9,
+              "del": 0
+            },
+            {
+              "file": "src/invites/store.js",
+              "add": 12,
+              "del": 0
+            },
+            {
+              "file": "test/invites.store.test.js",
+              "add": 7,
+              "del": 0
+            }
+          ],
+          "fixes": [],
+          "kind": "build"
+        },
+        {
+          "sha": "535c678c46fe696c6c199cf86f03fc9017274060",
+          "short": "535c678",
+          "subject": "fix(invites): store only a hash of the invite token [T-01]",
+          "at": "2026-11-24T11:12:00.000Z",
+          "add": 12,
+          "del": 11,
+          "files": [
+            {
+              "file": "db/migrations/0007_invitations.sql",
+              "add": 1,
+              "del": 1
+            },
+            {
+              "file": "src/invites/store.js",
+              "add": 5,
+              "del": 6
+            },
+            {
+              "file": "test/invites.store.test.js",
+              "add": 6,
+              "del": 4
+            }
+          ],
+          "fixes": [
+            "F-01"
+          ],
+          "kind": "fix"
+        }
+      ],
+      "reviews": {
+        "elias": {
+          "verdict": "approve",
+          "sha": "535c678c46fe696c6c199cf86f03fc9017274060",
+          "at": "2026-11-24T11:15:00.000Z",
+          "note": "Delta reviewed: hashing in store.js, the column renamed in the same unreleased migration, one new test. Nothing else changed."
+        },
+        "viktor": {
+          "verdict": "approve",
+          "sha": "535c678c46fe696c6c199cf86f03fc9017274060",
+          "at": "2026-11-24T11:17:00.000Z",
+          "note": "Verified: only a SHA-256 hash is stored (store.js:9) with a unique index; the raw token never touches the table or a log. Lookups will compare hashes."
+        },
+        "grace": {
+          "verdict": "approve",
+          "sha": "535c678c46fe696c6c199cf86f03fc9017274060",
+          "at": "2026-11-24T11:26:00.000Z",
+          "note": "TC-1 valid at 6 d 23 h 59 m · TC-2 expired at exactly 7 d · TC-3 mixed-case email stored lower-case · TC-4 token never stored in clear. Whole suite green, including the members tests."
+        },
+        "nora": {
+          "verdict": "approve",
+          "sha": "535c678c46fe696c6c199cf86f03fc9017274060",
+          "at": "2026-11-24T11:30:00.000Z",
+          "note": "AC-1 storage and the expiry behind AC-5 hold; SF-1 is exactly 7 days (store.js:2). Release note: invites expire after a week."
+        }
+      },
+      "findings": [
+        {
+          "id": "F-01",
+          "by": "viktor",
+          "severity": "major",
+          "where": "src/invites/store.js:9",
+          "text": "The raw token is stored, so anyone with a database backup can accept any invite → store only its SHA-256 hash; the raw token lives only in the email link.",
+          "status": "verified",
+          "at": "2026-11-24T10:57:00.000Z",
+          "sha": "49017b7a556dfa46551a534eed6742607388c617",
+          "fixedIn": "535c678",
+          "reply": null,
+          "verifiedAt": "2026-11-24T11:17:00.000Z"
+        }
+      ],
+      "rework": 1,
+      "touchesUi": false,
+      "checks": [
+        {
+          "at": "2026-11-24T10:50:00.000Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "node --test test/*.test.js",
+              "ok": true,
+              "ms": 86,
+              "summary": "5/5 passed",
+              "log": "evidence/01-T-01-check.log"
+            }
+          ]
+        },
+        {
+          "at": "2026-11-24T11:13:00.000Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "node --test test/*.test.js",
+              "ok": true,
+              "ms": 87,
+              "summary": "6/6 passed",
+              "log": "evidence/02-T-01-check.log"
+            }
+          ]
+        }
+      ],
+      "flags": [],
+      "sentBack": null
+    },
+    {
+      "id": "T-02",
+      "title": "Create and list invites through the API, admins only",
+      "type": "api",
+      "serves": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "facts": [
+        "SF-3"
+      ],
+      "why": "The dialog (T-03) posts here; admins see Pending from here.",
+      "description": null,
+      "acceptance": [
+        "Given an admin, when they POST /invites with an email and a role, then they get 201 and the invite",
+        "Given a member, when they POST /invites, then they get 403 FORBIDDEN",
+        "Given an existing member's email, when an admin invites it, then they get 409 ALREADY_MEMBER"
+      ],
+      "howToTest": [
+        "Start the API: npm run dev",
+        "POST /invites as rania@acme.design (admin) with {\"email\":\"new@acme.design\",\"role\":\"member\"} and expect 201",
+        "Repeat as sam@acme.design (member) and expect 403 FORBIDDEN"
+      ],
+      "scope": [
+        "src/invites/routes.js",
+        "src/invites/service.js",
+        "test/invites.api.test.js",
+        "docs/api/openapi.yaml"
+      ],
+      "design": null,
+      "ui": false,
+      "dependsOn": [
+        "T-01"
+      ],
+      "blockedBy": [],
+      "estimate": "M",
+      "stage": "done",
+      "createdAt": "2026-11-24T10:03:00.000Z",
+      "startedAt": "2026-11-24T11:34:00.000Z",
+      "doneAt": "2026-11-24T13:24:00.000Z",
+      "commits": [
+        {
+          "sha": "96e8e40431299e17b1d26656eebd94c4f8ce6421",
+          "short": "96e8e40",
+          "subject": "feat(invites): create and list invites, admins only [T-02]",
+          "at": "2026-11-24T12:11:00.000Z",
+          "add": 28,
+          "del": 2,
+          "files": [
+            {
+              "file": "docs/api/openapi.yaml",
+              "add": 5,
+              "del": 2
+            },
+            {
+              "file": "src/invites/routes.js",
+              "add": 6,
+              "del": 0
+            },
+            {
+              "file": "src/invites/service.js",
+              "add": 14,
+              "del": 0
+            },
+            {
+              "file": "test/invites.api.test.js",
+              "add": 3,
+              "del": 0
+            }
+          ],
+          "fixes": [],
+          "kind": "build"
+        },
+        {
+          "sha": "6a2dedbec9cb87b05de3185402978ed83b5e1105",
+          "short": "6a2dedb",
+          "subject": "fix(invites): look members up through the members repository [T-02]",
+          "at": "2026-11-24T12:31:00.000Z",
+          "add": 4,
+          "del": 2,
+          "files": [
+            {
+              "file": "src/invites/service.js",
+              "add": 2,
+              "del": 2
+            },
+            {
+              "file": "test/invites.api.test.js",
+              "add": 2,
+              "del": 0
+            }
+          ],
+          "fixes": [
+            "F-02"
+          ],
+          "kind": "fix"
+        },
+        {
+          "sha": "bcbae379a49e7c406d7d58d2b2438486a22ad8bc",
+          "short": "bcbae37",
+          "subject": "fix(invites): refuse a second pending invite for the same email [T-02]",
+          "at": "2026-11-24T13:08:00.000Z",
+          "add": 7,
+          "del": 2,
+          "files": [
+            {
+              "file": "db/migrations/0008_invitations_pending_unique.sql",
+              "add": 4,
+              "del": 0
+            },
+            {
+              "file": "docs/api/openapi.yaml",
+              "add": 1,
+              "del": 1
+            },
+            {
+              "file": "src/invites/service.js",
+              "add": 2,
+              "del": 1
+            }
+          ],
+          "fixes": [
+            "F-03"
+          ],
+          "kind": "fix"
+        }
+      ],
+      "reviews": {
+        "viktor": {
+          "verdict": "approve",
+          "sha": "bcbae379a49e7c406d7d58d2b2438486a22ad8bc",
+          "at": "2026-11-24T12:35:00.000Z",
+          "note": "Delta reviewed: no new surface.",
+          "kept": true
+        },
+        "elias": {
+          "verdict": "approve",
+          "sha": "bcbae379a49e7c406d7d58d2b2438486a22ad8bc",
+          "at": "2026-11-24T12:34:00.000Z",
+          "note": "Verified: service.js uses findByEmail(); removed members can be invited again, with a test.",
+          "kept": true
+        },
+        "grace": {
+          "verdict": "approve",
+          "sha": "bcbae379a49e7c406d7d58d2b2438486a22ad8bc",
+          "at": "2026-11-24T13:20:00.000Z",
+          "note": "Verified TC-5: the second POST answers 409 ALREADY_INVITED and only one row exists. TC-1…TC-6 pass."
+        },
+        "nora": {
+          "verdict": "approve",
+          "sha": "bcbae379a49e7c406d7d58d2b2438486a22ad8bc",
+          "at": "2026-11-24T13:24:00.000Z",
+          "note": "AC-1 (create, list), AC-2 (members get 403) and AC-3 (409 ALREADY_MEMBER) hold at the API; SF-3 roles exact, Member is the default. Release note: admins can invite teammates by email."
+        }
+      },
+      "findings": [
+        {
+          "id": "F-02",
+          "by": "elias",
+          "severity": "major",
+          "where": "src/invites/service.js:8",
+          "text": "Own SQL skips the soft-delete filter, so a removed member can never be invited back → use membersRepo.findByEmail() (src/members/repo.js:9).",
+          "status": "verified",
+          "at": "2026-11-24T12:18:00.000Z",
+          "sha": "96e8e40431299e17b1d26656eebd94c4f8ce6421",
+          "fixedIn": "6a2dedb",
+          "reply": null,
+          "verifiedAt": "2026-11-24T12:34:00.000Z"
+        },
+        {
+          "id": "F-03",
+          "by": "grace",
+          "severity": "major",
+          "where": "src/invites/service.js:12",
+          "text": "Two POSTs 40 ms apart create two pending invites and two emails (TC-5) → the second must answer 409 ALREADY_INVITED.",
+          "status": "verified",
+          "at": "2026-11-24T12:51:00.000Z",
+          "sha": "6a2dedbec9cb87b05de3185402978ed83b5e1105",
+          "fixedIn": "bcbae37",
+          "reply": null,
+          "verifiedAt": "2026-11-24T13:20:00.000Z"
+        }
+      ],
+      "rework": 2,
+      "touchesUi": false,
+      "checks": [
+        {
+          "at": "2026-11-24T12:12:00.000Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "node --test test/*.test.js",
+              "ok": true,
+              "ms": 96,
+              "summary": "7/7 passed",
+              "log": "evidence/03-T-02-check.log"
+            }
+          ]
+        },
+        {
+          "at": "2026-11-24T12:32:00.000Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "node --test test/*.test.js",
+              "ok": true,
+              "ms": 89,
+              "summary": "8/8 passed",
+              "log": "evidence/04-T-02-check.log"
+            }
+          ]
+        },
+        {
+          "at": "2026-11-24T13:09:00.000Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "node --test test/*.test.js",
+              "ok": true,
+              "ms": 89,
+              "summary": "8/8 passed",
+              "log": "evidence/06-T-02-check.log"
+            }
+          ]
+        }
+      ],
+      "flags": [
+        {
+          "kind": "scope",
+          "sha": "bcbae37",
+          "files": [
+            "db/migrations/0008_invitations_pending_unique.sql"
+          ],
+          "reason": "The unique index that closes the double-submit race is a migration (db/migrations/), which T-01 owns; T-01 is done, so it lands here."
+        }
+      ],
+      "sentBack": null
+    },
+    {
+      "id": "T-03",
+      "title": "Send an invite from the Members page",
+      "type": "ui",
+      "serves": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "facts": [
+        "SF-2",
+        "SF-3"
+      ],
+      "why": "AC-1: admins invite by email with a role.",
+      "description": "Dialog on Members posting to POST /invites (T-02). Members who aren't admins don't see the button.",
+      "acceptance": [
+        "Given an admin on Members, when they send a valid invite, then it appears under Pending with its expiry date",
+        "Given an existing member's email, when they send, then the field shows \"Already in this workspace\"",
+        "Given a member who isn't an admin, then Send invite isn't shown"
+      ],
+      "howToTest": [
+        "Sign in as rania@acme.design and open Members",
+        "Click Send invite, enter new@acme.design, keep Member, send: expect a Pending row with an expiry date 7 days out",
+        "Try sam@acme.design: expect \"Already in this workspace\" under the email field",
+        "Sign in as sam@acme.design (member): expect no Send invite button"
+      ],
+      "scope": [
+        "src/members/**",
+        "src/i18n/*.json",
+        "test/inviteDialog.test.js"
+      ],
+      "design": "design/T-03-invite-dialog.png",
+      "ui": true,
+      "dependsOn": [
+        "T-02"
+      ],
+      "blockedBy": [],
+      "estimate": "M",
+      "stage": "done",
+      "createdAt": "2026-11-24T10:03:00.000Z",
+      "startedAt": "2026-11-24T14:02:00.000Z",
+      "doneAt": "2026-11-25T14:58:00.000Z",
+      "commits": [
+        {
+          "sha": "25aead56a2d17b17003cffae0b76bd6450add0ad",
+          "short": "25aead5",
+          "subject": "feat(members): send an invite from the members page [T-03]",
+          "at": "2026-11-24T14:57:00.000Z",
+          "add": 56,
+          "del": 5,
+          "files": [
+            {
+              "file": "src/i18n/ar.json",
+              "add": 9,
+              "del": 1
+            },
+            {
+              "file": "src/i18n/en.json",
+              "add": 9,
+              "del": 1
+            },
+            {
+              "file": "src/members/InviteDialog.css",
+              "add": 2,
+              "del": 0
+            },
+            {
+              "file": "src/members/InviteDialog.jsx",
+              "add": 24,
+              "del": 0
+            },
+            {
+              "file": "src/members/MembersPage.jsx",
+              "add": 6,
+              "del": 3
+            },
+            {
+              "file": "src/members/inviteErrors.js",
+              "add": 1,
+              "del": 0
+            },
+            {
+              "file": "test/inviteDialog.test.js",
+              "add": 5,
+              "del": 0
+            }
+          ],
+          "fixes": [],
+          "kind": "build"
+        },
+        {
+          "sha": "dc0b3815e1257ad3bb290c7c1b112bb61892743f",
+          "short": "dc0b381",
+          "subject": "fix(members): use the kit Button with its sending state [T-03]",
+          "at": "2026-11-24T15:54:00.000Z",
+          "add": 7,
+          "del": 4,
+          "files": [
+            {
+              "file": "src/i18n/ar.json",
+              "add": 1,
+              "del": 0
+            },
+            {
+              "file": "src/i18n/en.json",
+              "add": 1,
+              "del": 0
+            },
+            {
+              "file": "src/members/InviteDialog.css",
+              "add": 0,
+              "del": 2
+            },
+            {
+              "file": "src/members/InviteDialog.jsx",
+              "add": 5,
+              "del": 2
+            }
+          ],
+          "fixes": [
+            "F-04",
+            "F-05",
+            "F-06"
+          ],
+          "kind": "fix"
+        },
+        {
+          "sha": "5f5af573f15c118f28e04ba2dc0976a5f456c144",
+          "short": "5f5af57",
+          "subject": "fix(members): remove the copy-link button the brief doesn't ask for [T-03]",
+          "at": "2026-11-24T16:29:00.000Z",
+          "add": 0,
+          "del": 3,
+          "files": [
+            {
+              "file": "src/i18n/ar.json",
+              "add": 0,
+              "del": 1
+            },
+            {
+              "file": "src/i18n/en.json",
+              "add": 0,
+              "del": 1
+            },
+            {
+              "file": "src/members/InviteDialog.jsx",
+              "add": 0,
+              "del": 1
+            }
+          ],
+          "fixes": [
+            "F-07"
+          ],
+          "kind": "fix"
+        },
+        {
+          "sha": "58dcc2ea83506cf738c7d1172e1f93ec50021df9",
+          "short": "58dcc2e",
+          "subject": "fix(members): show invite expiry in the viewer's time zone [T-03]",
+          "at": "2026-11-25T14:41:00.000Z",
+          "add": 6,
+          "del": 1,
+          "files": [
+            {
+              "file": "src/members/MembersPage.jsx",
+              "add": 3,
+              "del": 1
+            },
+            {
+              "file": "src/members/formatExpiry.js",
+              "add": 1,
+              "del": 0
+            },
+            {
+              "file": "test/inviteDialog.test.js",
+              "add": 2,
+              "del": 0
+            }
+          ],
+          "fixes": [
+            "F-10"
+          ],
+          "kind": "fix"
+        }
+      ],
+      "reviews": {
+        "elias": {
+          "verdict": "approve",
+          "sha": "58dcc2ea83506cf738c7d1172e1f93ec50021df9",
+          "at": "2026-11-25T14:44:00.000Z",
+          "note": "Delta reviewed: a small Intl formatter with a test for two zones."
+        },
+        "viktor": {
+          "verdict": "approve",
+          "sha": "58dcc2ea83506cf738c7d1172e1f93ec50021df9",
+          "at": "2026-11-25T14:45:00.000Z",
+          "note": "Delta reviewed: no security surface."
+        },
+        "grace": {
+          "verdict": "approve",
+          "sha": "58dcc2ea83506cf738c7d1172e1f93ec50021df9",
+          "at": "2026-11-25T14:51:00.000Z",
+          "note": "TC-6 new: the expiry shows 11:00 in Africa/Cairo and 04:00 in America/New_York for the same invite. TC-1…TC-5 re-run: pass."
+        },
+        "mike": {
+          "verdict": "approve",
+          "sha": "58dcc2ea83506cf738c7d1172e1f93ec50021df9",
+          "at": "2026-11-25T14:55:00.000Z",
+          "note": "Delta reviewed: same layout; the date now follows the viewer's locale and zone."
+        },
+        "nora": {
+          "verdict": "approve",
+          "sha": "58dcc2ea83506cf738c7d1172e1f93ec50021df9",
+          "at": "2026-11-25T14:58:00.000Z",
+          "note": "Alex's finding is fixed; AC-1 \"with its expiry date\" now reads right for every viewer. Release note unchanged."
+        },
+        "you": {
+          "verdict": "approve",
+          "sha": "58dcc2ea83506cf738c7d1172e1f93ec50021df9",
+          "at": "2026-11-25T15:03:00.000Z",
+          "note": "Checked it in my browser: 11:00 now. Thanks."
+        }
+      },
+      "findings": [
+        {
+          "id": "F-04",
+          "by": "mike",
+          "severity": "major",
+          "where": "src/members/InviteDialog.css:1",
+          "text": "Send invite has an 8 px radius and a custom purple; the design uses radius.md (12 px) and --primary → use <Button variant=\"primary\">.",
+          "status": "verified",
+          "at": "2026-11-24T15:26:00.000Z",
+          "sha": "25aead56a2d17b17003cffae0b76bd6450add0ad",
+          "fixedIn": "dc0b381",
+          "reply": null,
+          "verifiedAt": "2026-11-24T16:13:00.000Z"
+        },
+        {
+          "id": "F-05",
+          "by": "mike",
+          "severity": "major",
+          "where": "src/members/InviteDialog.jsx:11",
+          "text": "No sending state, so people click twice → show \"Sending…\" and disable the button, as the frame does (the Button loading prop).",
+          "status": "verified",
+          "at": "2026-11-24T15:26:00.000Z",
+          "sha": "25aead56a2d17b17003cffae0b76bd6450add0ad",
+          "fixedIn": "dc0b381",
+          "reply": null,
+          "verifiedAt": "2026-11-24T16:13:00.000Z"
+        },
+        {
+          "id": "F-06",
+          "by": "mike",
+          "severity": "minor",
+          "where": "src/members/InviteDialog.css:2",
+          "text": "The error text is 13 px; the field error style is caption, 12/16.",
+          "status": "verified",
+          "at": "2026-11-24T15:26:00.000Z",
+          "sha": "25aead56a2d17b17003cffae0b76bd6450add0ad",
+          "fixedIn": "dc0b381",
+          "reply": null,
+          "verifiedAt": "2026-11-24T16:13:00.000Z"
+        },
+        {
+          "id": "F-07",
+          "by": "nora",
+          "severity": "major",
+          "where": "src/members/InviteDialog.jsx:24",
+          "text": "Adds a \"Copy invite link\" button: not in the brief, and links without an email are out of scope → remove it, or ask Alex.",
+          "status": "verified",
+          "at": "2026-11-24T16:21:00.000Z",
+          "sha": "dc0b3815e1257ad3bb290c7c1b112bb61892743f",
+          "fixedIn": "5f5af57",
+          "reply": null,
+          "verifiedAt": "2026-11-24T16:43:00.000Z"
+        },
+        {
+          "id": "F-10",
+          "by": "you",
+          "severity": "major",
+          "where": "src/members/MembersPage.jsx",
+          "text": "Under Pending the expiry shows in UTC (\"Dec 2, 09:00\"). I'm in Cairo, so it should say 11:00, my time.",
+          "status": "verified",
+          "at": "2026-11-25T14:20:00.000Z",
+          "sha": "5f5af573f15c118f28e04ba2dc0976a5f456c144",
+          "fixedIn": "58dcc2e",
+          "reply": null,
+          "verifiedAt": "2026-11-25T15:03:00.000Z"
+        }
+      ],
+      "rework": 3,
+      "touchesUi": true,
+      "checks": [
+        {
+          "at": "2026-11-24T14:58:00.000Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "node --test test/*.test.js",
+              "ok": true,
+              "ms": 93,
+              "summary": "10/10 passed",
+              "log": "evidence/07-T-03-check.log"
+            }
+          ]
+        },
+        {
+          "at": "2026-11-24T15:55:00.000Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "node --test test/*.test.js",
+              "ok": true,
+              "ms": 108,
+              "summary": "10/10 passed",
+              "log": "evidence/09-T-03-check.log"
+            }
+          ]
+        },
+        {
+          "at": "2026-11-24T16:30:00.000Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "node --test test/*.test.js",
+              "ok": true,
+              "ms": 96,
+              "summary": "10/10 passed",
+              "log": "evidence/11-T-03-check.log"
+            }
+          ]
+        },
+        {
+          "at": "2026-11-25T14:42:00.000Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "node --test test/*.test.js",
+              "ok": true,
+              "ms": 99,
+              "summary": "17/17 passed",
+              "log": "evidence/19-T-03-check.log"
+            }
+          ]
+        }
+      ],
+      "flags": [],
+      "sentBack": null
+    },
+    {
+      "id": "T-04",
+      "title": "Accept an invite through the API",
+      "type": "api",
+      "serves": [
+        "AC-4",
+        "AC-5"
+      ],
+      "facts": [],
+      "why": "The accept page (T-05) and the email link (T-06) land here.",
+      "description": null,
+      "acceptance": [
+        "Given a valid token, when the invitee accepts, then they become a member",
+        "Given a used, expired or revoked invite, when it is accepted, then the API refuses it with a code"
+      ],
+      "howToTest": [
+        "Create an invite, then POST /invites/accept with its token: expect 200 and a new member",
+        "Repeat the same request: expect 409 INVITE_USED",
+        "Accept an expired invite: expect 410 INVITE_EXPIRED"
+      ],
+      "scope": [
+        "src/invites/accept.js",
+        "src/invites/routes.js",
+        "test/invites.accept.test.js",
+        "docs/api/openapi.yaml"
+      ],
+      "design": null,
+      "ui": false,
+      "dependsOn": [
+        "T-01"
+      ],
+      "blockedBy": [],
+      "estimate": "S",
+      "stage": "done",
+      "createdAt": "2026-11-24T10:03:00.000Z",
+      "startedAt": "2026-11-24T16:47:00.000Z",
+      "doneAt": "2026-11-24T17:34:00.000Z",
+      "commits": [
+        {
+          "sha": "fec23c55526a5dab888d96830facc56feb171a7a",
+          "short": "fec23c5",
+          "subject": "feat(invites): accept an invite through the API [T-04]",
+          "at": "2026-11-24T17:18:00.000Z",
+          "add": 22,
+          "del": 0,
+          "files": [
+            {
+              "file": "src/invites/accept.js",
+              "add": 11,
+              "del": 0
+            },
+            {
+              "file": "src/invites/routes.js",
+              "add": 2,
+              "del": 0
+            },
+            {
+              "file": "test/invites.accept.test.js",
+              "add": 9,
+              "del": 0
+            }
+          ],
+          "fixes": [],
+          "kind": "build"
+        }
+      ],
+      "reviews": {
+        "elias": {
+          "verdict": "approve",
+          "sha": "fec23c55526a5dab888d96830facc56feb171a7a",
+          "at": "2026-11-24T17:21:00.000Z",
+          "note": "The transition is claimed atomically (update where status is pending); a used invite answers 409, an expired or revoked one 410. Tests cover the double accept."
+        },
+        "viktor": {
+          "verdict": "notes",
+          "sha": "fec23c55526a5dab888d96830facc56feb171a7a",
+          "at": "2026-11-24T17:23:00.000Z",
+          "note": "Hash lookup, single use and server-side expiry are right."
+        },
+        "grace": {
+          "verdict": "approve",
+          "sha": "fec23c55526a5dab888d96830facc56feb171a7a",
+          "at": "2026-11-24T17:31:00.000Z",
+          "note": "TC-1 valid → member added · TC-2 the same link twice → 409 INVITE_USED · TC-3 expired → 410 · TC-4 revoked → 410 · TC-5 unknown token → 404."
+        },
+        "nora": {
+          "verdict": "approve",
+          "sha": "fec23c55526a5dab888d96830facc56feb171a7a",
+          "at": "2026-11-24T17:34:00.000Z",
+          "note": "AC-4 (join) and AC-5 (expired and revoked refused) hold at the API. Release note: invitees can join from the link."
+        }
+      },
+      "findings": [
+        {
+          "id": "F-08",
+          "by": "viktor",
+          "severity": "minor",
+          "where": "src/invites/routes.js:7",
+          "text": "POST /invites/accept has no rate limit. Tokens are far too long to guess, but the shared auth limiter would cap the noise from scanners.",
+          "status": "open",
+          "at": "2026-11-24T17:23:00.000Z",
+          "sha": "fec23c55526a5dab888d96830facc56feb171a7a",
+          "fixedIn": null,
+          "reply": null
+        }
+      ],
+      "rework": 0,
+      "touchesUi": false,
+      "checks": [
+        {
+          "at": "2026-11-24T17:19:00.000Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "node --test test/*.test.js",
+              "ok": true,
+              "ms": 102,
+              "summary": "12/12 passed",
+              "log": "evidence/12-T-04-check.log"
+            }
+          ]
+        }
+      ],
+      "flags": [],
+      "sentBack": null
+    },
+    {
+      "id": "T-05",
+      "title": "Accept page for the invite link",
+      "type": "ui",
+      "serves": [
+        "AC-4",
+        "AC-5"
+      ],
+      "facts": [
+        "SF-4"
+      ],
+      "why": "AC-4: invitees join from the link.",
+      "description": null,
+      "acceptance": [
+        "Given a valid link, then the page shows the workspace name and Join",
+        "Given an expired or revoked link, then it shows the SF-4 message and no Join"
+      ],
+      "howToTest": [
+        "Open the link from a fresh invite: expect \"Join Acme Design\"",
+        "Click Join: expect the workspace home",
+        "Open the link of a revoked invite: expect \"This invite has expired. Ask your admin for a new one.\" and no button",
+        "Switch the language to Arabic: expect a right-to-left layout"
+      ],
+      "scope": [
+        "src/invites/AcceptPage.jsx",
+        "src/invites/AcceptPage.css",
+        "src/invites/acceptState.js",
+        "src/i18n/*.json",
+        "test/acceptPage.test.js"
+      ],
+      "design": "design-system",
+      "ui": true,
+      "dependsOn": [
+        "T-04"
+      ],
+      "blockedBy": [],
+      "estimate": "M",
+      "stage": "done",
+      "createdAt": "2026-11-24T10:03:00.000Z",
+      "startedAt": "2026-11-25T09:06:00.000Z",
+      "doneAt": "2026-11-25T10:40:00.000Z",
+      "commits": [
+        {
+          "sha": "effed20022e3c911a8882aecbce6aa8dc68fed2b",
+          "short": "effed20",
+          "subject": "feat(invites): accept page for the invite link [T-05]",
+          "at": "2026-11-25T09:48:00.000Z",
+          "add": 24,
+          "del": 2,
+          "files": [
+            {
+              "file": "src/i18n/ar.json",
+              "add": 5,
+              "del": 1
+            },
+            {
+              "file": "src/i18n/en.json",
+              "add": 5,
+              "del": 1
+            },
+            {
+              "file": "src/invites/AcceptPage.jsx",
+              "add": 7,
+              "del": 0
+            },
+            {
+              "file": "src/invites/acceptState.js",
+              "add": 2,
+              "del": 0
+            },
+            {
+              "file": "test/acceptPage.test.js",
+              "add": 5,
+              "del": 0
+            }
+          ],
+          "fixes": [],
+          "kind": "build"
+        },
+        {
+          "sha": "260d929b172196712d6bdd7ba716c77bcc08ccdc",
+          "short": "260d929",
+          "subject": "fix(invites): treat revoked invites like expired ones on the accept page [T-05]",
+          "at": "2026-11-25T10:14:00.000Z",
+          "add": 3,
+          "del": 1,
+          "files": [
+            {
+              "file": "src/invites/acceptState.js",
+              "add": 2,
+              "del": 1
+            },
+            {
+              "file": "test/acceptPage.test.js",
+              "add": 1,
+              "del": 0
+            }
+          ],
+          "fixes": [
+            "F-09"
+          ],
+          "kind": "fix"
+        }
+      ],
+      "reviews": {
+        "elias": {
+          "verdict": "approve",
+          "sha": "260d929b172196712d6bdd7ba716c77bcc08ccdc",
+          "at": "2026-11-25T09:51:00.000Z",
+          "note": "Uses the auth layout and the shared EmptyState; the state logic is a pure, tested function.",
+          "kept": true
+        },
+        "viktor": {
+          "verdict": "approve",
+          "sha": "260d929b172196712d6bdd7ba716c77bcc08ccdc",
+          "at": "2026-11-25T09:52:00.000Z",
+          "note": "The token stays in the URL fragment (never sent to the server or logged) and the page sets no-referrer.",
+          "kept": true
+        },
+        "grace": {
+          "verdict": "approve",
+          "sha": "260d929b172196712d6bdd7ba716c77bcc08ccdc",
+          "at": "2026-11-25T10:24:00.000Z",
+          "note": "Verified TC-3: a revoked link shows the expired message and no Join. TC-1…TC-4 pass."
+        },
+        "mike": {
+          "verdict": "approve",
+          "sha": "260d929b172196712d6bdd7ba716c77bcc08ccdc",
+          "at": "2026-11-25T10:36:00.000Z",
+          "note": "Matches the design system's auth layout at 375, 768 and 1440 px, light and dark, left-to-right and right-to-left. The expired state uses the shared EmptyState illustration."
+        },
+        "nora": {
+          "verdict": "approve",
+          "sha": "260d929b172196712d6bdd7ba716c77bcc08ccdc",
+          "at": "2026-11-25T10:40:00.000Z",
+          "note": "AC-4 and AC-5 met; SF-4 message exact in English and translated in Arabic. Release note: invitees join from the link, and old links explain themselves."
+        }
+      },
+      "findings": [
+        {
+          "id": "F-09",
+          "by": "grace",
+          "severity": "major",
+          "where": "src/invites/acceptState.js:2",
+          "text": "A revoked invite still shows Join (TC-3); acceptState() checks only the date → treat revoked like expired, as AC-5 says.",
+          "status": "verified",
+          "at": "2026-11-25T10:03:00.000Z",
+          "sha": "effed20022e3c911a8882aecbce6aa8dc68fed2b",
+          "fixedIn": "260d929",
+          "reply": null,
+          "verifiedAt": "2026-11-25T10:24:00.000Z"
+        }
+      ],
+      "rework": 1,
+      "touchesUi": true,
+      "checks": [
+        {
+          "at": "2026-11-25T09:49:00.000Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "node --test test/*.test.js",
+              "ok": true,
+              "ms": 91,
+              "summary": "14/14 passed",
+              "log": "evidence/13-T-05-check.log"
+            }
+          ]
+        },
+        {
+          "at": "2026-11-25T10:15:00.000Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "node --test test/*.test.js",
+              "ok": true,
+              "ms": 92,
+              "summary": "15/15 passed",
+              "log": "evidence/14-T-05-check.log"
+            }
+          ]
+        }
+      ],
+      "flags": [],
+      "sentBack": null
+    },
+    {
+      "id": "T-06",
+      "title": "Send the invite email",
+      "type": "logic",
+      "serves": [
+        "AC-6"
+      ],
+      "facts": [],
+      "why": "AC-6: the link reaches the invitee.",
+      "description": null,
+      "acceptance": [
+        "Given a new invite, then the invitee receives an email with the workspace name and a link to join",
+        "Given the mailer fails, then the send is retried and the invite stays Pending"
+      ],
+      "howToTest": [
+        "Send an invite to new@acme.design",
+        "Open the local mail catcher (http://localhost:8025): expect \"You're invited to Acme Design on Orbit\"",
+        "Click Join in the email: expect the accept page"
+      ],
+      "scope": [
+        "src/emails/**",
+        "src/invites/notify.js",
+        "test/invites.notify.test.js"
+      ],
+      "design": null,
+      "ui": false,
+      "dependsOn": [
+        "T-02"
+      ],
+      "blockedBy": [],
+      "estimate": "S",
+      "stage": "done",
+      "createdAt": "2026-11-24T10:03:00.000Z",
+      "startedAt": "2026-11-25T10:47:00.000Z",
+      "doneAt": "2026-11-25T11:44:00.000Z",
+      "commits": [
+        {
+          "sha": "c7834551d3ea29cf90848acbdb0abc2c92404d6a",
+          "short": "c783455",
+          "subject": "feat(invites): send the invite email [T-06]",
+          "at": "2026-11-25T11:19:00.000Z",
+          "add": 13,
+          "del": 0,
+          "files": [
+            {
+              "file": "src/emails/invite.html",
+              "add": 2,
+              "del": 0
+            },
+            {
+              "file": "src/emails/invite.txt",
+              "add": 3,
+              "del": 0
+            },
+            {
+              "file": "src/invites/notify.js",
+              "add": 5,
+              "del": 0
+            },
+            {
+              "file": "test/invites.notify.test.js",
+              "add": 3,
+              "del": 0
+            }
+          ],
+          "fixes": [],
+          "kind": "build"
+        }
+      ],
+      "reviews": {
+        "elias": {
+          "verdict": "approve",
+          "sha": "c7834551d3ea29cf90848acbdb0abc2c92404d6a",
+          "at": "2026-11-25T11:22:00.000Z",
+          "note": "Uses the mailer queue like the reset-password email, so retries and the dead letter come for free."
+        },
+        "viktor": {
+          "verdict": "approve",
+          "sha": "c7834551d3ea29cf90848acbdb0abc2c92404d6a",
+          "at": "2026-11-25T11:24:00.000Z",
+          "note": "The raw token appears only in the link fragment; the mailer log redacts \"link\"; no tracking pixels."
+        },
+        "grace": {
+          "verdict": "approve",
+          "sha": "c7834551d3ea29cf90848acbdb0abc2c92404d6a",
+          "at": "2026-11-25T11:32:00.000Z",
+          "note": "TC-1 the email arrives in the local mail catcher with the workspace name · TC-2 its link opens the accept page and joins · TC-3 mailer down: retried, invite stays Pending."
+        },
+        "mike": {
+          "verdict": "approve",
+          "sha": "c7834551d3ea29cf90848acbdb0abc2c92404d6a",
+          "at": "2026-11-25T11:39:00.000Z",
+          "note": "The HTML email matches the email template: 600 px column, the primary button token, dark-mode-safe colours. The plain-text part reads well."
+        },
+        "nora": {
+          "verdict": "approve",
+          "sha": "c7834551d3ea29cf90848acbdb0abc2c92404d6a",
+          "at": "2026-11-25T11:44:00.000Z",
+          "note": "AC-6 met. Release note: invitees receive an email with a link to join."
+        }
+      },
+      "findings": [],
+      "rework": 0,
+      "touchesUi": true,
+      "checks": [
+        {
+          "at": "2026-11-25T11:20:00.000Z",
+          "ok": true,
+          "results": [
+            {
+              "cmd": "node --test test/*.test.js",
+              "ok": true,
+              "ms": 92,
+              "summary": "16/16 passed",
+              "log": "evidence/16-T-06-check.log"
+            }
+          ]
+        }
+      ],
+      "flags": [],
+      "sentBack": null
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q-01",
+      "type": "business",
+      "text": "The spec says invites expire \"after a while\" (2.3). How long should an invite link work?",
+      "why": "It decides the expiry date shown under Pending, the expired message and the cleanup job.",
+      "options": [
+        "24 hours",
+        "7 days",
+        "30 days"
+      ],
+      "default": "7 days",
+      "blocks": [
+        "plan"
+      ],
+      "status": "answered",
+      "askedBy": "nora",
+      "askedAt": "2026-11-24T09:11:00.000Z",
+      "answer": "7 days. Same as most tools our customers use.",
+      "answeredBy": "Alex Morgan",
+      "answeredAt": "2026-11-24T09:34:00.000Z"
+    },
+    {
+      "id": "Q-02",
+      "type": "design",
+      "text": "The design has no error state for an email that is already a member. Use the inline field error from the sign-up form, or will you send a design?",
+      "why": null,
+      "options": [
+        "Use the sign-up form's inline error",
+        "I'll send a design"
+      ],
+      "default": "Use the sign-up form's inline error",
+      "blocks": [
+        "plan"
+      ],
+      "status": "answered",
+      "askedBy": "mike",
+      "askedAt": "2026-11-24T09:12:00.000Z",
+      "answer": "Use the sign-up form's inline error. Copy: Already in this workspace.",
+      "answeredBy": "Alex Morgan",
+      "answeredAt": "2026-11-24T09:35:00.000Z"
+    }
+  ],
+  "activity": [
+    {
+      "id": 1,
+      "at": "2026-11-24T09:00:00.000Z",
+      "kind": "init",
+      "actor": "ada",
+      "text": "Opened the board and the branch feature/invite-teammates (from main)."
+    },
+    {
+      "id": 2,
+      "at": "2026-11-24T09:07:00.000Z",
+      "kind": "brief",
+      "actor": "ada",
+      "text": "Wrote the brief: 6 acceptance criteria, 3 spec facts, 3 sources."
+    },
+    {
+      "id": 3,
+      "at": "2026-11-24T09:11:00.000Z",
+      "kind": "question",
+      "actor": "nora",
+      "task": null,
+      "question": "Q-01",
+      "text": "The spec says invites expire \"after a while\" (2.3). How long should an invite link work?"
+    },
+    {
+      "id": 4,
+      "at": "2026-11-24T09:12:00.000Z",
+      "kind": "question",
+      "actor": "mike",
+      "task": null,
+      "question": "Q-02",
+      "text": "The design has no error state for an email that is already a member. Use the inline field error from the sign-up form, or will you send a design?"
+    },
+    {
+      "id": 5,
+      "at": "2026-11-24T09:34:00.000Z",
+      "kind": "answer",
+      "actor": "you",
+      "task": null,
+      "question": "Q-01",
+      "text": "7 days. Same as most tools our customers use."
+    },
+    {
+      "id": 6,
+      "at": "2026-11-24T09:35:00.000Z",
+      "kind": "answer",
+      "actor": "you",
+      "task": null,
+      "question": "Q-02",
+      "text": "Use the sign-up form's inline error. Copy: Already in this workspace."
+    },
+    {
+      "id": 7,
+      "at": "2026-11-24T09:38:00.000Z",
+      "kind": "brief",
+      "actor": "ada",
+      "text": "Updated the brief: 6 acceptance criteria, 4 spec facts, 3 sources."
+    },
+    {
+      "id": 8,
+      "at": "2026-11-24T09:52:00.000Z",
+      "kind": "plan",
+      "actor": "ada",
+      "text": "Plan v1: 6 tasks covering AC-1…AC-6 and SF-1…SF-4."
+    },
+    {
+      "id": 9,
+      "at": "2026-11-24T09:58:00.000Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": null,
+      "target": "plan",
+      "verdict": "changes",
+      "text": "Every AC and SF is covered, but T-03 plans a Resend action on Pending rows. Resending is out of scope (spec 5, \"a later iteration\"). Drop it from T-03; if Alex wants it now, it is a question, not a task detail.",
+      "findings": []
+    },
+    {
+      "id": 10,
+      "at": "2026-11-24T10:03:00.000Z",
+      "kind": "plan",
+      "actor": "ada",
+      "text": "Plan v2: 6 tasks covering AC-1…AC-6 and SF-1…SF-4."
+    },
+    {
+      "id": 11,
+      "at": "2026-11-24T10:06:00.000Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": null,
+      "target": "plan",
+      "verdict": "approve",
+      "text": "Plan v2: AC-1…AC-6 and SF-1…SF-4 each have a task, nothing serves anything outside the brief, and Resend is gone. Re-read spec 2–3 against the criteria: they match.",
+      "findings": []
+    },
+    {
+      "id": 12,
+      "at": "2026-11-24T10:08:00.000Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": null,
+      "target": "plan",
+      "verdict": "approve",
+      "text": "Vertical slices in a sensible order: storage, API, then the screens that call it. Every task is S or M with a tight scope. T-04 only needs T-01, so it can follow T-03 without waiting.",
+      "findings": []
+    },
+    {
+      "id": 13,
+      "at": "2026-11-24T10:21:00.000Z",
+      "kind": "review",
+      "actor": "you",
+      "task": null,
+      "target": "plan",
+      "verdict": "approve",
+      "text": "Looks right. Go.",
+      "findings": []
+    },
+    {
+      "id": 14,
+      "at": "2026-11-24T10:21:00.000Z",
+      "kind": "plan-approved",
+      "actor": "system",
+      "text": "Plan v2 approved. Building starts."
+    },
+    {
+      "id": 15,
+      "at": "2026-11-24T10:24:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-01",
+      "from": "todo",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 16,
+      "at": "2026-11-24T10:25:00.000Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-01",
+      "text": "Plan: additive migration (invitations table + index on workspace and email), store.js copying the members repository pattern, expiry computed from SF-1, tests for the 7-day boundary.",
+      "evidence": []
+    },
+    {
+      "id": 17,
+      "at": "2026-11-24T10:49:00.000Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-01",
+      "sha": "49017b7",
+      "text": "feat(invites): store invitations with a 7-day expiry [T-01]",
+      "add": 28,
+      "del": 0,
+      "fixes": [],
+      "warnings": []
+    },
+    {
+      "id": 18,
+      "at": "2026-11-24T10:50:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-01",
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 5/5 passed",
+      "evidence": [
+        "evidence/01-T-01-check.log"
+      ]
+    },
+    {
+      "id": 19,
+      "at": "2026-11-24T10:50:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-01",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 20,
+      "at": "2026-11-24T10:54:00.000Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-01",
+      "verdict": "approve",
+      "sha": "49017b7a556dfa46551a534eed6742607388c617",
+      "text": "Follows the members repository pattern; the migration is additive with a down step; the boundary tests pin SF-1 at exactly 7 days.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 21,
+      "at": "2026-11-24T10:57:00.000Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-01",
+      "verdict": "changes",
+      "sha": "49017b7a556dfa46551a534eed6742607388c617",
+      "text": "The token is random enough, but it is stored as-is.",
+      "findings": [
+        "F-01"
+      ],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 22,
+      "at": "2026-11-24T10:57:00.000Z",
+      "kind": "move",
+      "actor": "viktor",
+      "task": "T-01",
+      "from": "review",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 23,
+      "at": "2026-11-24T11:12:00.000Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-01",
+      "sha": "535c678",
+      "text": "fix(invites): store only a hash of the invite token [T-01]",
+      "add": 12,
+      "del": 11,
+      "fixes": [
+        "F-01"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 24,
+      "at": "2026-11-24T11:13:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-01",
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 6/6 passed",
+      "evidence": [
+        "evidence/02-T-01-check.log"
+      ]
+    },
+    {
+      "id": 25,
+      "at": "2026-11-24T11:13:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-01",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 26,
+      "at": "2026-11-24T11:15:00.000Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-01",
+      "verdict": "approve",
+      "sha": "535c678c46fe696c6c199cf86f03fc9017274060",
+      "text": "Delta reviewed: hashing in store.js, the column renamed in the same unreleased migration, one new test. Nothing else changed.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 27,
+      "at": "2026-11-24T11:17:00.000Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-01",
+      "verdict": "approve",
+      "sha": "535c678c46fe696c6c199cf86f03fc9017274060",
+      "text": "Verified: only a SHA-256 hash is stored (store.js:9) with a unique index; the raw token never touches the table or a log. Lookups will compare hashes.",
+      "findings": [],
+      "verified": [
+        "F-01"
+      ],
+      "evidence": []
+    },
+    {
+      "id": 28,
+      "at": "2026-11-24T11:17:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-01",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 29,
+      "at": "2026-11-24T11:26:00.000Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-01",
+      "verdict": "approve",
+      "sha": "535c678c46fe696c6c199cf86f03fc9017274060",
+      "text": "TC-1 valid at 6 d 23 h 59 m · TC-2 expired at exactly 7 d · TC-3 mixed-case email stored lower-case · TC-4 token never stored in clear. Whole suite green, including the members tests.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 30,
+      "at": "2026-11-24T11:26:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-01",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 31,
+      "at": "2026-11-24T11:26:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-01",
+      "from": "design",
+      "to": "accept",
+      "text": "UI review not needed: this task changes no screen."
+    },
+    {
+      "id": 32,
+      "at": "2026-11-24T11:30:00.000Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": "T-01",
+      "verdict": "approve",
+      "sha": "535c678c46fe696c6c199cf86f03fc9017274060",
+      "text": "AC-1 storage and the expiry behind AC-5 hold; SF-1 is exactly 7 days (store.js:2). Release note: invites expire after a week.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 33,
+      "at": "2026-11-24T11:30:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-01",
+      "from": "accept",
+      "to": "done",
+      "text": null
+    },
+    {
+      "id": 34,
+      "at": "2026-11-24T11:34:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-02",
+      "from": "todo",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 35,
+      "at": "2026-11-24T11:35:00.000Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-02",
+      "text": "Plan: routes.js behind requireRole('admin'), workspace from the session; service.js validates the email and role, refuses existing members with 409 ALREADY_MEMBER; contract added to openapi.yaml.",
+      "evidence": []
+    },
+    {
+      "id": 36,
+      "at": "2026-11-24T12:11:00.000Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-02",
+      "sha": "96e8e40",
+      "text": "feat(invites): create and list invites, admins only [T-02]",
+      "add": 28,
+      "del": 2,
+      "fixes": [],
+      "warnings": []
+    },
+    {
+      "id": 37,
+      "at": "2026-11-24T12:12:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-02",
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 7/7 passed",
+      "evidence": [
+        "evidence/03-T-02-check.log"
+      ]
+    },
+    {
+      "id": 38,
+      "at": "2026-11-24T12:12:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-02",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 39,
+      "at": "2026-11-24T12:15:00.000Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "96e8e40431299e17b1d26656eebd94c4f8ce6421",
+      "text": "requireRole('admin') guards both routes (routes.js:4–5); the workspace comes from the session, never the body; email and role validated; the token hash is stripped from the response.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 40,
+      "at": "2026-11-24T12:18:00.000Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-02",
+      "verdict": "changes",
+      "sha": "96e8e40431299e17b1d26656eebd94c4f8ce6421",
+      "text": "Right shape, one real problem.",
+      "findings": [
+        "F-02"
+      ],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 41,
+      "at": "2026-11-24T12:18:00.000Z",
+      "kind": "move",
+      "actor": "elias",
+      "task": "T-02",
+      "from": "review",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 42,
+      "at": "2026-11-24T12:31:00.000Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-02",
+      "sha": "6a2dedb",
+      "text": "fix(invites): look members up through the members repository [T-02]",
+      "add": 4,
+      "del": 2,
+      "fixes": [
+        "F-02"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 43,
+      "at": "2026-11-24T12:32:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-02",
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 8/8 passed",
+      "evidence": [
+        "evidence/04-T-02-check.log"
+      ]
+    },
+    {
+      "id": 44,
+      "at": "2026-11-24T12:32:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-02",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 45,
+      "at": "2026-11-24T12:34:00.000Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "6a2dedbec9cb87b05de3185402978ed83b5e1105",
+      "text": "Verified: service.js uses findByEmail(); removed members can be invited again, with a test.",
+      "findings": [],
+      "verified": [
+        "F-02"
+      ],
+      "evidence": []
+    },
+    {
+      "id": 46,
+      "at": "2026-11-24T12:35:00.000Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "6a2dedbec9cb87b05de3185402978ed83b5e1105",
+      "text": "Delta reviewed: no new surface.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 47,
+      "at": "2026-11-24T12:35:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-02",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 48,
+      "at": "2026-11-24T12:51:00.000Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-02",
+      "verdict": "changes",
+      "sha": "6a2dedbec9cb87b05de3185402978ed83b5e1105",
+      "text": "TC-1…TC-4 pass. TC-5 (double submit) fails.",
+      "findings": [
+        "F-03"
+      ],
+      "verified": [],
+      "evidence": [
+        "evidence/T-02-grace-05-grace-t02.log"
+      ]
+    },
+    {
+      "id": 49,
+      "at": "2026-11-24T12:51:00.000Z",
+      "kind": "move",
+      "actor": "grace",
+      "task": "T-02",
+      "from": "qa",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 50,
+      "at": "2026-11-24T13:08:00.000Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-02",
+      "sha": "bcbae37",
+      "text": "fix(invites): refuse a second pending invite for the same email [T-02]",
+      "add": 7,
+      "del": 2,
+      "fixes": [
+        "F-03"
+      ],
+      "warnings": [
+        "Outside scope (db/migrations/0008_invitations_pending_unique.sql): The unique index that closes the double-submit race is a migration (db/migrations/), which T-01 owns; T-01 is done, so it lands here."
+      ]
+    },
+    {
+      "id": 51,
+      "at": "2026-11-24T13:09:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-02",
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 8/8 passed",
+      "evidence": [
+        "evidence/06-T-02-check.log"
+      ]
+    },
+    {
+      "id": 52,
+      "at": "2026-11-24T13:09:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-02",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 53,
+      "at": "2026-11-24T13:09:00.000Z",
+      "kind": "keep",
+      "actor": "system",
+      "task": "T-02",
+      "text": "Elias, Viktor keep their approvals; the fix goes back to Grace."
+    },
+    {
+      "id": 54,
+      "at": "2026-11-24T13:09:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-02",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 55,
+      "at": "2026-11-24T13:20:00.000Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "bcbae379a49e7c406d7d58d2b2438486a22ad8bc",
+      "text": "Verified TC-5: the second POST answers 409 ALREADY_INVITED and only one row exists. TC-1…TC-6 pass.",
+      "findings": [],
+      "verified": [
+        "F-03"
+      ],
+      "evidence": []
+    },
+    {
+      "id": 56,
+      "at": "2026-11-24T13:20:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-02",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 57,
+      "at": "2026-11-24T13:20:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-02",
+      "from": "design",
+      "to": "accept",
+      "text": "UI review not needed: this task changes no screen."
+    },
+    {
+      "id": 58,
+      "at": "2026-11-24T13:24:00.000Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": "T-02",
+      "verdict": "approve",
+      "sha": "bcbae379a49e7c406d7d58d2b2438486a22ad8bc",
+      "text": "AC-1 (create, list), AC-2 (members get 403) and AC-3 (409 ALREADY_MEMBER) hold at the API; SF-3 roles exact, Member is the default. Release note: admins can invite teammates by email.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 59,
+      "at": "2026-11-24T13:24:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-02",
+      "from": "accept",
+      "to": "done",
+      "text": null
+    },
+    {
+      "id": 60,
+      "at": "2026-11-24T14:02:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-03",
+      "from": "todo",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 61,
+      "at": "2026-11-24T14:03:00.000Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-03",
+      "text": "Plan: InviteDialog copying ShareDialog; posts to POST /invites (T-02); Field and Select from the kit; ALREADY_MEMBER and ALREADY_INVITED mapped to the inline error (Q-02); strings in English and Arabic.",
+      "evidence": []
+    },
+    {
+      "id": 62,
+      "at": "2026-11-24T14:57:00.000Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-03",
+      "sha": "25aead5",
+      "text": "feat(members): send an invite from the members page [T-03]",
+      "add": 56,
+      "del": 5,
+      "fixes": [],
+      "warnings": []
+    },
+    {
+      "id": 63,
+      "at": "2026-11-24T14:58:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-03",
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 10/10 passed",
+      "evidence": [
+        "evidence/07-T-03-check.log"
+      ]
+    },
+    {
+      "id": 64,
+      "at": "2026-11-24T14:58:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-03",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 65,
+      "at": "2026-11-24T15:01:00.000Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "25aead56a2d17b17003cffae0b76bd6450add0ad",
+      "text": "Structure matches ShareDialog; errors come from one code map; strings exist in both languages.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 66,
+      "at": "2026-11-24T15:02:00.000Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "25aead56a2d17b17003cffae0b76bd6450add0ad",
+      "text": "The email renders as text (no HTML injection); nothing personal goes to analytics.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 67,
+      "at": "2026-11-24T15:02:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 68,
+      "at": "2026-11-24T15:11:00.000Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "25aead56a2d17b17003cffae0b76bd6450add0ad",
+      "text": "TC-1 valid invite appears under Pending · TC-2 existing member shows the inline error · TC-3 Send twice: the second request gets 409 ALREADY_INVITED · TC-4 member sees no button · TC-5 Arabic layout.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 69,
+      "at": "2026-11-24T15:11:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 70,
+      "at": "2026-11-24T15:26:00.000Z",
+      "kind": "review",
+      "actor": "mike",
+      "task": "T-03",
+      "verdict": "changes",
+      "sha": "25aead56a2d17b17003cffae0b76bd6450add0ad",
+      "text": "Close to frame 12:34, but not the same design. Compared side by side at 1440 px, light theme.",
+      "findings": [
+        "F-04",
+        "F-05",
+        "F-06"
+      ],
+      "verified": [],
+      "evidence": [
+        "evidence/T-03-mike-08-dialog-compare.png"
+      ]
+    },
+    {
+      "id": 71,
+      "at": "2026-11-24T15:26:00.000Z",
+      "kind": "move",
+      "actor": "mike",
+      "task": "T-03",
+      "from": "design",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 72,
+      "at": "2026-11-24T15:54:00.000Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-03",
+      "sha": "dc0b381",
+      "text": "fix(members): use the kit Button with its sending state [T-03]",
+      "add": 7,
+      "del": 4,
+      "fixes": [
+        "F-04",
+        "F-05",
+        "F-06"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 73,
+      "at": "2026-11-24T15:55:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-03",
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 10/10 passed",
+      "evidence": [
+        "evidence/09-T-03-check.log"
+      ]
+    },
+    {
+      "id": 74,
+      "at": "2026-11-24T15:55:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-03",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 75,
+      "at": "2026-11-24T15:55:00.000Z",
+      "kind": "keep",
+      "actor": "system",
+      "task": "T-03",
+      "text": "Elias, Viktor, Grace keep their approvals; the fix goes back to Mike."
+    },
+    {
+      "id": 76,
+      "at": "2026-11-24T15:55:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 77,
+      "at": "2026-11-24T15:55:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 78,
+      "at": "2026-11-24T16:13:00.000Z",
+      "kind": "review",
+      "actor": "mike",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "dc0b3815e1257ad3bb290c7c1b112bb61892743f",
+      "text": "Verified against frame 12:34 at 375 and 1440 px, light and dark: kit Button (12 px, primary), Sending… state, caption error text, focus ring.",
+      "findings": [],
+      "verified": [
+        "F-04",
+        "F-05",
+        "F-06"
+      ],
+      "evidence": [
+        "evidence/T-03-mike-10-dialog-after.png"
+      ]
+    },
+    {
+      "id": 79,
+      "at": "2026-11-24T16:13:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "design",
+      "to": "accept",
+      "text": null
+    },
+    {
+      "id": 80,
+      "at": "2026-11-24T16:21:00.000Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": "T-03",
+      "verdict": "changes",
+      "sha": "dc0b3815e1257ad3bb290c7c1b112bb61892743f",
+      "text": "AC-1 to AC-3 hold, but the dialog has something nobody asked for.",
+      "findings": [
+        "F-07"
+      ],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 81,
+      "at": "2026-11-24T16:21:00.000Z",
+      "kind": "move",
+      "actor": "nora",
+      "task": "T-03",
+      "from": "accept",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 82,
+      "at": "2026-11-24T16:29:00.000Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-03",
+      "sha": "5f5af57",
+      "text": "fix(members): remove the copy-link button the brief doesn't ask for [T-03]",
+      "add": 0,
+      "del": 3,
+      "fixes": [
+        "F-07"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 83,
+      "at": "2026-11-24T16:30:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-03",
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 10/10 passed",
+      "evidence": [
+        "evidence/11-T-03-check.log"
+      ]
+    },
+    {
+      "id": 84,
+      "at": "2026-11-24T16:30:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-03",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 85,
+      "at": "2026-11-24T16:30:00.000Z",
+      "kind": "keep",
+      "actor": "system",
+      "task": "T-03",
+      "text": "Elias, Viktor, Grace, Mike keep their approvals; the fix goes back to Nora."
+    },
+    {
+      "id": 86,
+      "at": "2026-11-24T16:30:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 87,
+      "at": "2026-11-24T16:30:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 88,
+      "at": "2026-11-24T16:30:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "design",
+      "to": "accept",
+      "text": null
+    },
+    {
+      "id": 89,
+      "at": "2026-11-24T16:43:00.000Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "5f5af573f15c118f28e04ba2dc0976a5f456c144",
+      "text": "AC-1, AC-2 and AC-3 met (Grace TC-1, TC-2, TC-4; Mike's screenshots). SF-2 \"Send invite\" and SF-3 roles exact. Release note: admins can invite a teammate from the Members page.",
+      "findings": [],
+      "verified": [
+        "F-07"
+      ],
+      "evidence": []
+    },
+    {
+      "id": 90,
+      "at": "2026-11-24T16:43:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "accept",
+      "to": "done",
+      "text": null
+    },
+    {
+      "id": 91,
+      "at": "2026-11-24T16:47:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-04",
+      "from": "todo",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 92,
+      "at": "2026-11-24T16:48:00.000Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-04",
+      "text": "Plan: accept.js claims the invite atomically (pending → accepted) and adds the member; used, expired and revoked invites are refused with codes.",
+      "evidence": []
+    },
+    {
+      "id": 93,
+      "at": "2026-11-24T17:18:00.000Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-04",
+      "sha": "fec23c5",
+      "text": "feat(invites): accept an invite through the API [T-04]",
+      "add": 22,
+      "del": 0,
+      "fixes": [],
+      "warnings": []
+    },
+    {
+      "id": 94,
+      "at": "2026-11-24T17:19:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-04",
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 12/12 passed",
+      "evidence": [
+        "evidence/12-T-04-check.log"
+      ]
+    },
+    {
+      "id": 95,
+      "at": "2026-11-24T17:19:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-04",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 96,
+      "at": "2026-11-24T17:21:00.000Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-04",
+      "verdict": "approve",
+      "sha": "fec23c55526a5dab888d96830facc56feb171a7a",
+      "text": "The transition is claimed atomically (update where status is pending); a used invite answers 409, an expired or revoked one 410. Tests cover the double accept.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 97,
+      "at": "2026-11-24T17:23:00.000Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-04",
+      "verdict": "notes",
+      "sha": "fec23c55526a5dab888d96830facc56feb171a7a",
+      "text": "Hash lookup, single use and server-side expiry are right.",
+      "findings": [
+        "F-08"
+      ],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 98,
+      "at": "2026-11-24T17:23:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-04",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 99,
+      "at": "2026-11-24T17:31:00.000Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-04",
+      "verdict": "approve",
+      "sha": "fec23c55526a5dab888d96830facc56feb171a7a",
+      "text": "TC-1 valid → member added · TC-2 the same link twice → 409 INVITE_USED · TC-3 expired → 410 · TC-4 revoked → 410 · TC-5 unknown token → 404.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 100,
+      "at": "2026-11-24T17:31:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-04",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 101,
+      "at": "2026-11-24T17:31:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-04",
+      "from": "design",
+      "to": "accept",
+      "text": "UI review not needed: this task changes no screen."
+    },
+    {
+      "id": 102,
+      "at": "2026-11-24T17:34:00.000Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": "T-04",
+      "verdict": "approve",
+      "sha": "fec23c55526a5dab888d96830facc56feb171a7a",
+      "text": "AC-4 (join) and AC-5 (expired and revoked refused) hold at the API. Release note: invitees can join from the link.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 103,
+      "at": "2026-11-24T17:34:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-04",
+      "from": "accept",
+      "to": "done",
+      "text": null
+    },
+    {
+      "id": 104,
+      "at": "2026-11-25T09:06:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-05",
+      "from": "todo",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 105,
+      "at": "2026-11-25T09:07:00.000Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-05",
+      "text": "Plan: AcceptPage on the auth layout from the design system; acceptState() decides valid or expired; the SF-4 message; the token read from the URL fragment so it never reaches server logs.",
+      "evidence": []
+    },
+    {
+      "id": 106,
+      "at": "2026-11-25T09:48:00.000Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-05",
+      "sha": "effed20",
+      "text": "feat(invites): accept page for the invite link [T-05]",
+      "add": 24,
+      "del": 2,
+      "fixes": [],
+      "warnings": []
+    },
+    {
+      "id": 107,
+      "at": "2026-11-25T09:49:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-05",
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 14/14 passed",
+      "evidence": [
+        "evidence/13-T-05-check.log"
+      ]
+    },
+    {
+      "id": 108,
+      "at": "2026-11-25T09:49:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-05",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 109,
+      "at": "2026-11-25T09:51:00.000Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-05",
+      "verdict": "approve",
+      "sha": "effed20022e3c911a8882aecbce6aa8dc68fed2b",
+      "text": "Uses the auth layout and the shared EmptyState; the state logic is a pure, tested function.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 110,
+      "at": "2026-11-25T09:52:00.000Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-05",
+      "verdict": "approve",
+      "sha": "effed20022e3c911a8882aecbce6aa8dc68fed2b",
+      "text": "The token stays in the URL fragment (never sent to the server or logged) and the page sets no-referrer.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 111,
+      "at": "2026-11-25T09:52:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-05",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 112,
+      "at": "2026-11-25T10:03:00.000Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-05",
+      "verdict": "changes",
+      "sha": "effed20022e3c911a8882aecbce6aa8dc68fed2b",
+      "text": "TC-1, TC-2 and TC-4 pass; TC-3 fails.",
+      "findings": [
+        "F-09"
+      ],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 113,
+      "at": "2026-11-25T10:03:00.000Z",
+      "kind": "move",
+      "actor": "grace",
+      "task": "T-05",
+      "from": "qa",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 114,
+      "at": "2026-11-25T10:14:00.000Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-05",
+      "sha": "260d929",
+      "text": "fix(invites): treat revoked invites like expired ones on the accept page [T-05]",
+      "add": 3,
+      "del": 1,
+      "fixes": [
+        "F-09"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 115,
+      "at": "2026-11-25T10:15:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-05",
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 15/15 passed",
+      "evidence": [
+        "evidence/14-T-05-check.log"
+      ]
+    },
+    {
+      "id": 116,
+      "at": "2026-11-25T10:15:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-05",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 117,
+      "at": "2026-11-25T10:15:00.000Z",
+      "kind": "keep",
+      "actor": "system",
+      "task": "T-05",
+      "text": "Elias, Viktor keep their approvals; the fix goes back to Grace."
+    },
+    {
+      "id": 118,
+      "at": "2026-11-25T10:15:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-05",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 119,
+      "at": "2026-11-25T10:24:00.000Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-05",
+      "verdict": "approve",
+      "sha": "260d929b172196712d6bdd7ba716c77bcc08ccdc",
+      "text": "Verified TC-3: a revoked link shows the expired message and no Join. TC-1…TC-4 pass.",
+      "findings": [],
+      "verified": [
+        "F-09"
+      ],
+      "evidence": []
+    },
+    {
+      "id": 120,
+      "at": "2026-11-25T10:24:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-05",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 121,
+      "at": "2026-11-25T10:36:00.000Z",
+      "kind": "review",
+      "actor": "mike",
+      "task": "T-05",
+      "verdict": "approve",
+      "sha": "260d929b172196712d6bdd7ba716c77bcc08ccdc",
+      "text": "Matches the design system's auth layout at 375, 768 and 1440 px, light and dark, left-to-right and right-to-left. The expired state uses the shared EmptyState illustration.",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-05-mike-15-accept.png"
+      ]
+    },
+    {
+      "id": 122,
+      "at": "2026-11-25T10:36:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-05",
+      "from": "design",
+      "to": "accept",
+      "text": null
+    },
+    {
+      "id": 123,
+      "at": "2026-11-25T10:40:00.000Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": "T-05",
+      "verdict": "approve",
+      "sha": "260d929b172196712d6bdd7ba716c77bcc08ccdc",
+      "text": "AC-4 and AC-5 met; SF-4 message exact in English and translated in Arabic. Release note: invitees join from the link, and old links explain themselves.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 124,
+      "at": "2026-11-25T10:40:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-05",
+      "from": "accept",
+      "to": "done",
+      "text": null
+    },
+    {
+      "id": 125,
+      "at": "2026-11-25T10:47:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-06",
+      "from": "todo",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 126,
+      "at": "2026-11-25T10:48:00.000Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-06",
+      "text": "Plan: invite email on the existing mailer queue (retries, dead letter), HTML and plain-text parts from the email template, link carries the raw token in the fragment.",
+      "evidence": []
+    },
+    {
+      "id": 127,
+      "at": "2026-11-25T11:19:00.000Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-06",
+      "sha": "c783455",
+      "text": "feat(invites): send the invite email [T-06]",
+      "add": 13,
+      "del": 0,
+      "fixes": [],
+      "warnings": []
+    },
+    {
+      "id": 128,
+      "at": "2026-11-25T11:20:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-06",
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 16/16 passed",
+      "evidence": [
+        "evidence/16-T-06-check.log"
+      ]
+    },
+    {
+      "id": 129,
+      "at": "2026-11-25T11:20:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-06",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 130,
+      "at": "2026-11-25T11:22:00.000Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-06",
+      "verdict": "approve",
+      "sha": "c7834551d3ea29cf90848acbdb0abc2c92404d6a",
+      "text": "Uses the mailer queue like the reset-password email, so retries and the dead letter come for free.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 131,
+      "at": "2026-11-25T11:24:00.000Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-06",
+      "verdict": "approve",
+      "sha": "c7834551d3ea29cf90848acbdb0abc2c92404d6a",
+      "text": "The raw token appears only in the link fragment; the mailer log redacts \"link\"; no tracking pixels.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 132,
+      "at": "2026-11-25T11:24:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-06",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 133,
+      "at": "2026-11-25T11:32:00.000Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-06",
+      "verdict": "approve",
+      "sha": "c7834551d3ea29cf90848acbdb0abc2c92404d6a",
+      "text": "TC-1 the email arrives in the local mail catcher with the workspace name · TC-2 its link opens the accept page and joins · TC-3 mailer down: retried, invite stays Pending.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 134,
+      "at": "2026-11-25T11:32:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-06",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 135,
+      "at": "2026-11-25T11:39:00.000Z",
+      "kind": "review",
+      "actor": "mike",
+      "task": "T-06",
+      "verdict": "approve",
+      "sha": "c7834551d3ea29cf90848acbdb0abc2c92404d6a",
+      "text": "The HTML email matches the email template: 600 px column, the primary button token, dark-mode-safe colours. The plain-text part reads well.",
+      "findings": [],
+      "verified": [],
+      "evidence": [
+        "evidence/T-06-mike-17-email.png"
+      ]
+    },
+    {
+      "id": 136,
+      "at": "2026-11-25T11:39:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-06",
+      "from": "design",
+      "to": "accept",
+      "text": null
+    },
+    {
+      "id": 137,
+      "at": "2026-11-25T11:44:00.000Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": "T-06",
+      "verdict": "approve",
+      "sha": "c7834551d3ea29cf90848acbdb0abc2c92404d6a",
+      "text": "AC-6 met. Release note: invitees receive an email with a link to join.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 138,
+      "at": "2026-11-25T11:44:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-06",
+      "from": "accept",
+      "to": "done",
+      "text": null
+    },
+    {
+      "id": 139,
+      "at": "2026-11-25T11:50:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": null,
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 16/16 passed",
+      "evidence": [
+        "evidence/18-feature-check.log"
+      ]
+    },
+    {
+      "id": 140,
+      "at": "2026-11-25T11:50:00.000Z",
+      "kind": "handoff",
+      "actor": "ada",
+      "text": "Every task passed all its gates. Over to you: test it and sign off."
+    },
+    {
+      "id": 141,
+      "at": "2026-11-25T14:20:00.000Z",
+      "kind": "review",
+      "actor": "you",
+      "task": "T-03",
+      "verdict": "changes",
+      "sha": "5f5af573f15c118f28e04ba2dc0976a5f456c144",
+      "text": null,
+      "findings": [
+        "F-10"
+      ],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 142,
+      "at": "2026-11-25T14:20:00.000Z",
+      "kind": "move",
+      "actor": "you",
+      "task": "T-03",
+      "from": "done",
+      "to": "progress",
+      "text": null
+    },
+    {
+      "id": 143,
+      "at": "2026-11-25T14:22:00.000Z",
+      "kind": "comment",
+      "actor": "ada",
+      "task": "T-03",
+      "text": "Agreed: the date is formatted on the server clock. Fixing it with Intl.DateTimeFormat in the viewer's zone, plus a test for two zones.",
+      "evidence": []
+    },
+    {
+      "id": 144,
+      "at": "2026-11-25T14:41:00.000Z",
+      "kind": "commit",
+      "actor": "ada",
+      "task": "T-03",
+      "sha": "58dcc2e",
+      "text": "fix(members): show invite expiry in the viewer's time zone [T-03]",
+      "add": 6,
+      "del": 1,
+      "fixes": [
+        "F-10"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 145,
+      "at": "2026-11-25T14:42:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": "T-03",
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 17/17 passed",
+      "evidence": [
+        "evidence/19-T-03-check.log"
+      ]
+    },
+    {
+      "id": 146,
+      "at": "2026-11-25T14:42:00.000Z",
+      "kind": "move",
+      "actor": "ada",
+      "task": "T-03",
+      "from": "progress",
+      "to": "review",
+      "text": null
+    },
+    {
+      "id": 147,
+      "at": "2026-11-25T14:44:00.000Z",
+      "kind": "review",
+      "actor": "elias",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "58dcc2ea83506cf738c7d1172e1f93ec50021df9",
+      "text": "Delta reviewed: a small Intl formatter with a test for two zones.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 148,
+      "at": "2026-11-25T14:45:00.000Z",
+      "kind": "review",
+      "actor": "viktor",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "58dcc2ea83506cf738c7d1172e1f93ec50021df9",
+      "text": "Delta reviewed: no security surface.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 149,
+      "at": "2026-11-25T14:45:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "review",
+      "to": "qa",
+      "text": null
+    },
+    {
+      "id": 150,
+      "at": "2026-11-25T14:51:00.000Z",
+      "kind": "review",
+      "actor": "grace",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "58dcc2ea83506cf738c7d1172e1f93ec50021df9",
+      "text": "TC-6 new: the expiry shows 11:00 in Africa/Cairo and 04:00 in America/New_York for the same invite. TC-1…TC-5 re-run: pass.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 151,
+      "at": "2026-11-25T14:51:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "qa",
+      "to": "design",
+      "text": null
+    },
+    {
+      "id": 152,
+      "at": "2026-11-25T14:55:00.000Z",
+      "kind": "review",
+      "actor": "mike",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "58dcc2ea83506cf738c7d1172e1f93ec50021df9",
+      "text": "Delta reviewed: same layout; the date now follows the viewer's locale and zone.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 153,
+      "at": "2026-11-25T14:55:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "design",
+      "to": "accept",
+      "text": null
+    },
+    {
+      "id": 154,
+      "at": "2026-11-25T14:58:00.000Z",
+      "kind": "review",
+      "actor": "nora",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "58dcc2ea83506cf738c7d1172e1f93ec50021df9",
+      "text": "Alex's finding is fixed; AC-1 \"with its expiry date\" now reads right for every viewer. Release note unchanged.",
+      "findings": [],
+      "verified": [],
+      "evidence": []
+    },
+    {
+      "id": 155,
+      "at": "2026-11-25T14:58:00.000Z",
+      "kind": "move",
+      "actor": "system",
+      "task": "T-03",
+      "from": "accept",
+      "to": "done",
+      "text": null
+    },
+    {
+      "id": 156,
+      "at": "2026-11-25T15:03:00.000Z",
+      "kind": "review",
+      "actor": "you",
+      "task": "T-03",
+      "verdict": "approve",
+      "sha": "58dcc2ea83506cf738c7d1172e1f93ec50021df9",
+      "text": "Checked it in my browser: 11:00 now. Thanks.",
+      "findings": [],
+      "verified": [
+        "F-10"
+      ],
+      "evidence": []
+    },
+    {
+      "id": 157,
+      "at": "2026-11-25T15:05:00.000Z",
+      "kind": "check",
+      "actor": "ada",
+      "task": null,
+      "ok": true,
+      "text": "✓ node --test test/*.test.js · 17/17 passed",
+      "evidence": [
+        "evidence/20-feature-check.log"
+      ]
+    },
+    {
+      "id": 158,
+      "at": "2026-11-25T15:05:00.000Z",
+      "kind": "handoff",
+      "actor": "ada",
+      "text": "Every task passed all its gates. Over to you: test it and sign off."
+    },
+    {
+      "id": 159,
+      "at": "2026-11-25T15:40:00.000Z",
+      "kind": "signoff",
+      "actor": "you",
+      "text": "Alex Morgan tested the feature and signed off: Tested on Chrome and Safari with an admin and a member account, including an expired link. Works."
+    },
+    {
+      "id": 160,
+      "at": "2026-11-25T15:42:00.000Z",
+      "kind": "archive",
+      "actor": "ada",
+      "text": "Archived the board to docs/quintgate/2026-11-24-invite-teammates."
+    }
+  ],
+  "checks": [
+    {
+      "at": "2026-11-25T11:50:00.000Z",
+      "ok": true,
+      "results": [
+        {
+          "cmd": "node --test test/*.test.js",
+          "ok": true,
+          "ms": 92,
+          "summary": "16/16 passed",
+          "log": "evidence/18-feature-check.log"
+        }
+      ]
+    },
+    {
+      "at": "2026-11-25T15:05:00.000Z",
+      "ok": true,
+      "results": [
+        {
+          "cmd": "node --test test/*.test.js",
+          "ok": true,
+          "ms": 98,
+          "summary": "17/17 passed",
+          "log": "evidence/20-feature-check.log"
+        }
+      ]
+    }
+  ],
+  "handoff": {
+    "at": "2026-11-25T15:05:00.000Z",
+    "commits": 13
+  },
+  "signoff": {
+    "by": "Alex Morgan",
+    "at": "2026-11-25T15:40:00.000Z",
+    "note": "Tested on Chrome and Safari with an admin and a member account, including an expired link. Works."
+  },
+  "archive": {
+    "at": "2026-11-25T15:42:00.000Z",
+    "dir": "docs/quintgate/2026-11-24-invite-teammates"
+  }
+}

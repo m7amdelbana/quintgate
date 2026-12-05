@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quintgate · the ad</title>
+<!--
+  A 49.5-second ad, drawn as a pure function of time.
+  window.seek(t) puts every element where it belongs at t seconds; nothing animates on its own,
+  so tools/video/build.mjs can capture any frame exactly.
+  Open over http (npm run video serves it) with ?t=12.4 to see one frame, or with no query to play it.
+-->
+<style>
+@font-face { font-family: "Hanken Grotesk"; src: url("../../skills/quintgate/assets/fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../skills/quintgate/assets/fonts/bricolage-grotesque-600.woff2") format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../skills/quintgate/assets/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
+:root {
+  --bg: #0E0E10; --panel: #141416; --card: #1B1B1E; --chip: #242428; --line: #2A2A2F; --line-2: #36363C;
+  --text: #EDEDEF; --text-2: #A3A3AC; --text-3: #6F6F79;
+  --ok: #3DD68C; --ok-soft: rgba(61, 214, 140, .14); --bad: #FF6369; --bad-soft: rgba(255, 99, 105, .14);
+  --warn: #FFB224; --info: #6E9BFF;
+  --ada: #3D7BFA; --elias: #7552FA; --viktor: #FF5A36; --grace: #F2A100; --mike: #EC4899; --nora: #12A594;
+  --sans: "Hanken Grotesk", ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
+  --display: "Bricolage Grotesque", "Hanken Grotesk", ui-sans-serif, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body { display: grid; place-items: center; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; flex: none; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; transform-origin: center; }
+#stage::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, .075) 1.3px, transparent 1.6px); background-size: 40px 40px; -webkit-mask-image: radial-gradient(ellipse 70% 64% at 50% 46%, #000 20%, transparent 100%); mask-image: radial-gradient(ellipse 70% 64% at 50% 46%, #000 20%, transparent 100%); }
+.scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+.abs { position: absolute; }
+.row { display: flex; align-items: center; }
+.center { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 96px; line-height: 1.04; letter-spacing: -.032em; }
+.h1.xl { font-size: 136px; }
+.muted { color: var(--text-2); }
+.faint { color: var(--text-3); }
+.mono { font-family: var(--mono); }
+.card { background: var(--card); border: 1.5px solid var(--line); border-radius: 28px; box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .9), 0 2px 0 rgba(255, 255, 255, .03) inset; }
+.panel { background: var(--panel); border: 1.5px solid var(--line); border-radius: 28px; }
+.avatar { display: block; width: 64px; height: 64px; border-radius: 30%; object-fit: cover; }
+.avatar.round { border-radius: 50%; }
+.ico { width: 1em; height: 1em; flex: none; }
+.chip { display: inline-flex; align-items: center; gap: 12px; height: 64px; padding: 0 26px; border-radius: 999px; background: var(--chip); border: 1.5px solid var(--line-2); font-size: 38px; font-weight: 500; color: var(--text); white-space: nowrap; }
+.tag { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 12px; background: var(--chip); font-family: var(--mono); font-size: 28px; color: var(--text-2); white-space: nowrap; }
+
+/* 1 · hook */
+#s1-diff { margin-top: 84px; width: 1180px; padding: 34px 0; text-align: left; }
+.dl { display: flex; align-items: center; height: 96px; padding: 0 48px; font-family: var(--mono); font-size: 46px; }
+.dl .sg { width: 64px; font-weight: 700; }
+.dl .sg.add { color: var(--ok); } .dl .sg.mod { color: var(--warn); } .dl .sg.del { color: var(--bad); }
+.dl .txt { flex: 1; }
+.dl .x { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--bad-soft); color: var(--bad); font-size: 30px; }
+.strike { position: absolute; left: 112px; height: 3px; background: var(--bad); border-radius: 2px; top: 50%; }
+
+/* 2 · logo */
+#s2-mark { width: 220px; height: 220px; }
+#s2-word { margin-top: 56px; font-family: var(--display); font-weight: 600; font-size: 150px; letter-spacing: -.04em; line-height: 1; }
+#s2-tag { margin-top: 52px; display: flex; gap: 26px; font-size: 58px; font-weight: 500; letter-spacing: -.01em; }
+
+/* 3 · install */
+#s3-term { margin-top: 72px; width: 1480px; text-align: left; overflow: hidden; }
+.term-bar { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 28px; border-bottom: 1.5px solid var(--line); }
+.term-bar i { width: 16px; height: 16px; border-radius: 50%; background: var(--line-2); }
+.term-bar span { margin-left: 18px; font-family: var(--mono); font-size: 26px; color: var(--text-3); }
+.term-body { display: flex; align-items: center; height: 150px; padding: 0 44px; font-family: var(--mono); font-size: 48px; white-space: nowrap; }
+.term-body .pr { color: var(--text-3); margin-right: 28px; }
+.caret { display: inline-block; width: 26px; height: 56px; margin-left: 6px; background: var(--text); vertical-align: middle; }
+#s3-ok { margin-left: auto; display: inline-flex; align-items: center; gap: 12px; height: 60px; padding: 0 24px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-family: var(--sans); font-size: 36px; font-weight: 600; }
+#s3-chips { margin-top: 64px; width: 1500px; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+#s3-chips .chip.more { background: transparent; color: var(--text-2); }
+
+/* 4 · asks */
+#s4-card { margin-top: 64px; width: 1200px; padding: 48px 56px 44px; text-align: left; }
+.q-head { display: flex; align-items: center; gap: 20px; font-size: 34px; color: var(--text-2); }
+.q-head .avatar { width: 60px; height: 60px; }
+.q-text { margin-top: 30px; font-size: 64px; font-weight: 600; letter-spacing: -.015em; }
+.q-opts { margin-top: 40px; display: flex; gap: 20px; }
+.opt { display: inline-flex; align-items: center; gap: 14px; height: 84px; padding: 0 34px; border-radius: 20px; border: 2px solid var(--line-2); background: var(--panel); font-size: 44px; font-weight: 500; color: var(--text); white-space: nowrap; }
+.opt small { font-size: 30px; color: var(--text-3); font-weight: 500; }
+.opt .tick { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ok); color: #0E0E10; font-size: 28px; }
+.q-foot { margin-top: 34px; display: flex; align-items: center; gap: 14px; font-size: 40px; font-weight: 600; color: var(--ok); }
+#s4-sub { margin-top: 56px; font-size: 46px; }
+
+/* 5 · plan */
+#s5-cols { position: absolute; left: 150px; right: 150px; top: 330px; height: 430px; }
+.ac { position: absolute; left: 0; width: 700px; height: 112px; display: flex; align-items: center; gap: 24px; padding: 0 32px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--line); font-size: 42px; font-weight: 500; }
+.ac b, .tk b { font-family: var(--mono); font-weight: 600; font-size: 32px; color: var(--text-2); }
+.tk { position: absolute; right: 0; width: 620px; height: 112px; display: flex; align-items: center; gap: 24px; padding: 0 32px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--line); font-size: 42px; font-weight: 500; }
+#s5-links { position: absolute; inset: 0; overflow: visible; }
+#s5-sign { position: absolute; left: 0; right: 0; top: 840px; display: flex; justify-content: center; }
+.signed { display: inline-flex; align-items: center; gap: 22px; height: 104px; padding: 0 40px 0 22px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line); font-size: 42px; font-weight: 600; }
+.signed .stack { display: flex; }
+.signed .stack > * { width: 64px; height: 64px; margin-left: -14px; border-radius: 50%; border: 3px solid var(--card); }
+.signed .stack > *:first-child { margin-left: 0; }
+.you { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #EDEDEF; color: #0E0E10; font-weight: 700; font-size: 24px; letter-spacing: .02em; }
+.okdot { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--ok); color: #0E0E10; font-size: 30px; }
+
+/* 6 · gates */
+#s6-lanes { position: absolute; left: 80px; top: 270px; width: 1760px; height: 500px; }
+.lane { position: absolute; top: 0; width: 280px; height: 500px; border-radius: 26px; background: var(--panel); border: 1.5px solid var(--line); }
+.lane .who { position: absolute; left: 24px; top: 24px; display: flex; gap: 10px; }
+.lane .rv { position: relative; width: 64px; height: 64px; }
+.lane .rv img { width: 64px; height: 64px; border-radius: 30%; }
+.lane .rv .ring { position: absolute; inset: -5px; border-radius: 34%; border: 3px solid transparent; }
+.lane .rv .badge { position: absolute; right: -10px; bottom: -10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 21px; font-weight: 700; color: #0E0E10; border: 3px solid var(--panel); }
+.lane .name { position: absolute; left: 24px; top: 112px; font-size: 36px; font-weight: 600; letter-spacing: -.01em; }
+.lane .role { position: absolute; left: 24px; top: 158px; font-size: 28px; color: var(--text-3); }
+.lane .done-ico { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 30%; background: var(--ok-soft); color: var(--ok); font-size: 36px; }
+#s6-card { position: absolute; top: 220px; width: 248px; height: 238px; padding: 22px 22px 20px; border-radius: 22px; background: var(--card); border: 2px solid var(--line-2); box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .9); }
+#s6-card .id { font-family: var(--mono); font-size: 26px; color: var(--text-3); display: flex; align-items: center; justify-content: space-between; }
+#s6-card .id span:last-child { font-family: var(--sans); font-size: 23px; font-weight: 600; color: var(--text-2); background: var(--chip); border-radius: 10px; padding: 4px 11px; white-space: nowrap; }
+#s6-card .t { margin-top: 16px; font-size: 36px; font-weight: 600; line-height: 1.12; letter-spacing: -.01em; }
+#s6-card .dots { position: absolute; left: 22px; right: 22px; bottom: 22px; display: flex; gap: 10px; align-items: center; padding-top: 18px; border-top: 1.5px solid var(--line); }
+#s6-card .dots i { width: 22px; height: 22px; border-radius: 50%; background: #3A3A40; }
+#s6-card .dots em { margin-left: auto; font-style: normal; font-size: 26px; font-weight: 600; }
+.bubble { position: absolute; left: 260px; width: 1400px; top: 820px; height: 150px; display: flex; align-items: center; gap: 28px; padding: 0 40px 0 34px; border-radius: 26px; background: var(--card); border: 1.5px solid var(--line); border-left-width: 6px; box-shadow: 0 40px 80px -36px rgba(0, 0, 0, .9); }
+.bubble img { width: 84px; height: 84px; border-radius: 30%; }
+.bubble .who { font-size: 30px; color: var(--text-2); }
+.bubble .msg { margin-top: 6px; font-size: 46px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+.bubble .msg.mono { font-family: var(--mono); font-weight: 500; font-size: 42px; }
+.bubble .pill { margin-left: auto; display: inline-flex; align-items: center; height: 56px; padding: 0 22px; border-radius: 999px; font-size: 30px; font-weight: 600; white-space: nowrap; }
+
+/* 7 · commits + live board */
+#s7-git { position: absolute; left: 100px; top: 320px; width: 840px; height: 560px; padding: 40px 44px; }
+.branch { display: flex; align-items: center; gap: 16px; font-family: var(--mono); font-size: 34px; color: var(--text-2); }
+.commits { position: relative; margin-top: 34px; }
+.commits::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 30px; width: 3px; border-radius: 2px; background: var(--line-2); }
+.cm { position: relative; display: flex; align-items: center; gap: 26px; height: 100px; }
+.cm i { width: 29px; height: 29px; border-radius: 50%; border: 4px solid var(--panel); flex: none; z-index: 1; }
+.cm span { flex: 1; font-family: var(--mono); font-size: 31px; white-space: nowrap; }
+.cm b { font-family: var(--mono); font-size: 26px; font-weight: 600; color: var(--text-2); background: var(--chip); border-radius: 10px; padding: 6px 14px; white-space: nowrap; }
+#s7-shot { position: absolute; left: 980px; top: 320px; width: 840px; height: 525px; border-radius: 24px; overflow: hidden; border: 1.5px solid var(--line-2); box-shadow: 0 50px 100px -40px rgba(0, 0, 0, .95); }
+#s7-shot img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: left top; }
+#s7-live { position: absolute; right: 22px; top: 22px; display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 22px; border-radius: 999px; background: rgba(14, 14, 16, .86); border: 1.5px solid var(--line-2); font-size: 28px; font-weight: 600; }
+#s7-live i { width: 14px; height: 14px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 6px rgba(61, 214, 140, .18); }
+#s7-cap { position: absolute; left: 980px; width: 840px; top: 872px; text-align: center; font-size: 44px; }
+
+/* 8 · sign off + archive */
+#s8-sign { position: absolute; left: 150px; top: 320px; width: 760px; height: 500px; padding: 44px 48px; }
+#s8-sign h3 { margin: 0; font-size: 46px; font-weight: 600; letter-spacing: -.01em; }
+.checks { margin-top: 26px; }
+.checks div { display: flex; align-items: center; gap: 18px; height: 64px; font-size: 40px; color: var(--text-2); }
+.checks i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--ok-soft); color: var(--ok); font-size: 24px; font-style: normal; }
+#s8-btn { position: absolute; left: 48px; right: 48px; bottom: 44px; height: 96px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 42px; font-weight: 600; background: #EDEDEF; color: #0E0E10; }
+#s8-files { position: absolute; left: 1010px; top: 320px; width: 760px; height: 500px; padding: 44px 48px; }
+.folder { display: flex; align-items: center; gap: 16px; font-family: var(--mono); font-size: 30px; color: var(--text-2); white-space: nowrap; }
+.file { margin-top: 26px; display: flex; align-items: center; gap: 24px; height: 108px; padding: 0 28px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--line); font-family: var(--mono); font-size: 42px; }
+.file b { width: 96px; height: 56px; display: grid; place-items: center; border-radius: 14px; font-family: var(--sans); font-size: 26px; font-weight: 700; letter-spacing: .04em; }
+.file em { margin-left: auto; font-style: normal; font-family: var(--sans); font-size: 30px; color: var(--text-3); }
+#s8-cap { position: absolute; left: 0; right: 0; top: 876px; text-align: center; font-size: 46px; }
+
+/* 9 · end card */
+#s9-lock { display: flex; align-items: center; gap: 44px; }
+#s9-lock svg { width: 172px; height: 172px; }
+#s9-lock span { font-family: var(--display); font-weight: 600; font-size: 150px; letter-spacing: -.04em; line-height: 1; }
+#s9-tag { margin-top: 44px; font-size: 52px; font-weight: 500; color: var(--text-2); }
+#s9-cmd { margin-top: 76px; display: inline-flex; align-items: center; gap: 28px; height: 120px; padding: 0 48px; border-radius: 26px; background: var(--card); border: 1.5px solid var(--line-2); font-family: var(--mono); font-size: 50px; }
+#s9-url { margin-top: 44px; font-size: 44px; color: var(--text-2); }
+
+/* poster only: the brand and a play button over a frame of the gates */
+#poster-brand, #poster-play { display: none; }
+body.poster #poster-brand { position: absolute; left: 56px; top: 36px; z-index: 5; display: flex; align-items: center; gap: 18px; font-family: var(--display); font-weight: 600; font-size: 44px; letter-spacing: -.035em; }
+body.poster #poster-brand svg { width: 60px; height: 60px; }
+body.poster #s6-h { transform: translateY(22px) !important; }
+body.poster #poster-play { position: absolute; left: 876px; top: 478px; z-index: 6; display: grid; place-items: center; width: 168px; height: 168px; border-radius: 50%; background: rgba(14, 14, 16, .78); border: 2px solid rgba(255, 255, 255, .24); box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .9); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="poster-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="inkp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D2E37"/><stop offset="1" stop-color="#0C0C10"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#inkp)"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="17.3" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g fill="none" stroke-width="6" stroke-linecap="round"><path d="M34.07 15.13A17 17 0 0 1 47.41 24.82" stroke="#8B6CFF"/><path d="M48.69 28.76A17 17 0 0 1 43.59 44.43" stroke="#FF6A47"/><path d="M40.24 46.87A17 17 0 0 1 23.76 46.87" stroke="#FFB21C"/><path d="M20.41 44.43A17 17 0 0 1 15.31 28.76" stroke="#F25CA8"/><path d="M16.59 24.82A17 17 0 0 1 29.93 15.13" stroke="#20C3AC"/></g><path d="M25.6 32.4l4.6 4.6 8.4-9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Quintgate</div>
+  <div id="poster-play"><svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7l-10.2-6.4A1 1 0 0 0 8.5 5.6z" fill="#EDEDEF"/></svg></div>
+
+  <!-- 1 · Coding agents drift -->
+  <section class="scene" id="s1">
+    <div class="center" style="top: 196px">
+      <h1 class="h1 xl" id="s1-h">Coding agents drift.</h1>
+      <div class="card" id="s1-diff">
+        <div class="dl"><span class="sg add">+</span><span class="txt">a feature nobody asked for</span><span class="x">✕</span></div>
+        <div class="dl"><span class="sg mod">~</span><span class="txt">copy that isn't in the design</span><span class="x">✕</span></div>
+        <div class="dl"><span class="sg del">−</span><span class="txt">logic that used to work</span><span class="x">✕</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Quintgate -->
+  <section class="scene" id="s2">
+    <div class="center" style="top: 212px">
+      <svg id="s2-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="ink2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D2E37"/><stop offset="1" stop-color="#0C0C10"/></linearGradient></defs>
+        <rect width="64" height="64" rx="18" fill="url(#ink2)"/>
+        <rect x=".75" y=".75" width="62.5" height="62.5" rx="17.3" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/>
+        <g fill="none" stroke-width="6" stroke-linecap="round">
+          <path class="arc" pathLength="1" d="M34.07 15.13A17 17 0 0 1 47.41 24.82" stroke="#8B6CFF"/>
+          <path class="arc" pathLength="1" d="M48.69 28.76A17 17 0 0 1 43.59 44.43" stroke="#FF6A47"/>
+          <path class="arc" pathLength="1" d="M40.24 46.87A17 17 0 0 1 23.76 46.87" stroke="#FFB21C"/>
+          <path class="arc" pathLength="1" d="M20.41 44.43A17 17 0 0 1 15.31 28.76" stroke="#F25CA8"/>
+          <path class="arc" pathLength="1" d="M16.59 24.82A17 17 0 0 1 29.93 15.13" stroke="#20C3AC"/>
+        </g>
+        <path id="s2-check" pathLength="1" d="M25.6 32.4l4.6 4.6 8.4-9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div id="s2-word">Quintgate</div>
+      <div id="s2-tag"><span>Nothing more.</span><span>Nothing less.</span><span>Nothing broken.</span></div>
+    </div>
+  </section>
+
+  <!-- 3 · one command, any agent -->
+  <section class="scene" id="s3">
+    <div class="center" style="top: 196px">
+      <h1 class="h1" id="s3-h">One command. Any agent.</h1>
+      <div class="card" id="s3-term">
+        <div class="term-bar"><i></i><i></i><i></i><span>~/your-app</span></div>
+        <div class="term-body"><span class="pr">$</span><span id="s3-typed"></span><span class="caret" id="s3-caret"></span><span id="s3-ok"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Installed</span></div>
+      </div>
+      <div id="s3-chips">
+        <span class="chip">Claude Code</span><span class="chip">Codex</span><span class="chip">Gemini CLI</span><span class="chip">Copilot</span>
+        <span class="chip">Grok Build</span><span class="chip">OpenCode</span><span class="chip">Cline</span><span class="chip">Antigravity</span><span class="chip more">+6 more</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · it asks before it guesses -->
+  <section class="scene" id="s4">
+    <div class="center" style="top: 150px">
+      <h1 class="h1" id="s4-h">It asks before it guesses.</h1>
+      <div class="card" id="s4-card">
+        <div class="q-head"><img class="avatar round" src="../../skills/quintgate/assets/avatars/ada.svg" alt=""><span>Ada asks</span><span class="tag">Q-02 · business</span></div>
+        <div class="q-text">Should an invite expire?</div>
+        <div class="q-opts">
+          <span class="opt" id="s4-pick"><span class="tick" id="s4-tick">✓</span>7 days <small>recommended</small></span>
+          <span class="opt">Never</span>
+          <span class="opt">Admin chooses</span>
+        </div>
+        <div class="q-foot" id="s4-foot"><span class="okdot">✓</span>Answered by you</div>
+      </div>
+      <div id="s4-sub" class="muted">Missing a design, an API or a rule? It asks, and the work waits for you.</div>
+    </div>
+  </section>
+
+  <!-- 5 · traceable plan -->
+  <section class="scene" id="s5">
+    <div class="center" style="top: 150px"><h1 class="h1" id="s5-h">Every task traces to the spec.</h1></div>
+    <div id="s5-cols">
+      <svg id="s5-links" viewBox="0 0 1620 430" preserveAspectRatio="none"></svg>
+      <div class="ac" style="top: 0"><b>AC-1</b>Invites expire after 7 days</div>
+      <div class="ac" style="top: 159px"><b>AC-2</b>Only admins can invite</div>
+      <div class="ac" style="top: 318px"><b>AC-3</b>Invite a teammate by email</div>
+      <div class="tk" style="top: 0"><b>T-01</b>Store invitations</div>
+      <div class="tk" style="top: 159px"><b>T-02</b>Create invites (API)</div>
+      <div class="tk" style="top: 318px"><b>T-03</b>Invite from Members</div>
+    </div>
+    <div id="s5-sign"><div class="signed"><span class="stack"><img src="../../skills/quintgate/assets/avatars/nora.svg" alt=""><img src="../../skills/quintgate/assets/avatars/elias.svg" alt=""><span class="you">You</span></span>Plan signed: nothing extra, nothing missing<span class="okdot">✓</span></div></div>
+  </section>
+
+  <!-- 6 · five experts, five gates -->
+  <section class="scene" id="s6">
+    <div class="center" style="top: 112px"><h1 class="h1" id="s6-h">Five experts. Five gates.</h1></div>
+    <div id="s6-lanes">
+      <div class="lane" style="left: 0"><div class="who"><div class="rv" data-who="ada"><span class="ring"></span><img src="../../skills/quintgate/assets/avatars/ada.svg" alt=""></div></div><div class="name">Build</div><div class="role">Ada</div></div>
+      <div class="lane" style="left: 296px"><div class="who"><div class="rv" data-who="elias"><span class="ring"></span><img src="../../skills/quintgate/assets/avatars/elias.svg" alt=""><span class="badge"></span></div><div class="rv" data-who="viktor"><span class="ring"></span><img src="../../skills/quintgate/assets/avatars/viktor.svg" alt=""><span class="badge"></span></div></div><div class="name">Code review</div><div class="role">Elias · Viktor</div></div>
+      <div class="lane" style="left: 592px"><div class="who"><div class="rv" data-who="grace"><span class="ring"></span><img src="../../skills/quintgate/assets/avatars/grace.svg" alt=""><span class="badge"></span></div></div><div class="name">QA</div><div class="role">Grace</div></div>
+      <div class="lane" style="left: 888px"><div class="who"><div class="rv" data-who="mike"><span class="ring"></span><img src="../../skills/quintgate/assets/avatars/mike.svg" alt=""><span class="badge"></span></div></div><div class="name">UI review</div><div class="role">Mike</div></div>
+      <div class="lane" style="left: 1184px"><div class="who"><div class="rv" data-who="nora"><span class="ring"></span><img src="../../skills/quintgate/assets/avatars/nora.svg" alt=""><span class="badge"></span></div></div><div class="name">Acceptance</div><div class="role">Nora</div></div>
+      <div class="lane" style="left: 1480px"><div class="who"><div class="done-ico">✓</div></div><div class="name">Done</div><div class="role">all approved</div></div>
+      <div id="s6-card"><div class="id"><span>T-03</span><span id="s6-state">UI</span></div><div class="t">Invite from Members</div><div class="dots"><i data-dot="elias"></i><i data-dot="viktor"></i><i data-dot="grace"></i><i data-dot="mike"></i><i data-dot="nora"></i></div></div>
+    </div>
+    <div class="bubble" id="s6-b1" style="border-left-color: var(--bad)"><img src="../../skills/quintgate/assets/avatars/mike.svg" alt=""><div><div class="who">Mike · UI review · changes requested</div><div class="msg">The button is 12 px off the design.</div></div><span class="pill" style="background: var(--bad-soft); color: var(--bad)">↺ back to Ada</span></div>
+    <div class="bubble" id="s6-b2" style="border-left-color: var(--ada)"><img src="../../skills/quintgate/assets/avatars/ada.svg" alt=""><div><div class="who">Ada · one small fix commit</div><div class="msg mono">fix(members): match the design</div></div><span class="pill" style="background: rgba(61, 123, 250, .16); color: var(--info)">fixes F-04</span></div>
+    <div class="bubble" id="s6-b3" style="border-left-color: var(--ok)"><img src="../../skills/quintgate/assets/avatars/mike.svg" alt=""><div><div class="who">Mike · UI review · approved</div><div class="msg">Pixel-exact now.</div></div><span class="pill" style="background: var(--ok-soft); color: var(--ok)">✓ approved</span></div>
+  </section>
+
+  <!-- 7 · one branch, one commit per task, a live board -->
+  <section class="scene" id="s7">
+    <div class="center" style="top: 150px"><h1 class="h1" id="s7-h">One branch. One commit per task.</h1></div>
+    <div class="panel" id="s7-git">
+      <div class="branch"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="5" r="2.4"/><circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="8" r="2.4"/><path d="M6 7.4v9.2M18 10.4c0 4-4 4.6-9.8 7"/></svg>feature/invite-teammates</div>
+      <div class="commits">
+        <div class="cm"><i style="background: var(--ada)"></i><span>feat(invites): store invites</span><b>T-01</b></div>
+        <div class="cm"><i style="background: var(--ada)"></i><span>feat(invites): create invites</span><b>T-02</b></div>
+        <div class="cm"><i style="background: var(--ada)"></i><span>feat(members): invite dialog</span><b>T-03</b></div>
+        <div class="cm"><i style="background: var(--mike)"></i><span>fix(members): match the design</span><b>F-04</b></div>
+      </div>
+    </div>
+    <div id="s7-shot"><img src="../../docs/assets/board-dark.png" alt=""><span id="s7-live"><i></i>Live</span></div>
+    <div id="s7-cap" class="muted">A live board you can watch.</div>
+  </section>
+
+  <!-- 8 · you sign off; it's archived -->
+  <section class="scene" id="s8">
+    <div class="center" style="top: 150px"><h1 class="h1" id="s8-h">You sign off. It's archived.</h1></div>
+    <div class="card" id="s8-sign">
+      <h3>Ready for your test</h3>
+      <div class="checks"><div><i>✓</i>Invite by email</div><div><i>✓</i>Only admins can invite</div><div><i>✓</i>Expired link refused</div></div>
+      <div id="s8-btn"><span id="s8-btn-txt">Sign off</span></div>
+    </div>
+    <div class="card" id="s8-files">
+      <div class="folder"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>docs/quintgate/invite-teammates/</div>
+      <div class="file" id="s8-f1"><b style="background: rgba(255, 106, 71, .16); color: #FF8A6B">HTML</b>index.html<em>the board</em></div>
+      <div class="file" id="s8-f2"><b style="background: rgba(110, 155, 255, .16); color: var(--info)">MD</b>README.md<em>the record</em></div>
+    </div>
+    <div id="s8-cap" class="muted">Kept in your repo: what was built, why, and who approved it.</div>
+  </section>
+
+  <!-- 9 · end card -->
+  <section class="scene" id="s9">
+    <div class="center" style="top: 236px">
+      <div id="s9-lock">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <defs><linearGradient id="ink9" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D2E37"/><stop offset="1" stop-color="#0C0C10"/></linearGradient></defs>
+          <rect width="64" height="64" rx="18" fill="url(#ink9)"/>
+          <rect x=".75" y=".75" width="62.5" height="62.5" rx="17.3" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/>
+          <g fill="none" stroke-width="6" stroke-linecap="round"><path d="M34.07 15.13A17 17 0 0 1 47.41 24.82" stroke="#8B6CFF"/><path d="M48.69 28.76A17 17 0 0 1 43.59 44.43" stroke="#FF6A47"/><path d="M40.24 46.87A17 17 0 0 1 23.76 46.87" stroke="#FFB21C"/><path d="M20.41 44.43A17 17 0 0 1 15.31 28.76" stroke="#F25CA8"/><path d="M16.59 24.82A17 17 0 0 1 29.93 15.13" stroke="#20C3AC"/></g>
+          <path d="M25.6 32.4l4.6 4.6 8.4-9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Quintgate</span>
+      </div>
+      <div id="s9-tag">Nothing more. Nothing less. Nothing broken.</div>
+      <div id="s9-cmd"><span class="faint">$</span>npx skills add m7amdelbana/quintgate</div>
+      <div id="s9-url">github.com/m7amdelbana/quintgate</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const DURATION = 49.5;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const ease = { out: x => 1 - Math.pow(1 - x, 3), inOut: x => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), back: x => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2) };
+  const prog = (t, at, dur, fn = ease.out) => fn(clamp((t - at) / dur));
+  const mix = (a, b, k) => a + (b - a) * k;
+  const show = (el, k, dy = 30, scale = 1) => {
+    el.style.opacity = k;
+    el.style.transform = `translateY(${((1 - k) * dy).toFixed(2)}px)${scale !== 1 ? ` scale(${mix(scale, 1, k).toFixed(4)})` : ''}`;
+  };
+  const rise = (el, t, at, dur = .7, dy = 30) => show(el, prog(t, at, dur), dy);
+  const window_ = (t, a, b, fade = .35) => Math.min(prog(t, a, fade), 1 - prog(t, b - fade, fade, x => x));
+  const last = (events, t) => { let v = null; for (const e of events) if (e.at <= t) v = e; return v; };
+
+  // ── 1 · hook
+  const s1 = (() => {
+    const h = $('#s1-h'), diff = $('#s1-diff'), lines = $$('#s1 .dl');
+    return t => {
+      rise(h, t, .15, .8, 36);
+      rise(diff, t, .7, .8, 40);
+      lines.forEach((l, i) => {
+        const at = 1.25 + i * .72;
+        show(l, prog(t, at, .55), 18);
+        const x = $('.x', l); const k = prog(t, at + .35, .35, ease.back);
+        x.style.opacity = clamp((t - at - .35) / .2); x.style.transform = `scale(${mix(.5, 1, k)})`;
+      });
+      const red = prog(t, 3.6, .6);
+      diff.style.borderColor = `rgba(255, 99, 105, ${(.0 + red * .45).toFixed(3)})`;
+      if (red === 0) diff.style.borderColor = '';
+    };
+  })();
+
+  // ── 2 · logo
+  const s2 = (() => {
+    const mark = $('#s2-mark'), arcs = $$('#s2 .arc'), check = $('#s2-check'), word = $('#s2-word'), tag = $$('#s2-tag span');
+    return t => {
+      show(mark, prog(t, .1, .7), 0, .86);
+      arcs.forEach((a, i) => { const k = prog(t, .35 + i * .16, .5, ease.inOut); a.style.strokeDasharray = '1'; a.style.strokeDashoffset = String(1 - k); });
+      const c = prog(t, 1.25, .45, ease.inOut); check.style.strokeDasharray = '1'; check.style.strokeDashoffset = String(1 - c);
+      rise(word, t, 1.35, .8, 30);
+      tag.forEach((s, i) => { rise(s, t, 2.1 + i * .42, .6, 22); s.style.color = 'var(--text)'; });
+    };
+  })();
+
+  // ── 3 · install
+  const s3 = (() => {
+    const h = $('#s3-h'), term = $('#s3-term'), typed = $('#s3-typed'), caret = $('#s3-caret'), ok = $('#s3-ok'), chips = $$('#s3-chips .chip');
+    const cmd = 'npx skills add m7amdelbana/quintgate';
+    return t => {
+      rise(h, t, .15, .7);
+      rise(term, t, .45, .7, 36);
+      const n = Math.round(cmd.length * clamp((t - 1.0) / 1.35));
+      typed.textContent = cmd.slice(0, n);
+      const typing = t < 2.4;
+      caret.style.opacity = t < .9 ? 0 : typing ? 1 : (Math.floor((t - 2.4) * 2.2) % 2 === 0 ? 1 : 0);
+      if (t >= 2.6) caret.style.opacity = 0;
+      const k = prog(t, 2.55, .45, ease.back); ok.style.opacity = clamp((t - 2.55) / .25); ok.style.transform = `scale(${mix(.7, 1, k)})`;
+      chips.forEach((c, i) => rise(c, t, 2.75 + i * .07, .5, 22));
+    };
+  })();
+
+  // ── 4 · asks
+  const s4 = (() => {
+    const h = $('#s4-h'), card = $('#s4-card'), pick = $('#s4-pick'), tick = $('#s4-tick'), foot = $('#s4-foot'), sub = $('#s4-sub'), opts = $$('#s4 .opt');
+    return t => {
+      rise(h, t, .15, .7);
+      rise(card, t, .45, .75, 36);
+      opts.forEach((o, i) => rise(o, t, .95 + i * .1, .5, 16));
+      const sel = prog(t, 2.3, .35);
+      pick.style.borderColor = sel > 0 ? `rgba(61, 214, 140, ${sel})` : '';
+      pick.style.background = sel > 0 ? `rgba(61, 214, 140, ${.12 * sel})` : '';
+      tick.style.display = t >= 2.3 ? 'grid' : 'none';
+      tick.style.transform = `scale(${mix(.4, 1, prog(t, 2.3, .35, ease.back))})`;
+      rise(foot, t, 2.75, .55, 14);
+      rise(sub, t, 3.3, .7, 20);
+    };
+  })();
+
+  // ── 5 · plan
+  const s5 = (() => {
+    const h = $('#s5-h'), acs = $$('#s5 .ac'), tks = $$('#s5 .tk'), svg = $('#s5-links'), sign = $('#s5-sign .signed');
+    const links = [[0, 0], [1, 1], [1, 2], [2, 2]];
+    const cy = i => i * 159 + 56;
+    svg.innerHTML = links.map(([tk, ac]) => `<path pathLength="1" d="M 1000 ${cy(tk)} C 850 ${cy(tk)}, 850 ${cy(ac)}, 700 ${cy(ac)}" fill="none" stroke="#8B6CFF" stroke-opacity=".75" stroke-width="3.5" stroke-linecap="round"/>`).join('');
+    const paths = $$('path', svg);
+    return t => {
+      rise(h, t, .15, .7);
+      acs.forEach((a, i) => rise(a, t, .45 + i * .1, .6, 22));
+      tks.forEach((a, i) => rise(a, t, .65 + i * .1, .6, 22));
+      paths.forEach((p, i) => { const k = prog(t, 1.35 + i * .14, .55, ease.inOut); p.style.strokeDasharray = '1'; p.style.strokeDashoffset = String(1 - k); });
+      const k = prog(t, 2.55, .6); show(sign, k, 24, .94);
+    };
+  })();
+
+  // ── 6 · five gates
+  const s6 = (() => {
+    const h = $('#s6-h'), lanes = $$('#s6 .lane'), card = $('#s6-card'), state = $('#s6-state');
+    const X = i => i * 296 + 16;
+    const moves = [
+      { at: 2.1, to: 1 }, { at: 3.4, to: 2 }, { at: 4.5, to: 3 }, { at: 6.35, to: 0, dur: .75 },
+      { at: 8.2, to: 1, dur: .4 }, { at: 8.9, to: 2, dur: .4 }, { at: 9.55, to: 3, dur: .4 }, { at: 10.45, to: 4, dur: .4 }, { at: 11.15, to: 5, dur: .45 },
+    ];
+    const verdicts = [
+      { at: 2.75, who: 'elias', v: 'ok' }, { at: 2.95, who: 'viktor', v: 'ok' }, { at: 4.05, who: 'grace', v: 'ok' }, { at: 5.2, who: 'mike', v: 'bad' },
+      { at: 7.75, who: 'elias', v: null }, { at: 7.75, who: 'viktor', v: null }, { at: 7.75, who: 'grace', v: null }, { at: 7.75, who: 'mike', v: null },
+      { at: 8.65, who: 'elias', v: 'ok' }, { at: 8.75, who: 'viktor', v: 'ok' }, { at: 9.35, who: 'grace', v: 'ok' }, { at: 10.05, who: 'mike', v: 'ok' }, { at: 10.9, who: 'nora', v: 'ok' },
+    ];
+    const colors = { ada: '--ada', elias: '--elias', viktor: '--viktor', grace: '--grace', mike: '--mike', nora: '--nora' };
+    const rvs = $$('#s6 .rv'), dots = $$('#s6 [data-dot]');
+    const b1 = $('#s6-b1'), b2 = $('#s6-b2'), b3 = $('#s6-b3');
+    const verdictAt = (who, t) => { const e = last(verdicts.filter(v => v.who === who), t); return e ? e : { v: null, at: -1 }; };
+    return t => {
+      rise(h, t, .15, .7);
+      lanes.forEach((l, i) => rise(l, t, .45 + i * .08, .6, 26));
+      // card position: walk the moves
+      let from = 0, x = X(0);
+      for (const m of moves) {
+        const dur = m.dur || .5;
+        if (t < m.at) break;
+        const k = prog(t, m.at, dur, ease.inOut);
+        x = mix(X(from), X(m.to), k);
+        if (k >= 1) from = m.to;
+        if (k < 1) break;
+      }
+      card.style.left = `${x}px`;
+      const appear = prog(t, 1.3, .6);
+      const lift = moves.some(m => t >= m.at && t < m.at + (m.dur || .5)) ? 1 : 0;
+      card.style.opacity = appear;
+      card.style.transform = `translateY(${((1 - appear) * 26 - lift * 10).toFixed(2)}px) rotate(${(lift * -1.2).toFixed(2)}deg)`;
+      const sentBack = t >= 5.2 && t < 7.75, done = t >= 11.6;
+      card.style.borderColor = sentBack ? 'rgba(255, 99, 105, .75)' : done ? 'rgba(61, 214, 140, .75)' : '';
+      state.textContent = done ? '✓ Done' : sentBack ? '↺ Changes' : 'UI';
+      state.style.color = done ? 'var(--ok)' : sentBack ? 'var(--bad)' : '';
+      state.style.background = done ? 'var(--ok-soft)' : sentBack ? 'var(--bad-soft)' : '';
+      // reviewers
+      for (const rv of rvs) {
+        const who = rv.dataset.who, ring = $('.ring', rv), badge = $('.badge', rv);
+        if (who === 'ada') {
+          const active = (t >= 1.3 && t < 2.1) || (t >= 7.1 && t < 8.2);
+          ring.style.borderColor = active ? 'var(--ada)' : 'transparent';
+          continue;
+        }
+        const e = verdictAt(who, t);
+        const pop = prog(t, e.at, .3, ease.back);
+        ring.style.borderColor = e.v === 'ok' ? 'var(--ok)' : e.v === 'bad' ? 'var(--bad)' : 'transparent';
+        badge.style.display = e.v ? 'grid' : 'none';
+        badge.textContent = e.v === 'ok' ? '✓' : '↺';
+        badge.style.background = e.v === 'ok' ? 'var(--ok)' : 'var(--bad)';
+        badge.style.transform = `scale(${mix(.4, 1, pop)})`;
+      }
+      for (const d of dots) {
+        const e = verdictAt(d.dataset.dot, t);
+        d.style.background = e.v === 'ok' ? `var(${colors[d.dataset.dot]})` : e.v === 'bad' ? 'var(--bad)' : '#3A3A40';
+      }
+      show(b1, window_(t, 5.25, 7.7, .35), 22);
+      show(b2, window_(t, 7.6, 9.75, .35), 22);
+      show(b3, window_(t, 9.95, 12.6, .35), 22);
+    };
+  })();
+
+  // ── 7 · commits + live board
+  const s7 = (() => {
+    const h = $('#s7-h'), git = $('#s7-git'), cms = $$('#s7 .cm'), shot = $('#s7-shot'), cap = $('#s7-cap'), live = $('#s7-live i');
+    return t => {
+      rise(h, t, .15, .7);
+      rise(git, t, .4, .7, 30);
+      cms.forEach((c, i) => rise(c, t, .75 + i * .3, .5, 16));
+      const k = prog(t, 1.0, .9); shot.style.opacity = k; shot.style.transform = `translateX(${((1 - k) * 80).toFixed(1)}px)`;
+      const img = $('img', shot); img.style.transform = `scale(${mix(1.0, 1.05, clamp((t - 1) / 3.5)).toFixed(4)})`; img.style.transformOrigin = '30% 20%';
+      live.style.boxShadow = `0 0 0 ${(4 + 4 * (0.5 + 0.5 * Math.sin(t * 5))).toFixed(1)}px rgba(61, 214, 140, .2)`;
+      rise(cap, t, 1.9, .6, 16);
+    };
+  })();
+
+  // ── 8 · sign off + archive
+  const s8 = (() => {
+    const h = $('#s8-h'), sign = $('#s8-sign'), checks = $$('#s8 .checks div'), btn = $('#s8-btn'), txt = $('#s8-btn-txt'), files = $('#s8-files'), f1 = $('#s8-f1'), f2 = $('#s8-f2'), cap = $('#s8-cap');
+    return t => {
+      rise(h, t, .15, .7);
+      rise(sign, t, .4, .7, 30);
+      checks.forEach((c, i) => rise(c, t, .7 + i * .16, .45, 12));
+      const press = t >= 1.35 && t < 1.55 ? .97 : 1;
+      const signed = t >= 1.5;
+      btn.style.transform = `scale(${press})`;
+      btn.style.background = signed ? 'var(--ok)' : '#EDEDEF';
+      txt.textContent = signed ? '✓  Signed off by you' : 'Sign off';
+      rise(files, t, 1.75, .7, 30);
+      rise(f1, t, 2.1, .5, 16);
+      rise(f2, t, 2.35, .5, 16);
+      rise(cap, t, 2.7, .6, 16);
+    };
+  })();
+
+  // ── 9 · end card
+  const s9 = (() => {
+    const lock = $('#s9-lock'), tag = $('#s9-tag'), cmd = $('#s9-cmd'), url = $('#s9-url');
+    return t => {
+      show(lock, prog(t, .15, .8), 24, .96);
+      rise(tag, t, .6, .7, 18);
+      rise(cmd, t, 1.0, .7, 22);
+      rise(url, t, 1.35, .7, 16);
+    };
+  })();
+
+  const scenes = [
+    { el: $('#s1'), a: 0, b: 5.0, f: s1 },
+    { el: $('#s2'), a: 5.0, b: 9.8, f: s2 },
+    { el: $('#s3'), a: 9.8, b: 14.3, f: s3 },
+    { el: $('#s4'), a: 14.3, b: 19.3, f: s4 },
+    { el: $('#s5'), a: 19.3, b: 23.8, f: s5 },
+    { el: $('#s6'), a: 23.8, b: 36.8, f: s6 },
+    { el: $('#s7'), a: 36.8, b: 41.3, f: s7 },
+    { el: $('#s8'), a: 41.3, b: 45.3, f: s8 },
+    { el: $('#s9'), a: 45.3, b: DURATION + 1, f: s9, hold: true },
+  ];
+
+  function seek(t) {
+    for (const s of scenes) {
+      const on = t >= s.a && t < s.b;
+      s.el.style.visibility = on ? 'visible' : 'hidden';
+      if (!on) { s.el.style.opacity = 0; continue; }
+      const fadeIn = clamp((t - s.a) / .4), fadeOut = s.hold ? 1 : clamp((s.b - t) / .35);
+      s.el.style.opacity = Math.min(fadeIn, fadeOut);
+      s.f(t - s.a);
+    }
+  }
+
+  window.DURATION = DURATION;
+  window.seek = seek;
+  window.poster = t => { document.body.classList.add('poster'); seek(t); };
+  window.adReady = Promise.all([document.fonts.ready, ...[...document.images].map(i => (i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })))]);
+
+  // Preview: ?t=12.4 shows one frame; no query plays the ad in a loop; ?capture leaves it to the builder.
+  const q = new URLSearchParams(location.search);
+  const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('#stage').style.transform = s < 1 ? `scale(${s})` : ''; };
+  if (!q.has('capture')) { fit(); addEventListener('resize', fit); }
+  window.adReady.then(() => {
+    if (q.has('capture')) return;
+    if (q.has('t')) return seek(Number(q.get('t')));
+    const t0 = performance.now();
+    const tick = () => { seek(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+  seek(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quintgate · the feature story</title>
+<!--
+  The feature-story video: how Quintgate takes one real feature (the speed-test page)
+  from a request and a design to a signed-off, archived build.
+  Every frame is a pure function of time: window.seek(t) places everything; nothing animates
+  on its own. Timing comes from the recorded voice-over in /live/story-data.js, written by
+  build.mjs together with live screenshots of the board and the page.
+-->
+<style>
+@font-face { font-family: "Hanken Grotesk"; src: url("../../../skills/quintgate/assets/fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../../skills/quintgate/assets/fonts/bricolage-grotesque-600.woff2") format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../../skills/quintgate/assets/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
+:root {
+  --bg: #0E0E10; --panel: #141416; --card: #1B1B1E; --chip: #242428; --line: #2A2A2F; --line-2: #36363C;
+  --text: #EDEDEF; --text-2: #A3A3AC; --text-3: #6F6F79;
+  --ok: #3DD68C; --ok-soft: rgba(61, 214, 140, .14); --bad: #FF6369; --bad-soft: rgba(255, 99, 105, .14);
+  --warn: #FFB224; --violet: #8B6CFF; --violet-soft: rgba(139, 108, 255, .16);
+  --ada: #3D7BFA; --elias: #7552FA; --viktor: #FF5A36; --grace: #F2A100; --mike: #EC4899; --nora: #12A594;
+  --sans: "Hanken Grotesk", ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
+  --display: "Bricolage Grotesque", "Hanken Grotesk", ui-sans-serif, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body { display: grid; place-items: center; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; flex: none; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+#stage::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, .07) 1.3px, transparent 1.6px); background-size: 40px 40px; -webkit-mask-image: radial-gradient(ellipse 70% 64% at 50% 46%, #000 20%, transparent 100%); mask-image: radial-gradient(ellipse 70% 64% at 50% 46%, #000 20%, transparent 100%); }
+#glow { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 60% 55% at 50% 48%, rgba(117, 82, 250, .30), rgba(117, 82, 250, 0) 70%); }
+.scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+.abs { position: absolute; }
+.row { display: flex; align-items: center; }
+.display { font-family: var(--display); font-weight: 600; letter-spacing: -.035em; line-height: 1; }
+.mono { font-family: var(--mono); }
+.muted { color: var(--text-2); }
+.faint { color: var(--text-3); }
+.card { background: var(--card); border: 1.5px solid var(--line); border-radius: 28px; box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .9), 0 2px 0 rgba(255, 255, 255, .03) inset; }
+.panel { background: var(--panel); border: 1.5px solid var(--line); border-radius: 24px; }
+.avatar { display: block; border-radius: 30%; object-fit: cover; }
+.chip { display: inline-flex; align-items: center; gap: 14px; height: 64px; padding: 0 26px; border-radius: 999px; background: var(--chip); border: 1.5px solid var(--line-2); font-size: 34px; font-weight: 500; white-space: nowrap; }
+.tag { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; border-radius: 12px; background: var(--chip); font-family: var(--mono); font-size: 26px; color: var(--text-2); white-space: nowrap; }
+.shot { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.window { overflow: hidden; border-radius: 22px; border: 1.5px solid var(--line-2); background: var(--panel); box-shadow: 0 60px 120px -50px rgba(0, 0, 0, .95); }
+.window-bar { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; border-bottom: 1.5px solid var(--line); background: #17171A; }
+.window-bar i { width: 13px; height: 13px; border-radius: 50%; background: var(--line-2); }
+.window-bar span { margin-left: 14px; font-family: var(--mono); font-size: 21px; color: var(--text-3); }
+.live { position: absolute; top: 14px; right: 18px; display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; border-radius: 999px; background: rgba(61, 214, 140, .16); color: var(--ok); font-weight: 600; font-size: 24px; }
+.live b { width: 11px; height: 11px; border-radius: 50%; background: var(--ok); }
+
+/* captions */
+#caption { position: absolute; left: 0; right: 0; bottom: 54px; display: flex; justify-content: center; pointer-events: none; }
+#caption span { max-width: 1560px; padding: 14px 30px 16px; border-radius: 18px; background: rgba(8, 8, 10, .74); font-size: 40px; font-weight: 500; line-height: 1.25; text-align: center; letter-spacing: -.005em; }
+
+/* open */
+#o-composer { left: 380px; top: 150px; width: 1160px; padding: 34px 40px; }
+#o-composer .who { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: #2A2A30; font-weight: 600; font-size: 26px; color: var(--text-2); flex: none; }
+#o-text { margin-left: 28px; font-size: 46px; font-weight: 500; line-height: 1.25; min-height: 116px; }
+.caret { display: inline-block; width: 4px; height: 50px; margin-left: 4px; background: var(--text); vertical-align: -8px; }
+#o-attach { margin: 22px 0 0 100px; }
+#o-attach .ico { color: var(--violet); }
+#o-design { left: 690px; top: 452px; width: 540px; border-radius: 22px; overflow: hidden; box-shadow: 0 50px 100px -40px rgba(0, 0, 0, .95), 0 0 0 1.5px rgba(255, 255, 255, .06); transform-origin: 30% 0; }
+#o-design img { display: block; width: 100%; }
+
+/* challenge */
+#c-design { left: 170px; top: 170px; width: 760px; height: 652px; border-radius: 22px; overflow: hidden; box-shadow: 0 50px 100px -40px rgba(0, 0, 0, .95), 0 0 0 1.5px rgba(255, 255, 255, .06); }
+#c-design img { display: block; width: 100%; }
+#c-lines { position: absolute; inset: 0; }
+#c-head { left: 1030px; top: 290px; font-size: 128px; }
+#c-chips { left: 1034px; top: 470px; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+#c-chips .chip b { font-family: var(--mono); font-weight: 700; color: var(--violet); }
+
+/* team */
+#t-logo { left: 0; right: 0; top: 96px; justify-content: center; gap: 28px; }
+#t-logo img { width: 96px; height: 96px; }
+#t-logo span { font-size: 104px; }
+#t-cards { left: 0; right: 0; top: 300px; display: flex; justify-content: center; gap: 30px; }
+.member { width: 270px; padding: 30px 0 28px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.member .avatar { width: 136px; height: 136px; }
+.member b { margin-top: 22px; font-size: 40px; font-weight: 600; }
+.member span { margin-top: 6px; font-size: 28px; color: var(--text-2); }
+.member i { margin-top: 18px; width: 56px; height: 6px; border-radius: 3px; }
+#t-board { left: 260px; top: 250px; width: 1400px; height: 875px; transform-origin: 50% 0; }
+
+/* questions */
+#q-label { left: 0; right: 0; top: 96px; justify-content: center; gap: 18px; }
+#q-stack { left: 330px; top: 190px; width: 1260px; height: 640px; }
+.qcard { position: absolute; left: 0; top: 0; width: 1260px; padding: 44px 52px 40px; }
+.qcard .head { display: flex; align-items: center; gap: 18px; font-size: 32px; color: var(--text-2); }
+.qcard .head .avatar { width: 58px; height: 58px; }
+.qcard .text { margin-top: 26px; font-size: 44px; font-weight: 600; line-height: 1.24; letter-spacing: -.01em; }
+.qcard .opts { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 16px; }
+.opt { display: inline-flex; align-items: center; gap: 12px; height: 64px; padding: 0 24px; border-radius: 16px; border: 1.5px solid var(--line-2); font-size: 32px; color: var(--text-2); }
+.opt.pick { color: var(--text); border-color: rgba(61, 214, 140, .8); background: rgba(61, 214, 140, .12); }
+.opt .ok { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ok); color: #0E0E10; font-size: 22px; font-weight: 800; }
+.opt small { font-family: var(--mono); font-size: 21px; color: var(--ok); opacity: .85; }
+.qcard .foot { margin-top: 30px; display: flex; align-items: center; gap: 14px; font-size: 28px; color: var(--ok); }
+.ghost { position: absolute; left: 30px; right: 30px; height: 60px; border-radius: 28px; background: #17171A; border: 1.5px solid var(--line); }
+
+/* plan */
+#p-acs { left: 260px; top: 150px; width: 250px; display: flex; flex-direction: column; gap: 12px; }
+.ac { height: 52px; padding: 0 18px; display: flex; align-items: center; border-radius: 14px; background: var(--chip); border: 1.5px solid var(--line-2); font-family: var(--mono); font-size: 26px; color: var(--text-2); }
+#p-links { left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+#p-tasks { left: 1060px; top: 210px; width: 640px; display: flex; flex-direction: column; gap: 30px; }
+.task { padding: 22px 28px; }
+.task .id { font-family: var(--mono); font-size: 24px; color: var(--text-3); }
+.task .ti { margin-top: 8px; font-size: 31px; font-weight: 600; line-height: 1.22; }
+#p-rounds { left: 0; right: 0; top: 330px; display: flex; justify-content: center; align-items: center; gap: 0; }
+.round { width: 290px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.round .node { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 2px solid var(--line-2); }
+.round .node b { font-family: var(--display); font-size: 64px; letter-spacing: -.03em; }
+.round .lbl { margin-top: 20px; font-size: 32px; font-weight: 600; }
+.round .who { margin-top: 12px; display: flex; gap: 8px; }
+.round .who img { width: 46px; height: 46px; border-radius: 30%; }
+.round .who span { font-size: 26px; color: var(--text-2); }
+.bar { width: 120px; height: 3px; background: var(--line-2); margin-top: -110px; }
+#p-total { left: 0; right: 0; top: 720px; justify-content: center; gap: 20px; font-size: 44px; font-weight: 600; }
+#p-total .num { font-family: var(--display); font-size: 72px; color: var(--violet); }
+.you-ok .node { border-color: rgba(61, 214, 140, .9); background: rgba(61, 214, 140, .12); color: var(--ok); }
+
+/* build */
+#b-graph { left: 0; top: 0; width: 1920px; height: 1080px; }
+#b-branch { right: 140px; top: 262px; font-size: 32px; color: var(--text); }
+#b-branch .ico { color: var(--violet); }
+#b-main { left: 160px; top: 556px; font-size: 26px; }
+.commit { position: absolute; width: 300px; }
+.commit .dot { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--violet); background: var(--bg); }
+.commit.real .dot { background: var(--violet); }
+.commit .box { position: absolute; left: -36px; top: 40px; width: 300px; padding: 16px 20px; }
+.commit .sha { font-family: var(--mono); font-size: 24px; color: var(--violet); }
+.commit .msg { margin-top: 6px; font-size: 25px; font-weight: 500; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.commit.pending .msg { color: var(--text-3); }
+#b-ada { width: 76px; height: 76px; }
+#b-wip { left: 0; right: 0; top: 860px; justify-content: center; gap: 18px; }
+
+/* catch */
+#k-term { left: 140px; top: 170px; width: 800px; height: 520px; }
+#k-term .body { padding: 34px 40px; font-family: var(--mono); font-size: 30px; line-height: 1.6; }
+#k-term .ok { color: var(--ok); }
+#k-term .dim { color: var(--text-3); }
+#k-browser { left: 990px; top: 170px; width: 790px; height: 520px; }
+#k-browser .body { padding: 58px 48px; }
+#k-browser .lbl { display: flex; justify-content: space-between; font-size: 34px; font-weight: 600; }
+#k-browser .lbl .mono { font-size: 30px; font-weight: 400; color: var(--text-2); }
+.track { margin-top: 30px; height: 26px; border-radius: 13px; background: #26262B; overflow: hidden; }
+.fill { height: 100%; width: 0; border-radius: 13px; background: var(--ada); }
+#k-stall { margin-top: 40px; gap: 14px; height: 64px; padding: 0 24px; border-radius: 16px; display: inline-flex; align-items: center; font-size: 32px; font-weight: 600; background: var(--bad-soft); color: var(--bad); }
+#k-browser.broken { border-color: rgba(255, 99, 105, .75); }
+
+/* gates */
+#g-diff { left: 300px; top: 120px; width: 1320px; padding: 0 0 18px; overflow: hidden; }
+#g-diff .file { display: flex; justify-content: space-between; align-items: center; height: 64px; padding: 0 30px; border-bottom: 1.5px solid var(--line); font-family: var(--mono); font-size: 24px; color: var(--text-3); }
+#g-diff .ln { height: 64px; display: flex; align-items: center; padding: 0 30px; font-family: var(--mono); font-size: 30px; }
+#g-diff .ln.del { background: rgba(255, 99, 105, .10); color: #FF9B9F; }
+#g-diff .ln.add { background: rgba(61, 214, 140, .10); color: #7BE8B3; }
+#g-diff .ln b { width: 40px; font-weight: 700; }
+#g-fixed { margin-left: auto; color: var(--ok); font-family: var(--sans); font-size: 26px; font-weight: 600; }
+#g-device { left: 0; right: 0; top: 480px; justify-content: center; gap: 30px; }
+#g-device .word { font-size: 104px; }
+#g-slot { position: relative; width: 600px; height: 124px; overflow: hidden; border-radius: 999px; }
+.who-chip { position: absolute; left: 0; top: 2px; height: 120px; padding: 0 40px 0 18px; border-radius: 999px; display: inline-flex; align-items: center; gap: 22px; background: var(--chip); border: 2px solid var(--line-2); white-space: nowrap; }
+.who-chip img { width: 84px; height: 84px; border-radius: 30%; }
+.who-chip b { font-size: 52px; font-weight: 600; }
+.who-chip span { font-size: 34px; color: var(--text-2); }
+.who-chip .tick { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--ok); color: #0E0E10; font-size: 30px; font-weight: 800; }
+#g-done { left: 0; right: 0; top: 700px; justify-content: center; gap: 16px; }
+#g-done .mini { display: inline-flex; align-items: center; gap: 12px; height: 70px; padding: 0 22px 0 10px; border-radius: 999px; background: var(--chip); border: 1.5px solid var(--line-2); font-size: 30px; font-weight: 600; }
+#g-done .mini img { width: 50px; height: 50px; border-radius: 30%; }
+#g-done .mini i { color: var(--ok); font-style: normal; font-weight: 800; }
+#g-done .state { display: inline-flex; align-items: center; height: 70px; padding: 0 28px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: 32px; font-weight: 700; }
+
+/* pixels */
+#x-frame { left: 150px; top: 120px; width: 820px; height: 703px; border-radius: 22px; overflow: hidden; box-shadow: 0 60px 120px -50px rgba(0, 0, 0, .95), 0 0 0 1.5px rgba(255, 255, 255, .07); background: #000; }
+#x-frame img { position: absolute; left: 0; top: 0; width: 820px; height: 703px; }
+#x-wipe { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--violet); box-shadow: 0 0 18px rgba(139, 108, 255, .8); }
+#x-wipe::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 0 6px rgba(139, 108, 255, .25); }
+.x-tag { position: absolute; top: 20px; height: 44px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 12px; background: rgba(14, 14, 16, .78); font-family: var(--mono); font-size: 24px; color: var(--text); }
+#x-panel { left: 1030px; top: 130px; width: 750px; }
+.who-head { display: flex; align-items: center; gap: 20px; }
+.who-head img { width: 88px; height: 88px; border-radius: 30%; }
+.who-head b { display: block; font-size: 42px; }
+.who-head span { font-size: 28px; color: var(--text-2); }
+.find { display: flex; align-items: baseline; gap: 14px; padding: 18px 22px; margin-top: 14px; border-radius: 18px; background: var(--card); border: 1.5px solid var(--line); }
+.find .id { font-family: var(--mono); font-size: 23px; color: var(--text-3); white-space: nowrap; }
+.sev2 { font-family: var(--mono); font-size: 21px; font-weight: 700; padding: 3px 10px; border-radius: 8px; white-space: nowrap; }
+.sev2.blocker, .sev2.major { background: var(--bad-soft); color: var(--bad); }
+.sev2.minor { background: rgba(255, 178, 36, .14); color: var(--warn); }
+.sev2.nit { background: var(--chip); color: var(--text-2); }
+.find .t { font-size: 25px; line-height: 1.3; color: var(--text); }
+.fixc { margin-top: 18px; padding: 20px 24px; border-radius: 18px; border: 1.5px solid rgba(61, 214, 140, .5); background: rgba(61, 214, 140, .07); }
+.fixc .sha { font-family: var(--mono); font-size: 23px; color: var(--violet); }
+.fixc .msg { margin-top: 6px; font-size: 28px; font-weight: 600; line-height: 1.25; }
+.fixc .okchip { margin-top: 14px; }
+.okchip { display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 20px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: 27px; font-weight: 600; white-space: nowrap; }
+
+/* security */
+#v-card { left: 160px; top: 150px; width: 810px; padding: 40px 44px; }
+.sev { margin-left: auto; display: inline-flex; align-items: center; height: 48px; padding: 0 18px; border-radius: 12px; font-family: var(--mono); font-size: 26px; font-weight: 700; background: var(--bad-soft); color: var(--bad); }
+#v-where { margin-top: 30px; font-family: var(--mono); font-size: 25px; color: var(--text-3); }
+#v-text { margin-top: 14px; font-size: 34px; line-height: 1.35; font-weight: 500; }
+#v-req { left: 1030px; top: 150px; width: 740px; height: 290px; }
+#v-req .body { padding: 34px 40px; font-family: var(--mono); font-size: 30px; line-height: 1.75; }
+#v-req .bad { color: var(--bad); }
+#v-req .ok { color: var(--ok); }
+#v-req.broken { border-color: rgba(255, 99, 105, .75); }
+#v-fix { left: 1030px; top: 480px; width: 740px; margin: 0; }
+#v-fix .row { gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+
+/* change */
+#h-q { left: 330px; top: 110px; width: 1260px; padding: 36px 48px 34px; }
+#h-q .head { display: flex; align-items: center; gap: 16px; font-size: 30px; color: var(--text-2); }
+#h-q .head .avatar { width: 54px; height: 54px; }
+#h-q .text { margin-top: 20px; font-size: 44px; font-weight: 600; line-height: 1.24; letter-spacing: -.01em; }
+#h-q .opts { margin-top: 26px; display: flex; gap: 16px; }
+#h-flow { left: 0; right: 0; top: 530px; display: flex; justify-content: center; align-items: stretch; }
+.step { width: 330px; padding: 24px 26px; }
+.step .k { font-family: var(--mono); font-size: 22px; color: var(--text-3); }
+.step .v { margin-top: 10px; font-size: 32px; font-weight: 600; line-height: 1.2; }
+.step .s { margin-top: 10px; font-size: 24px; color: var(--text-2); line-height: 1.3; }
+.step.lit { border-color: rgba(139, 108, 255, .8); }
+.step .avs { margin-top: 14px; display: flex; gap: 6px; }
+.step .avs img { width: 42px; height: 42px; border-radius: 30%; }
+.arrow { width: 64px; display: grid; place-items: center; color: var(--violet); font-size: 40px; font-weight: 700; }
+
+/* archive (final) */
+#a-stats { left: 1110px; top: 120px; width: 660px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.stat { padding: 16px 24px 18px; border-radius: 20px; background: var(--card); border: 1.5px solid var(--line); }
+.stat b { display: block; font-family: var(--display); font-weight: 600; font-size: 56px; letter-spacing: -.03em; line-height: 1.05; }
+.stat span { font-size: 25px; color: var(--text-2); }
+#a-quote { margin-top: 14px; font-size: 25px; color: var(--text-2); font-style: italic; }
+
+/* nothing */
+#n-row { left: 0; right: 0; top: 410px; justify-content: center; gap: 36px; }
+#n-row .word { font-size: 156px; }
+#n-slot { position: relative; width: 540px; height: 140px; overflow: hidden; border-radius: 999px; }
+.n-chip { position: absolute; left: 0; top: 6px; height: 124px; padding: 0 46px; border-radius: 999px; display: inline-flex; align-items: center; gap: 22px; font-size: 76px; font-weight: 600; white-space: nowrap; border: 2px solid; }
+.n-chip b { font-family: var(--mono); font-weight: 700; }
+
+/* archive */
+#a-page { left: 150px; top: 120px; width: 880px; height: 801px; }
+#a-page .viewport { position: relative; height: 755px; overflow: hidden; background: #F4F6FA; }
+#a-page .viewport img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+#a-test { left: 1110px; top: 404px; width: 660px; padding: 26px 32px 24px; }
+#a-test h3 { margin: 0; font-size: 32px; font-weight: 600; }
+#a-test ul { margin: 22px 0 0; padding: 0; list-style: none; }
+#a-test li { display: flex; align-items: center; gap: 16px; height: 56px; font-size: 30px; color: var(--text-2); }
+#a-test li i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--ok-soft); color: var(--ok); font-style: normal; font-size: 20px; font-weight: 800; }
+#a-sign { margin-top: 18px; height: 66px; border-radius: 16px; display: grid; place-items: center; font-size: 34px; font-weight: 700; background: var(--violet); color: #fff; }
+#a-sign.done { background: var(--ok); color: #0E0E10; }
+#a-tree { left: 1110px; top: 670px; width: 660px; padding: 20px 32px; font-family: var(--mono); font-size: 21px; line-height: 1.6; }
+#a-tree .commit-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#a-tree .sub { padding-left: 24px; color: var(--violet); }
+#a-tree .file { padding-left: 52px !important; }
+#a-tree .dir { color: var(--violet); }
+#a-tree .file { padding-left: 34px; color: var(--text); }
+#a-tree .commit-line { margin-top: 10px; font-size: 23px; color: var(--text-3); }
+
+/* end */
+#e-logo { left: 0; right: 0; top: 250px; justify-content: center; gap: 40px; }
+#e-logo img { width: 170px; height: 170px; }
+#e-logo span { font-size: 168px; }
+#e-tag { left: 0; right: 0; top: 520px; text-align: center; font-size: 60px; font-weight: 500; letter-spacing: -.01em; }
+#e-cmd { left: 0; right: 0; top: 650px; justify-content: center; }
+#e-cmd .chip { height: 92px; padding: 0 40px; border-radius: 22px; font-family: var(--mono); font-size: 44px; font-weight: 400; }
+#e-cmd .chip .pr { color: var(--text-3); }
+#e-url { left: 0; right: 0; top: 790px; text-align: center; font-size: 38px; color: var(--text-2); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"></div>
+
+  <section class="scene" id="open">
+    <div class="abs card" id="o-composer">
+      <div class="row" style="align-items:flex-start">
+        <div class="who">You</div>
+        <div id="o-text"><span id="o-typed"></span><span class="caret" id="o-caret"></span></div>
+      </div>
+      <div class="chip" id="o-attach"><svg class="ico" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span class="mono" style="font-size:28px">speed-test.png</span></div>
+    </div>
+    <div class="abs" id="o-design"><img data-live="design" alt=""></div>
+  </section>
+
+  <section class="scene" id="challenge">
+    <div class="abs" id="c-design"><img data-live="design" alt=""><svg id="c-lines" viewBox="0 0 760 652"></svg></div>
+    <div class="abs display" id="c-head">Exactly this.</div>
+    <div class="abs" id="c-chips">
+      <div class="chip"><b>+</b>No extras</div>
+      <div class="chip"><b>−</b>Nothing missing</div>
+      <div class="chip"><b>✓</b>Old behaviour kept</div>
+    </div>
+  </section>
+
+  <section class="scene" id="team">
+    <div class="abs row" id="t-logo"><img src="../../../docs/assets/logo.svg" alt=""><span class="display">Quintgate</span></div>
+    <div class="abs" id="t-cards"></div>
+    <div class="abs window" id="t-board"><div class="window-bar"><i></i><i></i><i></i><span>localhost:4747 · internet-speed-test-page</span></div><img class="shot" data-live="board" alt=""><span class="live"><b></b>Live</span></div>
+  </section>
+
+  <section class="scene" id="questions">
+    <div class="abs row" id="q-label"><span class="tag">questions · 4</span><span class="tag">answered by you</span></div>
+    <div class="abs" id="q-stack"></div>
+  </section>
+
+  <section class="scene" id="plan">
+    <svg class="abs" id="p-links"></svg>
+    <div class="abs" id="p-acs"></div>
+    <div class="abs" id="p-tasks"></div>
+    <div class="abs" id="p-rounds"></div>
+    <div class="abs row" id="p-total"><span class="num" id="p-count">0</span><span>findings answered</span></div>
+  </section>
+
+  <section class="scene" id="build">
+    <svg class="abs" id="b-graph"></svg>
+    <div class="abs row mono" id="b-branch"><svg class="ico" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-5 4.5-10.5 7.3"/></svg>&nbsp;<span id="b-branch-name"></span></div>
+    <div class="abs mono faint" id="b-main">main</div>
+    <div id="b-commits"></div>
+    <img class="abs avatar" id="b-ada" src="../../../skills/quintgate/assets/avatars/ada.svg" alt="">
+    <div class="abs row" id="b-wip"><span class="tag">one task in progress</span><span class="tag">one commit per task</span></div>
+  </section>
+
+  <section class="scene" id="catch">
+    <div class="abs window" id="k-term"><div class="window-bar"><i></i><i></i><i></i><span>speed-test · npm test</span></div><div class="body" id="k-term-body"></div></div>
+    <div class="abs window" id="k-browser"><div class="window-bar"><i></i><i></i><i></i><span>Chrome · speed.cloudflare.com/__up</span></div>
+      <div class="body">
+        <div class="lbl"><span id="k-what">Uploading 1 MB</span><span class="mono" id="k-time">0.0 s</span></div>
+        <div class="track"><div class="fill" id="k-fill"></div></div>
+        <div id="k-stall"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.2"/></svg>Stalled · no test caught it</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="gates">
+    <div class="abs card" id="g-diff">
+      <div class="file"><span>src/cloudflare.js</span><span id="g-fixed">✓ 5 MB in 2.7 s</span></div>
+      <div class="ln del"><b>−</b>xhr.send(body.subarray(0, bytes));</div>
+      <div class="ln add"><b>+</b>xhr.send(zeros.slice(0, bytes)); <span class="faint" style="margin-left:24px">// Blob bodies stream</span></div>
+    </div>
+    <div class="abs row" id="g-device"><span class="display word">Approved by</span><div id="g-slot"></div></div>
+    <div class="abs row" id="g-done"></div>
+  </section>
+
+  <section class="scene" id="pixels">
+    <div class="abs" id="x-frame">
+      <img data-live="design" alt="" id="x-design">
+      <img data-live="running" alt="" id="x-page">
+      <div id="x-wipe"></div>
+      <span class="x-tag" style="left:20px">design</span>
+      <span class="x-tag" id="x-right" style="right:20px">build</span>
+    </div>
+    <div class="abs" id="x-panel">
+      <div class="who-head"><img src="../../../skills/quintgate/assets/avatars/mike.svg" alt=""><div><b>Mike</b><span>UI review · sent back</span></div></div>
+      <div id="x-finds"></div>
+      <div class="fixc" id="x-fixc"><div class="sha"></div><div class="msg"></div><span class="okchip">✓ Mike approved</span></div>
+    </div>
+  </section>
+
+  <section class="scene" id="security">
+    <div class="abs card" id="v-card">
+      <div class="who-head"><img src="../../../skills/quintgate/assets/avatars/viktor.svg" alt=""><div><b>Viktor</b><span>Security review</span></div><span class="sev" id="v-sev"></span></div>
+      <div id="v-where"></div>
+      <div id="v-text"></div>
+    </div>
+    <div class="abs window" id="v-req"><div class="window-bar"><i></i><i></i><i></i><span>speed-test · local server</span></div><div class="body" id="v-req-body"></div></div>
+    <div class="abs fixc" id="v-fix"><div class="sha" id="v-sha"></div><div class="msg" id="v-msg"></div><div class="row" id="v-chips"></div></div>
+  </section>
+
+  <section class="scene" id="change">
+    <div class="abs card" id="h-q"><div class="head"><img class="avatar" src="../../../skills/quintgate/assets/avatars/ada.svg" alt=""><span>Ada asks</span><span class="tag" id="h-id"></span><span class="tag">raised by you while testing</span></div><div class="text" id="h-text"></div><div class="opts" id="h-opts"></div></div>
+    <div class="abs" id="h-flow"></div>
+  </section>
+
+  <section class="scene" id="nothing">
+    <div class="abs row" id="n-row"><span class="display word">Nothing</span><div id="n-slot">
+      <div class="n-chip" style="color:#B9A6FF;border-color:rgba(139,108,255,.7);background:rgba(139,108,255,.14)"><b>+</b>more</div>
+      <div class="n-chip" style="color:#FFD27A;border-color:rgba(255,178,36,.7);background:rgba(255,178,36,.12)"><b>−</b>less</div>
+      <div class="n-chip" style="color:#FF9B9F;border-color:rgba(255,99,105,.7);background:rgba(255,99,105,.12)"><b>✕</b>broken</div>
+    </div></div>
+  </section>
+
+  <section class="scene" id="archive">
+    <div class="abs window" id="a-page"><div class="window-bar"><i></i><i></i><i></i><span>localhost:5173 · Speed Test</span></div><div class="viewport"><img data-live="page" alt=""></div></div>
+    <div class="abs" id="a-stats"></div>
+    <div class="abs card" id="a-test"><h3>Ready for your test</h3><div id="a-sign">Sign off</div><div id="a-quote"></div></div>
+    <div class="abs card" id="a-tree"><div class="dir" id="a-dir"></div><div class="sub" id="a-sub"></div><div id="a-files"></div><div class="commit-line" id="a-commit"></div></div>
+  </section>
+
+  <section class="scene" id="end">
+    <div class="abs row" id="e-logo"><img src="../../../docs/assets/logo.svg" alt=""><span class="display">Quintgate</span></div>
+    <div class="abs" id="e-tag">Build the feature you asked for.</div>
+    <div class="abs row" id="e-cmd"><span class="chip"><span class="pr">$&nbsp;</span>npx skills add m7amdelbana/quintgate</span></div>
+    <div class="abs" id="e-url">github.com/m7amdelbana/quintgate</div>
+  </section>
+
+  <div id="caption"><span></span></div>
+</div>
+
+<script src="/live/story-data.js"></script>
+<script>
+(() => {
+  const S = window.STORY;
+  const D = S.data;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const ease = { out: x => 1 - Math.pow(1 - x, 3), inOut: x => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), back: x => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2) };
+  const prog = (t, at, dur, fn = ease.out) => fn(clamp((t - at) / dur));
+  const mix = (a, b, k) => a + (b - a) * k;
+  const show = (el, k, dy = 30, scale = 1) => {
+    el.style.opacity = k;
+    el.style.transform = `translateY(${((1 - k) * dy).toFixed(2)}px)${scale !== 1 ? ` scale(${mix(scale, 1, k).toFixed(4)})` : ''}`;
+  };
+  const rise = (el, t, at, dur = .7, dy = 30) => show(el, prog(t, at, dur), dy);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const avatar = id => `../../../skills/quintgate/assets/avatars/${id}.svg`;
+  const strip = subject => subject.replace(/^\w+(\([^)]*\))?:\s*/, '');
+
+  for (const img of $$('img[data-live]')) img.src = S.live[img.dataset.live];
+
+  // Scene windows and line times, relative to each scene's start.
+  const scenes = Object.fromEntries(S.scenes.map(s => [s.id, s]));
+  const linesOf = id => S.lines.filter(l => l.scene === id).map(l => ({ ...l, s: l.start - scenes[id].start, e: l.end - scenes[id].start }));
+  // When a phrase is spoken (scene time), estimated from its position in the line.
+  const say = (id, phrase, n = 0) => {
+    const line = linesOf(id).filter(l => l.text.includes(phrase))[n] || linesOf(id)[0];
+    const i = line.text.indexOf(phrase);
+    return line.s + (line.e - line.s) * Math.max(0, i) / line.text.length;
+  };
+
+  // Sound cues, collected while building the scenes (scene, time in scene, kind).
+  const CUES = [];
+  const cue = (scene, at, kind, pan = 0) => CUES.push({ scene, at, kind, pan });
+
+  // ── open
+  const open = (() => {
+    const id = 'open', typed = $('#o-typed'), caret = $('#o-caret'), comp = $('#o-composer'), attach = $('#o-attach'), design = $('#o-design');
+    const text = 'Build a small web page that tests internet speed. Here’s the design.';
+    const tDesign = say(id, 'and a design');
+    cue(id, tDesign - .15, 'tick');
+    cue(id, tDesign + .1, 'whoosh', .2);
+    return t => {
+      rise(comp, t, .1, .7, 30);
+      const n = Math.round(text.length * clamp((t - .45) / 2.4));
+      typed.textContent = text.slice(0, n);
+      caret.style.opacity = t < .45 || t > tDesign + .5 ? 0 : (t < 2.9 ? 1 : (Math.floor(t * 2.4) % 2 ? 0 : 1));
+      const a = prog(t, tDesign - .2, .45, ease.back);
+      attach.style.opacity = clamp((t - tDesign + .2) / .2);
+      attach.style.transform = `scale(${mix(.7, 1, a)})`;
+      const k = prog(t, tDesign + .05, .9, ease.inOut);
+      design.style.opacity = clamp((t - tDesign) / .25);
+      design.style.transform = `translate(${mix(-260, 0, k)}px, ${mix(-190, 0, k)}px) scale(${mix(.12, 1, k)})`;
+    };
+  })();
+
+  // ── challenge
+  const challenge = (() => {
+    const id = 'challenge', design = $('#c-design'), head = $('#c-head'), chips = $$('#c-chips .chip'), svg = $('#c-lines');
+    // Redlines over the design (its own pixels, scaled 760/808): the dial and the button.
+    const k = 760 / 808, cx = 404 * k, cy = 281 * k, r = 182.5 * k;
+    const bx0 = 340 * k, by0 = 495 * k, bx1 = 468 * k, by1 = 540 * k;
+    svg.innerHTML = `
+      <circle pathLength="1" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#8B6CFF" stroke-width="2.5"/>
+      <path pathLength="1" d="M ${cx - r} ${cy + r + 22} H ${cx + r}" stroke="#8B6CFF" stroke-width="2.5" fill="none"/>
+      <rect pathLength="1" x="${bx0 - 6}" y="${by0 - 6}" width="${bx1 - bx0 + 12}" height="${by1 - by0 + 12}" rx="14" fill="none" stroke="#8B6CFF" stroke-width="2.5"/>
+      <g font-family="JetBrains Mono" font-size="20" fill="#8B6CFF"><text class="lab" x="${cx}" y="${cy + r + 52}" text-anchor="middle">365 px</text><text class="lab" x="${bx1 + 22}" y="${(by0 + by1) / 2 + 7}">128 × 45</text></g>`;
+    const strokes = $$('[pathLength]', svg), labels = $$('.lab', svg);
+    const beats = [say(id, 'No more'), say(id, 'no less'), say(id, 'without breaking')];
+    beats.forEach((b, i) => cue(id, b, 'tick', .3));
+    return t => {
+      design.style.opacity = 1;
+      design.style.transform = `translateX(${mix(490, 0, prog(t, 0, .9, ease.inOut))}px) scale(${mix(.94, 1, prog(t, 0, .9))})`;
+      strokes.forEach((s, i) => { const p = prog(t, .8 + i * .25, .7, ease.inOut); s.style.strokeDasharray = '1'; s.style.strokeDashoffset = String(1 - p); });
+      labels.forEach((l, i) => { l.style.opacity = prog(t, 1.4 + i * .2, .4); });
+      rise(head, t, .55, .7, 30);
+      chips.forEach((c, i) => rise(c, t, beats[i] - .1, .5, 18));
+    };
+  })();
+
+  // ── team
+  const team = (() => {
+    const id = 'team', logo = $('#t-logo'), cardsBox = $('#t-cards'), board = $('#t-board');
+    const people = [['elias', 'Elias', 'Code'], ['viktor', 'Viktor', 'Security'], ['grace', 'Grace', 'QA'], ['mike', 'Mike', 'UI'], ['nora', 'Nora', 'Product']];
+    cardsBox.innerHTML = people.map(([pid, name, role]) => `<div class="card member"><img class="avatar" src="${avatar(pid)}" alt=""><b>${name}</b><span>${role}</span><i style="background:var(--${pid})"></i></div>`).join('');
+    const cards = $$('.member', cardsBox);
+    const tTeam = say(id, 'five expert reviewers'), tBoard = say(id, 'and a live board');
+    cards.forEach((c, i) => cue(id, tTeam + i * .16, 'tick', (i - 2) * .25));
+    cue(id, tBoard, 'whoosh');
+    return t => {
+      show(logo, prog(t, .05, .7), 0, .9);
+      cards.forEach((c, i) => rise(c, t, tTeam + i * .16, .55, 40));
+      const b = prog(t, tBoard - .1, 1.1, ease.inOut);
+      cardsBox.style.opacity = 1 - prog(t, tBoard + .1, .6);
+      logo.style.opacity = Math.min(prog(t, .05, .7), 1 - .6 * prog(t, tBoard, .6));
+      board.style.opacity = clamp((t - tBoard + .1) / .3);
+      board.style.transform = `perspective(2200px) translateY(${mix(700, 0, b)}px) rotateX(${mix(24, 0, b)}deg) scale(${mix(.9, 1, b)})`;
+    };
+  })();
+
+  // ── questions
+  const questions = (() => {
+    const id = 'questions', stack = $('#q-stack'), label = $('#q-label');
+    stack.innerHTML = `<div class="ghost" style="top:-30px;opacity:.5"></div><div class="ghost" style="top:-15px;opacity:.8"></div>` + D.questions.map(q => `
+      <div class="card qcard">
+        <div class="head"><img class="avatar" src="${avatar('ada')}" alt=""><span>Ada asks</span><span class="tag">${esc(q.id)} · ${esc(q.type)}</span></div>
+        <div class="text">${esc(q.text)}</div>
+        <div class="opts">${q.options.map(o => `<span class="opt ${o === q.answer ? 'pick' : ''}">${o === q.answer ? '<span class="ok">✓</span>' : ''}${esc(o)}${o === q.default ? ' <small>recommended</small>' : ''}</span>`).join('')}</div>
+        <div class="foot"><span>✓ Answered by you</span></div>
+      </div>`).join('');
+    const cards = $$('.qcard', stack), ghosts = $$('.ghost', stack);
+    const L = linesOf(id)[0];
+    const first = say(id, 'Four questions') - .2, span = (L.e + .6 - first) / cards.length;
+    const at = i => first + i * span;
+    cards.forEach((c, i) => { cue(id, at(i), 'tick'); cue(id, at(i) + span * .55, 'chime', .2); });
+    return t => {
+      rise(label, t, .1, .6, 16);
+      ghosts.forEach((g, i) => { g.style.opacity = .5 + i * .3; g.style.transform = `scale(${1 - (1 - i) * .02})`; });
+      cards.forEach((c, i) => {
+        const inK = prog(t, at(i), .5, ease.out), outK = i < cards.length - 1 ? prog(t, at(i + 1) - .1, .45, ease.inOut) : 0;
+        c.style.opacity = Math.min(clamp((t - at(i)) / .25), 1 - outK);
+        c.style.transform = `translateY(${((1 - inK) * 60 - outK * 80).toFixed(1)}px) scale(${mix(.97, 1, inK).toFixed(4)})`;
+        c.style.zIndex = String(10 + i);
+        const sel = prog(t, at(i) + span * .55, .3);
+        const pick = $('.opt.pick', c), foot = $('.foot', c);
+        pick.style.background = `rgba(61, 214, 140, ${(.12 * sel).toFixed(3)})`;
+        pick.style.borderColor = sel > 0 ? `rgba(61, 214, 140, ${(.8 * sel).toFixed(3)})` : '';
+        $('.ok', pick).style.transform = `scale(${sel})`;
+        foot.style.opacity = prog(t, at(i) + span * .62, .3);
+      });
+    };
+  })();
+
+  // ── plan
+  const plan = (() => {
+    const id = 'plan', acsBox = $('#p-acs'), tasksBox = $('#p-tasks'), svg = $('#p-links'), roundsBox = $('#p-rounds'), total = $('#p-total'), count = $('#p-count');
+    acsBox.innerHTML = D.acs.map(a => `<div class="ac">${esc(a)}</div>`).join('');
+    tasksBox.innerHTML = D.tasks.map(tk => `<div class="card task"><div class="id">${esc(tk.id)}</div><div class="ti">${esc(tk.title)}</div></div>`).join('');
+    const acEls = $$('.ac', acsBox), taskEls = $$('.task', tasksBox);
+    const acY = i => 150 + i * 64 + 26, taskY = i => 210 + i * ((D.tasks.length > 1 ? 150 : 0)) + 60;
+    const links = D.tasks.flatMap((tk, ti) => tk.serves.map(a => [ti, D.acs.indexOf(a)]).filter(([, ai]) => ai >= 0));
+    svg.innerHTML = links.map(([ti, ai]) => `<path pathLength="1" d="M 1060 ${taskY(ti)} C 800 ${taskY(ti)}, 780 ${acY(ai)}, 510 ${acY(ai)}" fill="none" stroke="#8B6CFF" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>`).join('');
+    const paths = $$('path', svg);
+    roundsBox.innerHTML = D.rounds.map((n, i) => `${i ? '<div class="bar"></div>' : ''}<div class="round"><div class="node"><b>${n}</b></div><div class="lbl">Round ${i + 1}</div><div class="who"><img src="${avatar('nora')}" alt=""><img src="${avatar('elias')}" alt=""></div></div>`).join('') +
+      `<div class="bar"></div><div class="round you-ok"><div class="node"><b>✓</b></div><div class="lbl">Approved</div><div class="who"><span>by you</span></div></div>`;
+    const rounds = $$('.round', roundsBox), bars = $$('.bar', roundsBox);
+    const [l1, l2] = linesOf(id);
+    const tTrace = say(id, 'Every task traces'), tRounds = l2.s - .2;
+    const roundAt = i => tRounds + .35 + i * ((l2.e - l2.s) * .62 / D.rounds.length);
+    const tYes = say(id, 'before you said yes', 0);
+    rounds.forEach((r, i) => cue(id, i < D.rounds.length ? roundAt(i) : tYes, i < D.rounds.length ? 'tick' : 'chime'));
+    cue(id, tTrace, 'whoosh', -.2);
+    const sum = D.rounds.reduce((a, b) => a + b, 0);
+    return t => {
+      acEls.forEach((a, i) => rise(a, t, .15 + i * .05, .45, 14));
+      taskEls.forEach((a, i) => rise(a, t, .35 + i * .1, .55, 22));
+      paths.forEach((p, i) => { const k = prog(t, tTrace + i * .07, .6, ease.inOut); p.style.strokeDasharray = '1'; p.style.strokeDashoffset = String(1 - k); });
+      const dim = prog(t, tRounds - .3, .6, ease.inOut);
+      for (const el of [acsBox, tasksBox, svg]) { el.style.opacity = 1 - .88 * dim; el.style.filter = `blur(${(dim * 6).toFixed(1)}px)`; }
+      rounds.forEach((r, i) => show(r, prog(t, i < D.rounds.length ? roundAt(i) : tYes, .5, ease.back), 0, .7));
+      bars.forEach((b, i) => { b.style.opacity = prog(t, (i + 1 < D.rounds.length ? roundAt(i + 1) : tYes) - .2, .3); });
+      let shown = 0; D.rounds.forEach((n, i) => { shown += n * clamp((t - roundAt(i)) / .5); });
+      count.textContent = String(Math.round(Math.min(sum, shown)));
+      rise(total, t, roundAt(0) + .2, .5, 14);
+    };
+  })();
+
+  // ── build
+  const build = (() => {
+    const id = 'build', svg = $('#b-graph'), name = $('#b-branch-name'), box = $('#b-commits'), ada = $('#b-ada'), wip = $('#b-wip'), branchLbl = $('#b-branch'), mainLbl = $('#b-main');
+    name.textContent = D.branch;
+    const Y = 520, BY = 330, X0 = 160, XB = 380, X1 = 1780;
+    svg.innerHTML = `<path pathLength="1" id="b-mainline" d="M ${X0} ${Y} H ${X1}" stroke="#36363C" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path pathLength="1" id="b-line" d="M ${XB} ${Y} C ${XB + 90} ${Y}, ${XB + 60} ${BY}, ${XB + 150} ${BY} H ${X1}" stroke="#8B6CFF" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    const xs = D.tasks.map((_, i) => 620 + i * 330);
+    box.innerHTML = D.tasks.map((tk, i) => {
+      const c = tk.commits[0];
+      return `<div class="commit ${c ? 'real' : 'pending'}" style="left:${xs[i]}px;top:${BY}px"><div class="dot"></div><div class="card box"><div class="sha">${c ? esc(c.short) : '·······'} · ${esc(tk.id)}</div><div class="msg">${esc(c ? c.subject.replace(/\s*\[T-\d+\]$/, '').replace(/^\w+(\([^)]*\))?:\s*/, '') : tk.state)}</div></div></div>`;
+    }).join('');
+    const commits = $$('.commit', box), main = $('#b-mainline', svg), line = $('#b-line', svg);
+    const L = linesOf(id)[0];
+    const tBranch = Math.min(.4, say(id, 'on its own branch')), tCommit = say(id, 'with one commit');
+    cue(id, tBranch, 'whoosh', .2);
+    const commitAt = i => tBranch + .9 + i * .5;
+    commits.forEach((c, i) => cue(id, commitAt(i), c.classList.contains('real') ? 'chime' : 'tick', -.3 + i * .2));
+    return t => {
+      main.style.strokeDasharray = '1'; main.style.strokeDashoffset = String(1 - prog(t, .1, .8, ease.inOut));
+      line.style.strokeDasharray = '1'; line.style.strokeDashoffset = String(1 - prog(t, tBranch - .1, 1.0, ease.inOut));
+      rise(mainLbl, t, .2, .5, 10);
+      rise(branchLbl, t, tBranch + .2, .6, 14);
+      commits.forEach((c, i) => show(c, prog(t, commitAt(i), .5, ease.back), 20, .8));
+      const doneN = D.tasks.filter(tk => tk.commits.length).length;
+      const head = clamp((t - commitAt(0)) / (.45 * Math.max(1, doneN))) * Math.max(0, doneN - 1);
+      const x = doneN ? mix(xs[0], xs[Math.max(0, doneN - 1)], doneN > 1 ? head / (doneN - 1) : 1) : XB;
+      ada.style.left = `${x - 38}px`; ada.style.top = `${BY - 130}px`;
+      ada.style.opacity = prog(t, tBranch + .3, .4);
+      rise(wip, t, L.e - 1.2, .5, 12);
+    };
+  })();
+
+  // ── catch
+  const katch = (() => {
+    const id = 'catch', term = $('#k-term'), body = $('#k-term-body'), browser = $('#k-browser'), fill = $('#k-fill'), time = $('#k-time'), stall = $('#k-stall'), what = $('#k-what');
+    const tests = ['✔ measures download first, then upload', '✔ makes a series of requests', '✔ Cancel aborts the open request', '✔ a stalled request ends at 10 s'];
+    const tPass = say(id, 'The tests passed'), tBrowser = say(id, 'in a real browser'), tStall = say(id, 'caught a stalled upload'), tNo = say(id, 'no test could see');
+    cue(id, tPass + .4, 'chime', -.3);
+    cue(id, tBrowser, 'whoosh', .3);
+    cue(id, tStall + .35, 'error', .3);
+    return t => {
+      rise(term, t, 0, .6, 30);
+      const lines = [`<span class="dim">$</span> npm test`];
+      const shown = Math.floor(clamp((t - .5) / Math.max(.6, tPass - .2)) * tests.length);
+      for (let i = 0; i < shown; i++) lines.push(`<span class="ok">${tests[i]}</span>`);
+      if (t >= tPass) lines.push(`<span class="dim">ℹ</span> tests 18 · <span class="ok">pass 18</span>`);
+      body.innerHTML = lines.join('<br>');
+      rise(browser, t, tBrowser - .2, .6, 30);
+      const k = clamp((t - tBrowser - .1) / (tStall - tBrowser + .2));
+      fill.style.width = `${(Math.min(k, 1) * 55).toFixed(1)}%`;
+      const broken = t >= tStall + .35;
+      fill.style.background = broken ? 'var(--bad)' : '';
+      browser.classList.toggle('broken', broken);
+      const elapsed = t < tBrowser ? 0 : broken ? Math.max(1.2, (t - tBrowser) * 2.4) : (t - tBrowser) * .9;
+      time.textContent = `${elapsed.toFixed(1)} s`;
+      what.textContent = broken ? 'Uploading 1 MB · no progress' : 'Uploading 1 MB';
+      stall.style.opacity = prog(t, tStall + .35, .35);
+      stall.style.transform = `scale(${mix(.85, 1, prog(t, tStall + .35, .4, ease.back))})`;
+      stall.style.boxShadow = t >= tNo ? `0 0 0 ${(4 + 4 * Math.sin((t - tNo) * 6)).toFixed(1)}px rgba(255, 99, 105, .18)` : '';
+    };
+  })();
+
+  // ── gates
+  const gates = (() => {
+    const id = 'gates', diff = $('#g-diff'), fixed = $('#g-fixed'), device = $('#g-device'), slot = $('#g-slot'), done = $('#g-done');
+    const people = [['elias', 'Elias', 'code'], ['viktor', 'Viktor', 'security'], ['grace', 'Grace', 'QA'], ['nora', 'Nora', 'acceptance']];
+    slot.innerHTML = people.map(([pid, n, role]) => `<div class="who-chip"><img src="${avatar(pid)}" alt=""><b>${n}</b><span>${role}</span><span class="tick">✓</span></div>`).join('');
+    done.innerHTML = people.map(([pid, n]) => `<span class="mini"><img src="${avatar(pid)}" alt="">${n}<i>✓</i></span>`).join('') + `<span class="state">T-01 · Done</span>`;
+    const chips = $$('.who-chip', slot), minis = $$('#g-done > *');
+    const tFixed = say(id, 'Fixed'), tNames = people.map(([, n]) => say(id, n)), tEnd = linesOf(id)[0].e;
+    cue(id, tFixed + .5, 'chime');
+    tNames.forEach((tn, i) => cue(id, tn, 'tick', (i - 1.5) * .2));
+    cue(id, tEnd + .05, 'chime');
+    return t => {
+      rise(diff, t, 0, .6, 30);
+      fixed.style.opacity = prog(t, tFixed + .5, .4);
+      rise(device, t, tNames[0] - .45, .5, 20);
+      chips.forEach((c, i) => {
+        const a = tNames[i] - .05, b = i < chips.length - 1 ? tNames[i + 1] - .05 : Infinity;
+        const inK = prog(t, a, .35, ease.out), outK = prog(t, b, .3, ease.inOut);
+        c.style.opacity = Math.min(clamp((t - a) / .15), 1 - outK);
+        c.style.transform = `translateY(${((1 - inK) * 124 - outK * 124).toFixed(1)}px)`;
+      });
+      minis.forEach((m, i) => rise(m, t, tEnd + .05 + i * .1, .45, 16));
+    };
+  })();
+
+  // ── pixels: Mike's review, as it happened
+  const pixels = (() => {
+    const id = 'pixels', frame = $('#x-frame'), page = $('#x-page'), wipe = $('#x-wipe'), panel = $('#x-panel'), finds = $('#x-finds'), fixc = $('#x-fixc');
+    const ui = D.ui;
+    finds.innerHTML = (ui ? ui.findings : []).map(f => `<div class="find"><span class="id">${esc(f.id)}</span><span class="sev2 ${esc(f.severity)}">${esc(f.severity)}</span><span class="t">${esc(f.text)}</span></div>`).join('');
+    $('.sha', fixc).textContent = ui && ui.fix ? `${ui.fix.short} · ${ui.fix.task}` : '';
+    $('.msg', fixc).textContent = ui && ui.fix ? strip(ui.fix.subject) : '';
+    const fEls = $$('.find', finds);
+    const tBack = say(id, 'sent the dial'), tMatch = say(id, 'until they matched');
+    fEls.forEach((f, i) => cue(id, tBack + i * .3, 'tick', .3));
+    cue(id, tMatch, 'chime', .3);
+    cue(id, .3, 'whoosh');
+    return t => {
+      show(frame, prog(t, 0, .7), 30, .96);
+      const k = prog(t, .5, 1.6, ease.inOut);
+      const x = mix(820, 410, k); // the build slides in over the design, then rests half and half
+      page.style.clipPath = `inset(0 0 0 ${x.toFixed(1)}px)`;
+      wipe.style.left = `${x.toFixed(1)}px`;
+      rise(panel, t, .3, .6, 20);
+      fEls.forEach((f, i) => rise(f, t, tBack + i * .3, .45, 16));
+      rise(fixc, t, tMatch - .1, .5, 16);
+    };
+  })();
+
+  // ── security: Viktor's major finding
+  const security = (() => {
+    const id = 'security', card = $('#v-card'), req = $('#v-req'), body = $('#v-req-body'), fix = $('#v-fix');
+    const sec = D.security;
+    $('#v-sev').textContent = sec ? sec.severity : '';
+    $('#v-where').textContent = sec ? `${sec.id} · ${sec.where || ''}` : '';
+    $('#v-text').textContent = sec ? sec.text : '';
+    $('#v-sha').textContent = sec && sec.fix ? `${sec.fix.short} · ${sec.fix.task}` : '';
+    $('#v-msg').textContent = sec && sec.fix ? strip(sec.fix.subject) : '';
+    $('#v-chips').innerHTML = (sec ? sec.tests : []).map(f => `<span class="tag">+ ${esc(f)}</span>`).join('') + `<span class="okchip">✓ Viktor approved</span>`;
+    const target = ((sec && sec.text.match(/GET (\/[^\s)]+)/)) || [])[1] || '/%E0%A4%A';
+    const tFound = say(id, 'malformed address'), tFixed = say(id, 'Fixed');
+    cue(id, tFound + .35, 'error', -.2);
+    cue(id, tFixed + .1, 'chime', .2);
+    return t => {
+      rise(card, t, 0, .6, 30);
+      rise(req, t, .35, .6, 30);
+      const crashed = t >= tFound + .35, fixed = t >= tFixed + .1;
+      body.innerHTML = [`<span class="faint">$</span> curl -i localhost:5173${esc(target)}`,
+        crashed && !fixed ? '<span class="bad">✕ connection reset · the server crashed</span>' : '',
+        fixed ? '<span class="ok">HTTP/1.1 404 Not Found</span>' : ''].filter(Boolean).join('<br>');
+      req.classList.toggle('broken', crashed && !fixed);
+      rise(fix, t, tFixed, .5, 24);
+    };
+  })();
+
+  // ── change: the human's request while testing, through brief, plan, task and gates
+  const change = (() => {
+    const id = 'change', q = $('#h-q'), flow = $('#h-flow'), c = D.change;
+    $('#h-id').textContent = c ? `${c.id} · design` : '';
+    $('#h-text').textContent = c ? c.text : '';
+    $('#h-opts').innerHTML = c ? c.options.map(o => `<span class="opt ${o === c.choice ? 'pick' : ''}">${o === c.choice ? '<span class="ok">✓</span>' : ''}${esc(o)}</span>`).join('') : '';
+    const steps = c ? [
+      { k: 'brief', v: 'Brief updated', s: c.briefNote || 'The criteria drop it' },
+      { k: `plan v${c.planVersion}`, v: `${c.task} amended`, s: `Re-approved by ${c.reapprovedBy.join(', ')}` },
+      { k: c.task, v: c.commit ? c.commit.short : 'commit', s: c.commit ? strip(c.commit.subject) : '' },
+      { k: 'gates', v: 'Approved again', avs: c.gatesAgain },
+    ] : [];
+    flow.innerHTML = steps.map((st, i) => `${i ? '<div class="arrow">→</div>' : ''}<div class="card step"><div class="k">${esc(st.k)}</div><div class="v">${esc(st.v)}</div>${st.s ? `<div class="s">${esc(st.s)}</div>` : ''}${st.avs ? `<div class="avs">${st.avs.map(a => `<img src="${avatar(a)}" alt="">`).join('')}</div>` : ''}</div>`).join('');
+    const stepEls = $$('.step', flow), arrows = $$('.arrow', flow);
+    const tAsk = say(id, 'remove the avatar'), beats = [say(id, 'the brief'), say(id, 'the plan'), say(id, 'the task'), say(id, 'back through the gates')];
+    cue(id, tAsk, 'tick');
+    beats.forEach((b, i) => cue(id, b, i === 3 ? 'chime' : 'tick', -.3 + i * .2));
+    return t => {
+      rise(q, t, 0, .6, 30);
+      const pick = $('.opt.pick', q);
+      if (pick) { const k = prog(t, tAsk, .35); pick.style.background = `rgba(61, 214, 140, ${(.12 * k).toFixed(3)})`; pick.style.borderColor = k > 0 ? `rgba(61, 214, 140, ${(.8 * k).toFixed(3)})` : ''; $('.ok', pick).style.transform = `scale(${k})`; }
+      stepEls.forEach((el, i) => { rise(el, t, beats[i] - .1, .45, 20); el.classList.toggle('lit', t >= beats[i]); });
+      arrows.forEach((a, i) => { a.style.opacity = prog(t, beats[i + 1] - .2, .3); });
+    };
+  })();
+
+  // ── nothing
+  const nothing = (() => {
+    const id = 'nothing', row = $('#n-row'), chips = $$('.n-chip');
+    const beats = [say(id, 'Nothing more'), say(id, 'Nothing less'), say(id, 'Nothing broken')];
+    beats.forEach((b, i) => cue(id, b, 'tick'));
+    return t => {
+      rise(row, t, beats[0] - .35, .6, 20);
+      chips.forEach((c, i) => {
+        const a = beats[i] - .05, b = i < chips.length - 1 ? beats[i + 1] - .05 : Infinity;
+        const inK = prog(t, a, .3, ease.out), outK = prog(t, b, .25, ease.inOut);
+        c.style.opacity = Math.min(clamp((t - a) / .12), 1 - outK);
+        c.style.transform = `translateY(${((1 - inK) * 140 - outK * 140).toFixed(1)}px)`;
+      });
+    };
+  })();
+
+  // ── archive: what really happened
+  const archive = (() => {
+    const id = 'archive', page = $('#a-page'), stats = $('#a-stats'), test = $('#a-test'), sign = $('#a-sign'), quote = $('#a-quote'), tree = $('#a-tree');
+    const T = D.totals, A = D.archive;
+    stats.innerHTML = [[T.tasks, 'tasks'], [T.commits, 'commits'], [T.reviews, 'reviews'], [T.findings, 'findings answered']].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+    const dir = A ? A.dir : `docs/quintgate/${D.slug}/`;
+    const cut = dir.indexOf('/', 'docs/quintgate/'.length - 1) + 1;
+    $('#a-dir').textContent = dir.slice(0, cut);
+    $('#a-sub').textContent = dir.slice(cut);
+    $('#a-files').innerHTML = (A ? A.files : ['index.html', 'README.md']).map(f => `<div class="file">${esc(f)}</div>`).join('');
+    $('#a-commit').textContent = A && A.commit ? `${A.commit.short} ${A.commit.subject}` : '';
+    quote.textContent = A && A.quote ? `“${A.quote}” · you` : '';
+    const statEls = $$('.stat', stats), rows = [$('#a-sub'), ...$$('#a-files .file'), $('#a-commit')];
+    const tStats = [say(id, 'Four tasks'), say(id, 'eight commits'), say(id, 'forty reviews'), say(id, 'forty reviews') + .5];
+    const tSign = say(id, 'you signed off'), tSaved = say(id, 'saved in your repo');
+    tStats.forEach(b => cue(id, b, 'tick', .3));
+    cue(id, tSign + .2, 'chime');
+    cue(id, tSaved, 'whoosh', .3);
+    return t => {
+      rise(page, t, 0, .7, 30);
+      statEls.forEach((el, i) => rise(el, t, tStats[i] - .05, .45, 18));
+      rise(test, t, tSign - .45, .5, 24);
+      const done = t >= tSign + .2;
+      sign.classList.toggle('done', done);
+      sign.textContent = done ? '✓ Signed off by you' : 'Sign off';
+      quote.style.opacity = prog(t, tSign + .45, .4);
+      rise(tree, t, tSaved - .15, .5, 24);
+      rows.forEach((el, i) => { el.style.opacity = prog(t, tSaved + .15 + i * .16, .3); });
+    };
+  })();
+
+  // ── end
+  const end = (() => {
+    const id = 'end', logo = $('#e-logo'), tag = $('#e-tag'), cmd = $('#e-cmd'), url = $('#e-url');
+    const L = linesOf(id)[0];
+    cue(id, .25, 'rise');
+    cue(id, .25, 'hit');
+    return t => {
+      show(logo, prog(t, .2, .9), 0, .9);
+      rise(tag, t, say(id, 'Build the feature') - .1, .7, 20);
+      rise(cmd, t, L.e + .1, .6, 20);
+      rise(url, t, L.e + .35, .6, 14);
+    };
+  })();
+
+  const draw = { open, challenge, team, questions, plan, build, catch: katch, gates, security, pixels, change, nothing, archive, end };
+  const els = Object.fromEntries(S.scenes.map(s => [s.id, document.getElementById(s.id)]));
+  const glow = $('#glow');
+
+  // Captions: each line in short pieces, timed by their length.
+  const pieces = [];
+  for (const l of S.lines) {
+    const parts = l.text.match(/[^.,!?]+[.,!?]*/g).map(s => s.trim()).filter(Boolean);
+    const merged = [];
+    for (const p of parts) { if (merged.length && (merged[merged.length - 1] + ' ' + p).length <= 58) merged[merged.length - 1] += ' ' + p; else merged.push(p); }
+    const total = merged.reduce((a, p) => a + p.length, 0);
+    let at = l.start;
+    for (const p of merged) { const d = (l.end - l.start) * p.length / total; pieces.push({ text: p, start: at, end: at + d }); at += d; }
+  }
+  const cap = $('#caption span');
+
+  window.seek = t => {
+    els.team.style.transform = '';
+    for (const s of S.scenes) {
+      const el = els[s.id];
+      const k = Math.min(prog(t, s.start, .35, x => x), 1 - prog(t, s.end - .3, .3, x => x));
+      if (k <= 0) { el.style.visibility = 'hidden'; el.style.opacity = 0; continue; }
+      el.style.visibility = 'visible';
+      el.style.opacity = k;
+      draw[s.id](t - s.start);
+    }
+    const n = scenes.nothing;
+    glow.style.opacity = n ? Math.min(prog(t, n.start, .6), 1 - prog(t, n.end - .4, .5)) : 0;
+    const p = pieces.find(x => t >= x.start - .05 && t < x.end + .25);
+    cap.parentElement.style.opacity = p ? 1 : 0;
+    if (p && cap.textContent !== p.text) cap.textContent = p.text;
+    return t;
+  };
+  // The poster: no caption, and the team scene centred (the board hasn't risen yet).
+  window.poster = t => { window.seek(t); cap.parentElement.style.opacity = 0; els.team.style.transform = 'translateY(190px)'; return t; };
+  window.DURATION = S.duration;
+  // The poster: the logo above the five reviewers, just before the board rises.
+  window.posterTime = () => scenes.team.start + say('team', 'and a live board') - .2;
+  window.cues = () => CUES.map(c => ({ at: scenes[c.scene].start + c.at, kind: c.kind, pan: c.pan }));
+  window.storyReady = document.fonts.ready.then(() => Promise.all([...document.images].map(i => (i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })))));
+
+  const q = new URLSearchParams(location.search);
+  if (q.has('t')) window.seek(Number(q.get('t')));
+  else if (!q.has('capture')) { const t0 = performance.now(); const loop = () => { window.seek(((performance.now() - t0) / 1000) % S.duration); requestAnimationFrame(loop); }; window.storyReady.then(loop); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+$ npm test
+# exit 0 · 0.2s
+
+
+> speed-test@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ talks only to speed.cloudflare.com (0.441291ms)
+✔ downloads from __down, asking for the requested bytes, and counts each chunk (13.428291ms)
+✔ a download the server refuses fails with its status (1.434667ms)
+✔ a download that cannot connect fails (0.139542ms)
+✔ uploads to __up with XMLHttpRequest and reports upload progress (0.376375ms)
+✔ an upload the server refuses, or that breaks, fails (0.225958ms)
+✔ aborting the signal aborts the upload (0.205917ms)
+✔ an upload asked for after Cancel never starts (0.112625ms)
+✔ measures download first, then upload, with live readings and both results (6.958708ms)
+✔ makes a series of requests: 100 kB first, then sized to last about a second (4.124ms)
+✔ never asks for more than 50 MB in one request (1.04525ms)
+✔ stops a direction after 10 seconds, ending the request still running (4.306792ms)
+✔ stops a direction at 250 MB on a very fast network (0.197666ms)
+✔ Cancel aborts the open request, starts no new one and rejects with AbortError (2.310459ms)
+✔ a test cancelled before it starts makes no request (0.2785ms)
+✔ a failing request ends the test as failed, with no result (0.127625ms)
+✔ a request that stalls with no data ends at 10 s as failed, never as 0 (0.426583ms)
+✔ a stall after some data ends at 10 s and reports what was measured (2.047667ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.549375

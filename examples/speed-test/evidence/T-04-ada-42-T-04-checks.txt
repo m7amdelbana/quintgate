@@ -1,0 +1,9 @@
+Real run in Chrome at http://localhost:5173 (values withheld on purpose: they are the tester's own IP and provider):
+  IP shown equals clientIp from https://speed.cloudflare.com/meta: true
+  Provider shown equals asOrganization from the same answer: true
+  OS shown: macOS (this computer)
+Phone widths (screenshots use sample values, never the real IP):
+  390 px: no sideways scroll, card 382 px, dial 365 px, nothing outside the card, header items do not overlap
+  360 px: no sideways scroll, card 352 px, dial zoomed to fit
+  320 px: no sideways scroll, card 312 px, dial zoomed to fit
+Positions against the design at 2x: avatar, gear, ring and all five dock icons within 1 device px; info row centre within 0.5 px; "Provider:" 115 vs 116 px wide.

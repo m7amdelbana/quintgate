@@ -1,0 +1,82 @@
+{
+  "tasks": [
+    {
+      "title": "Store invitations with a 7-day expiry",
+      "type": "db",
+      "serves": ["AC-1"],
+      "facts": ["SF-1"],
+      "why": "AC-1 needs somewhere to keep pending invites; SF-1 sets their lifetime.",
+      "acceptance": [
+        "Given a new invite, when it is saved, then it stores the email, the role, a hashed token and an expiry 7 days later",
+        "Given an invite older than 7 days, when it is read, then it reports itself as expired"
+      ],
+      "howToTest": [
+        "Run the migration: npm run db:migrate",
+        "Run the store tests: npm test -- invites/store",
+        "Expect the 7-day boundary test to pass at 6 days 23 hours and fail at 7 days"
+      ],
+      "scope": ["db/migrations/*_invitations.sql", "src/invites/store.ts", "src/invites/store.test.ts"],
+      "estimate": "S"
+    },
+    {
+      "title": "Create and list invites through the API",
+      "type": "api",
+      "serves": ["AC-1"],
+      "facts": ["SF-3"],
+      "why": "The invite dialog (T-03) posts here; admins see pending invites from here.",
+      "acceptance": [
+        "Given an admin, when they POST /invites with an email and a role, then they get 201 with the invite",
+        "Given a member, when they POST /invites, then they get 403 FORBIDDEN",
+        "Given an email that is already a member, when an admin invites it, then they get 409 ALREADY_MEMBER"
+      ],
+      "howToTest": [
+        "Start the API locally: npm run dev",
+        "POST /invites as admin@example.test with {\"email\":\"new@example.test\",\"role\":\"member\"}",
+        "Expect 201 and the invite in GET /invites; repeat as member@example.test and expect 403"
+      ],
+      "scope": ["src/invites/routes.ts", "src/invites/service.ts", "src/invites/routes.test.ts", "docs/api/openapi.yaml"],
+      "dependsOn": ["T-01"],
+      "estimate": "M"
+    },
+    {
+      "title": "Send an invite from the members page",
+      "type": "ui",
+      "serves": ["AC-1", "AC-3"],
+      "facts": ["SF-2"],
+      "why": "AC-1: admins invite by email with a role.",
+      "acceptance": [
+        "Given an admin on Members, when they submit a valid email and a role, then the invite appears as Pending",
+        "Given an address that is already a member, when they submit, then the email field shows the inline error"
+      ],
+      "howToTest": [
+        "Sign in as admin@example.test and open Members",
+        "Click Send invite, enter new@example.test, choose Member, submit",
+        "Expect a Pending row for new@example.test; try member@example.test and expect the inline error"
+      ],
+      "scope": ["src/members/InviteDialog.tsx", "src/members/InviteDialog.test.tsx", "src/i18n/en.json", "src/i18n/ar.json"],
+      "design": "https://design.example.com/file/abc?node=12-34",
+      "dependsOn": ["T-02"],
+      "estimate": "M"
+    },
+    {
+      "title": "Accept an invite from the email link",
+      "type": "ui",
+      "serves": ["AC-2"],
+      "why": "AC-2: the invitee joins from the link.",
+      "acceptance": [
+        "Given a valid link, when the invitee opens it, then they see the workspace name and Join",
+        "Given an expired link, when the invitee opens it, then they see the expired message and no Join button"
+      ],
+      "howToTest": [
+        "Create an invite for new@example.test and open the link from the local mail catcher",
+        "Expect the workspace name and Join; click Join and land in the workspace",
+        "Open an expired invite's link and expect the expired message"
+      ],
+      "scope": ["src/invites/AcceptPage.tsx", "src/invites/AcceptPage.test.tsx", "src/i18n/en.json", "src/i18n/ar.json"],
+      "design": "design-system",
+      "blockedBy": [],
+      "dependsOn": ["T-02"],
+      "estimate": "M"
+    }
+  ]
+}

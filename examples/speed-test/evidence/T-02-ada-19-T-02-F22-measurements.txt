@@ -1,0 +1,5 @@
+Measured at 808x693 @2x with the card where the design puts it (bbox, ink darker than 170):
+  arrow+number  design 90x37 at (765,718)   page 90x36 at (765,719)   centre off by 0.5 device px
+  number        design 53x35 at (802,720)   page 53x36 at (802,719)
+  unit          design 59x21 at (781,781)   page 60x21 at (781,781)
+  button        design 256x92 at (680,990)  page 256x92 at (680,990)  (after the F-24 fix; it was 2 device px high)

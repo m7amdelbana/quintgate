@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Nora, Product Owner">
+  <title>Nora, Product Owner</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DDF8F1"/><stop offset="1" stop-color="#98E8D7"/></linearGradient>
+    <radialGradient id="halo" cx=".5" cy=".44" r=".46"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12968A"/><stop offset="1" stop-color="#0B7166"/></linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#000"/></linearGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <circle cx="60" cy="54" r="52" fill="url(#halo)"/>
+  <circle cx="60" cy="56" r="45" fill="none" stroke="#fff" stroke-opacity=".5"/>
+  <circle cx="60" cy="56" r="57" fill="none" stroke="#fff" stroke-opacity=".28"/>
+  <g>
+    <path d="M8 124c3-23 18-34 34-38h36c16 4 31 15 34 38z" fill="url(#top)"/>
+    <path d="M31 64c-1-24 12-40 29-40s30 16 29 40c-.6 14-7 24-15 30L60 99l-14-5c-8-6-14.4-16-15-30z" fill="url(#top)"/>
+    <path d="M60 99l14-5c4 6 3 14-2 20-4-6-8-11-12-15zM60 99l-14-5c-4 6-3 14 2 20 4-6 8-11 12-15z" fill="#0A5F56"/>
+    <path d="M38 40c5-9 13-14 22-14" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse cx="60" cy="57" rx="22.6" ry="25.6" fill="#1BB9A6"/>
+    <ellipse cx="60" cy="57.5" rx="19.6" ry="22.6" fill="#EEBA94"/>
+    <path d="M40.4 50c3-11 10.5-16.6 19.6-16.6S76.6 39 79.6 50c-5.4-6.4-12-9.6-19.6-9.6S45.8 43.6 40.4 50z" fill="#1BB9A6"/>
+    <path d="M48.6 51.6q4-2.6 7.8-1M63.6 50.6q3.8-1.6 7.8 1" fill="none" stroke="#3A2620" stroke-width="1.9" stroke-linecap="round"/>
+    <ellipse cx="52.6" cy="57.8" rx="2.3" ry="2.7" fill="#17120F"/><ellipse cx="67.4" cy="57.8" rx="2.3" ry="2.7" fill="#17120F"/>
+    <path d="M49.9 56.4l-1.5-1M70.1 56.4l1.5-1" stroke="#17120F" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="53.4" cy="56.9" r=".8" fill="#fff"/><circle cx="68.2" cy="56.9" r=".8" fill="#fff"/>
+    <path d="M60 60.4q-2 3.6.7 4.1" fill="none" stroke="#C98D6B" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="48" cy="65.5" r="3.4" fill="#F26B5B" opacity=".28"/><circle cx="72" cy="65.5" r="3.4" fill="#F26B5B" opacity=".28"/>
+    <path d="M54.6 69.2q5.4 4.4 10.8 0" fill="none" stroke="#8A2E2A" stroke-width="2.1" stroke-linecap="round"/>
+    <circle cx="74" cy="94" r="3.4" fill="#FFD25E" stroke="#B26B06" stroke-width="1.2"/>
+  </g>
+</svg>

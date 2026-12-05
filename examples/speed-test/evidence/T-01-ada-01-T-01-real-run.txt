@@ -1,0 +1,2 @@
+full run (10 s + 10 s): {"totalMs":20003,"download":39.2,"upload":13.8,"readings":171,"firstDownloadReading":[290,"download",0.3],"firstUploadReading":[10270,"upload",3],"lastReading":[19992,"upload",11.8],"downloadReadingsAfterUploadStarted":0}
+cancel at 2.5 s: {"rejectedWith":"AbortError","requestsBeforeCancel":5,"requestsAfterCancel":0,"readingsAfterCancel":0}

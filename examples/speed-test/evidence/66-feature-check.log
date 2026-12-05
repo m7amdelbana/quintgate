@@ -1,0 +1,70 @@
+$ npm test
+# exit 0 · 0.3s
+
+
+> speed-test@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ talks only to speed.cloudflare.com (0.394333ms)
+✔ downloads from __down, asking for the requested bytes, and counts each chunk (16.754708ms)
+✔ a download the server refuses fails with its status (0.954875ms)
+✔ a download that cannot connect fails (0.140125ms)
+✔ uploads to __up with XMLHttpRequest and reports upload progress (0.30575ms)
+✔ an upload the server refuses, or that breaks, fails (0.219834ms)
+✔ aborting the signal aborts the upload (0.21425ms)
+✔ an upload asked for after Cancel never starts (0.120167ms)
+✔ start shows a running download at 0, then follows the readings (1.2235ms)
+✔ Cancel aborts the run and shows the cancelled state (2.139417ms)
+✔ readings that arrive after Cancel are ignored (0.130416ms)
+✔ Test again starts a new run with a download, and only its readings count (0.123792ms)
+✔ starting again while a run is open aborts the open run first (0.287208ms)
+✔ Cancel does nothing when no test is running (0.109667ms)
+✔ a test that finishes shows both results (AC-6) (2.094375ms)
+✔ a test that fails shows the failed state, never a speed (AC-8) (0.274209ms)
+✔ Test again after a finished test, and Try again after a failure, start a new download (0.627125ms)
+✔ a replaced run that fails or finishes late changes nothing (0.311458ms)
+✔ each scale label sits 45° after the one before, from -135° to 135° (SF-2) (0.878917ms)
+✔ between two labels the needle moves evenly (A-3) (0.088542ms)
+✔ above 200 Mbps the needle rests on 200 (0.04875ms)
+✔ nothing measured yet, or a bad value, rests on 0 (0.045708ms)
+✔ reads the IP and the provider from Cloudflare (SF-12) (16.507083ms)
+✔ a request that fails leaves both values unknown (0.141708ms)
+✔ a refusal from the server leaves both values unknown (0.2155ms)
+✔ an empty answer, a missing field or a body that is not JSON leaves those values unknown (0.765625ms)
+✔ the operating system comes from the browser, named as SF-11 names it (0.415542ms)
+✔ an operating system the browser does not reveal is unknown, not a guess (0.189459ms)
+✔ the gear, the ring and the five dock icons are on the page, and the avatar is not (AC-1, Q-05) (0.899375ms)
+✔ they are pictures only: no alt text for screen readers, nothing to focus (AC-10) (0.282583ms)
+✔ the only control on the page is the test button: no links, no other buttons (0.132417ms)
+✔ the gear and ring, and the dock, are hidden from screen readers as a whole (0.713958ms)
+✔ the title is the page heading and the info row is a list of labelled values (SF-1, SF-10) (0.121208ms)
+✔ 10 Mbps and more read as whole numbers, slower speeds keep one decimal (SF-9) (0.501917ms)
+✔ the decimal is rounded first, so 9.96 reads 10, not "10.0" (0.076875ms)
+✔ a running download shows ↓, the speed, Mbps and Cancel (SF-3, SF-4) (0.435166ms)
+✔ a running upload shows ↑ (0.609458ms)
+✔ a finished test shows ↓ download and ↑ upload side by side, each with Mbps, and Test again (SF-5, SF-6) (0.097209ms)
+✔ a cancelled test reads Test cancelled and offers Test again (SF-5, SF-8) (0.069459ms)
+✔ a failed test reads Test failed, Check your connection and try again., and Try again, with no speed (SF-7) (0.063083ms)
+✔ a state the screen does not know is an error, not a blank screen (0.187708ms)
+✔ a malformed address answers 404 and the server keeps serving (18.761292ms)
+✔ serves the page and its scripts with their types (3.678584ms)
+✔ nothing else: dotfiles, other kinds of file and paths that climb out answer 404 (4.6485ms)
+✔ the browser's icon request gets an empty answer (1.178292ms)
+✔ measures download first, then upload, with live readings and both results (10.068542ms)
+✔ makes a series of requests: 100 kB first, then sized to last about a second (5.1955ms)
+✔ never asks for more than 50 MB in one request (1.868541ms)
+✔ stops a direction after 10 seconds, ending the request still running (9.588584ms)
+✔ stops a direction at 250 MB on a very fast network (0.295791ms)
+✔ Cancel aborts the open request, starts no new one and rejects with AbortError (4.3755ms)
+✔ a test cancelled before it starts makes no request (0.439167ms)
+✔ a failing request ends the test as failed, with no result (0.176292ms)
+✔ a request that stalls with no data ends at 10 s as failed, never as 0 (1.068833ms)
+✔ a stall after some data ends at 10 s and reports what was measured (3.644ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.352666

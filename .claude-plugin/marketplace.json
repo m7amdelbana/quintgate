@@ -1,0 +1,17 @@
+{
+  "name": "quintgate",
+  "owner": { "name": "Mohamed Elbana", "email": "m7amdelbana@gmail.com" },
+  "metadata": { "description": "Five experts, five gates, one live board: build features exactly to the spec and the design." },
+  "plugins": [
+    {
+      "name": "quintgate",
+      "source": "./",
+      "description": "Builds features exactly to the business spec and the design, task by task on a feature branch, with a live Kanban board and five expert reviewers who must approve every task.",
+      "version": "1.0.0",
+      "author": { "name": "Mohamed Elbana" },
+      "homepage": "https://github.com/m7amdelbana/quintgate",
+      "license": "MIT",
+      "keywords": ["skills", "workflow", "code-review", "kanban", "spec-driven", "design-review", "qa", "security"]
+    }
+  ]
+}
