@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -445,6 +445,92 @@ describe('the five gates', () => {
   });
 });
 
+describe('enhancements in 1.1', () => {
+  test('the fast lane: small plans only, the human signs, every gate in one round', () => {
+    const r = repo();
+    ok(r.boot('init', 'Invite teammates', '--lane', 'fast'));
+    write(r.dir, '.quintgate/invite-teammates/brief.md', BRIEF);
+    ok(r.qg('brief', '.quintgate/invite-teammates/brief.md'));
+    write(r.dir, '.quintgate/invite-teammates/plan.json', JSON.stringify(PLAN));
+    refused(r.qg('plan', '.quintgate/invite-teammates/plan.json'), /fast lane is for small changes/);
+    const small = { tasks: PLAN.tasks.map(t => ({ ...t, estimate: 'S' })) };
+    write(r.dir, '.quintgate/invite-teammates/plan.json', JSON.stringify(small));
+    ok(r.qg('plan', '.quintgate/invite-teammates/plan.json'));
+    assert.doesNotMatch(r.qg('next').out, /Nora|Elias/, 'the squad does not sign a fast-lane plan');
+    ok(r.qg('review', 'PLAN', '--as', 'you', '--verdict', 'approve', '--note', 'Go'));
+    ok(r.qg('start', 'T-01'));
+    write(r.dir, 'src/invites/store.js', 'export const TTL_DAYS = 7;\n');
+    ok(r.qg('commit', 'T-01', '-m', 'Add the invitations store'));
+    ok(r.qg('submit', 'T-01'));
+    assert.match(r.qg('prompt', 'T-01').out, /You review as Elias \(Engineering Manager\), then Viktor \(Security Engineer\), then Grace \(QA Engineer\), then Nora/);
+    refused(r.qg('config', 'lane', 'full'), /set before building starts/);
+  });
+  test('a model per reviewer reaches next and the prompt', () => {
+    const r = committed();
+    ok(r.qg('submit', 'T-01'));
+    refused(r.qg('config', 'models', 'ada=opus'), /isn't a reviewer/);
+    ok(r.qg('config', 'models', 'elias=opus,mike=sonnet'));
+    assert.match(r.qg('next').out, /Give one fresh subagent on opus the output/);
+    assert.match(r.qg('prompt', 'T-01').out, /Run on opus, the model set for this review/);
+    ok(r.qg('config', 'models', '--clear'));
+    assert.deepEqual(board(r.dir).settings.models, {});
+  });
+  test('the prompt hands over the diff as a file, the standards, and the rules against noise', () => {
+    const r = committed();
+    write(r.dir, 'docs/quintgate/standards.md', '# Standards\n- Dates are stored in UTC.\n');
+    r.sh('git', 'add', '-A'); r.sh('git', 'commit', '-q', '-m', 'docs: standards');
+    ok(r.qg('submit', 'T-01'));
+    const p = r.qg('prompt', 'T-01').out;
+    assert.match(p, /the whole change is in \.quintgate\/invite-teammates\/review\/T-01\.diff \(1 commit\)/);
+    assert.match(fs.readFileSync(path.join(r.dir, '.quintgate/invite-teammates/review/T-01.diff'), 'utf8'), /TTL_DAYS = 7/);
+    assert.match(p, /standards are in docs\/quintgate\/standards\.md/);
+    assert.match(p, /try to prove it wrong/);
+    assert.match(p, /ignore that/);
+  });
+  test('a pre-existing problem never blocks; closure reasons are recorded', () => {
+    const r = committed();
+    ok(r.qg('submit', 'T-01'));
+    refused(r.qg('review', 'T-01', '--as', 'elias', '--verdict', 'changes', '--find', 'major|src/old.js:3|Pre-existing: the old helper leaks a handle.'), /never blocks this task/);
+    ok(r.qg('review', 'T-01', '--as', 'elias', '--verdict', 'notes', '--note', 'Fits', '--find', 'nit|src/old.js:3|Pre-existing: the old helper leaks a handle.'));
+    ok(r.qg('review', 'T-01', '--as', 'viktor', '--verdict', 'changes', '--note', 'Tokens', '--find', 'major|src/invites/store.js:1|Tokens are guessable → use crypto.randomBytes(32).'));
+    ok(r.qg('reply', 'F-02', '--as', 'ada', 'This file stores only the expiry; tokens are created in T-02 with randomBytes.'));
+    ok(r.qg('reply', 'F-01', '--as', 'you', 'Fine, leave the old helper for now.'));
+    write(r.dir, 'src/invites/store.js', 'export const TTL_DAYS = 7; // expiry only\n');
+    ok(r.qg('commit', 'T-01', '-m', 'note what the store holds'));
+    ok(r.qg('submit', 'T-01'));
+    ok(r.qg('review', 'T-01', '--as', 'viktor', '--verdict', 'approve', '--verify', 'F-02', '--note', 'Right: no tokens here'));
+    const f = board(r.dir).tasks[0].findings;
+    assert.equal(f.find(x => x.id === 'F-02').closedAs, 'withdrawn');
+    assert.equal(f.find(x => x.id === 'F-01').closedAs, 'waived');
+  });
+  test('read commands answer in versioned JSON', () => {
+    const r = committed();
+    const task = JSON.parse(r.qg('show', 'T-01', '--json').out);
+    assert.equal(task.schema, 'quintgate/task@1');
+    assert.equal(task.stage, 'progress');
+    assert.equal(JSON.parse(r.qg('show', 'PLAN', '--json').out).approved, true);
+    assert.equal(JSON.parse(r.qg('questions', '--json').out).schema, 'quintgate/questions@1');
+    assert.equal(JSON.parse(r.qg('next', '--json').out).schema, 'quintgate/next@1');
+    assert.equal(JSON.parse(r.qg('status', '--json').out).schema, 'quintgate/status@1');
+  });
+  test('commands that save at the same time never lose each other\'s work', async () => {
+    const r = committed();
+    const before = board(r.dir).activity.length;
+    const once = i => new Promise(done => {
+      const c = spawn(process.execPath, [path.join(r.dir, '.quintgate', 'qg.mjs'), 'comment', 'T-01', '--as', 'ada', `Parallel note number ${i}`], { cwd: r.dir, env: { ...process.env, NO_COLOR: '1' } });
+      let out = '';
+      c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { out += d; });
+      c.on('close', code => done({ code, out }));
+    });
+    const results = await Promise.all(Array.from({ length: 8 }, (_, i) => once(i)));
+    for (const x of results) if (x.code !== 0) assert.match(x.out, /changed while this command ran|Another qg command is saving/);
+    const saved = results.filter(x => x.code === 0).length;
+    assert.ok(saved >= 1);
+    assert.equal(board(r.dir).activity.length - before, saved, 'every reported success is on the board');
+    assert.ok(!fs.existsSync(path.join(r.dir, '.quintgate', 'invite-teammates', '.lock')), 'the lock is released');
+  });
+});
+
 describe('shipping', () => {
   test('handoff, sign-off and archive commit an offline HTML board and a Markdown story', () => {
     const r = committed();
@@ -484,6 +570,16 @@ describe('the skill package', () => {
     assert.match(name, /^[a-z0-9]+(-[a-z0-9]+)*$/);
     assert.ok(description.length > 50 && description.length <= 1024, `description is ${description.length} characters`);
     assert.ok(text.split('\n').length < 500, 'SKILL.md stays under 500 lines');
+  });
+  test('SKILL.md uses only the spec\'s frontmatter fields, so every client loads it', () => {
+    const fm = /^---\n([\s\S]*?)\n---/.exec(fs.readFileSync(path.join(SKILL, 'SKILL.md'), 'utf8'))[1];
+    const keys = [...fm.matchAll(/^([a-z-]+):/gm)].map(m => m[1]);
+    for (const k of keys) assert.ok(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'].includes(k), `${k} is not an Agent Skills field`);
+  });
+  test('every manifest carries the same version, with release notes', async () => {
+    const { mismatches, notes, PLACES } = await import(path.join(ROOT, 'tools', 'release.mjs'));
+    assert.deepEqual(mismatches(), []);
+    assert.ok(notes(PLACES[0].get()), 'CHANGELOG.md has a section for this version');
   });
   test('every persona has the fields the board needs, and an avatar', () => {
     const ids = new Set();

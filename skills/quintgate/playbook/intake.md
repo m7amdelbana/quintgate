@@ -18,6 +18,9 @@ Collect every source of truth and read it, not just the request:
 - **Contracts**: OpenAPI/GraphQL schemas, API docs, the existing endpoints it calls.
 - **The code it touches**: the feature's neighbourhood, one similar feature to copy, the
   project's instruction files (AGENTS.md, CLAUDE.md, CONTRIBUTING, ADRs).
+- **The project's standards**: `docs/quintgate/standards.md`, if it exists. Every reviewer
+  checks the work against it. In an existing codebase without one, offer to write it from
+  `templates/standards.md` once; it then serves every feature after this one.
 - **The business's words**: how the product already names these things on screen.
 
 If a design file or document is linked but you can't open it, that is an `access` question.

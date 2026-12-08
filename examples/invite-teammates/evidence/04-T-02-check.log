@@ -1,14 +1,14 @@
 $ node --test test/*.test.js
 # exit 0 · 0.1s
 
-✔ roles offered are admin and member (SF-3) (0.6655ms)
-✔ a removed member can be invited again (0.108334ms)
-✔ an invite is valid for 7 days (1.003416ms)
-✔ an invite expires at exactly 7 days (0.098833ms)
-✔ emails are stored lower-case (0.082791ms)
-✔ only the hash of the token is stored (0.12025ms)
-✔ finds members case-insensitively (0.406542ms)
-✔ removed members are not members (0.093083ms)
+✔ roles offered are admin and member (SF-3) (0.637625ms)
+✔ a removed member can be invited again (0.109ms)
+✔ an invite is valid for 7 days (0.737459ms)
+✔ an invite expires at exactly 7 days (0.160833ms)
+✔ emails are stored lower-case (0.162ms)
+✔ only the hash of the token is stored (0.158916ms)
+✔ finds members case-insensitively (0.393584ms)
+✔ removed members are not members (0.089416ms)
 ℹ tests 8
 ℹ suites 0
 ℹ pass 8
@@ -16,4 +16,4 @@ $ node --test test/*.test.js
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 49.383541
+ℹ duration_ms 49.011209

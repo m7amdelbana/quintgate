@@ -7,7 +7,7 @@
       "name": "quintgate",
       "source": "./",
       "description": "Builds features exactly to the business spec and the design, task by task on a feature branch, with a live Kanban board and five expert reviewers who must approve every task.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": { "name": "Mohamed Elbana" },
       "homepage": "https://github.com/m7amdelbana/quintgate",
       "license": "MIT",

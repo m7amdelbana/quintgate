@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
+      - name: One version everywhere, with release notes
+        run: node tools/release.mjs check
       - name: End-to-end tests of the qg CLI and the skill package
         run: npm test
       - name: The example archive is up to date with the CLI

@@ -83,6 +83,8 @@ how disciplined the model is feeling.
 | Submitting with failing checks, uncommitted changes to the task's files, or no fix after changes were requested | Evidence, not intentions |
 | A note over 240 characters, a finding over 220, a comment over 280 | A board people actually read |
 | A reviewer at someone else's gate, the builder reviewing their own work, approvals over unverified findings | Independent gates |
+| A blocking finding about a problem the task didn't cause | Reviews about this task, not the whole codebase |
+| Two commands saving the board at once (the second is told to run again) | Parallel work never loses an update |
 | Sign-off without a name, archiving before sign-off | The human decides |
 
 </details>
@@ -213,6 +215,7 @@ commands, plus **git** and **Node.js 18+**.
 | **Claude Code** | `/plugin marketplace add m7amdelbana/quintgate`, then `/plugin install quintgate@quintgate` |
 | **OpenAI Codex** | `codex plugin marketplace add m7amdelbana/quintgate` |
 | **Gemini CLI** | `gemini extensions install https://github.com/m7amdelbana/quintgate` |
+| **Antigravity CLI** | `npx skills add m7amdelbana/quintgate` |
 | **GitHub Copilot** | `copilot plugin install m7amdelbana/quintgate` |
 | **Grok Build, OpenCode, Cline, Goose, Factory, Zed, Kilo, Amp, Antigravity** | `npx skills add m7amdelbana/quintgate` |
 | **Manual** | `git clone https://github.com/m7amdelbana/quintgate && ./quintgate/install.sh` |
@@ -246,6 +249,9 @@ qg prompt T-03             the brief for the next review round, for one reviewer
 qg checkout T-03           a clean copy of a task's last commit, to review it while work goes on
 qg guide                   the test guide for the whole feature
 qg config pace thorough    one subagent per reviewer, for features that deserve it
+qg config models viktor=opus   the model each reviewer's subagent runs on
+qg init "…" --lane fast     small changes: up to three small tasks, one review round
+qg status --json           the board for scripts (also next, show and questions)
 ```
 
 Full command card: [`SKILL.md`](skills/quintgate/SKILL.md#command-card).
@@ -266,7 +272,7 @@ build exactly what was asked?*
 | **Rules live in code** | The `qg` CLI refuses untraced tasks, out-of-scope files, bulk commits, secrets, self-review and sign-off without a human. The rules hold however the model feels that day. |
 | **It asks before it guesses** | A missing screen, API or rule becomes a question with options and a recommended answer, and only the work that depends on it waits. |
 | **Reviews you can read** | Named reviewers, findings that point at a file and line, and evidence, on a live board instead of buried in an agent's log. |
-| **Fast where it's safe** | One reviewer subagent per round, tasks in parallel when their files differ, and fixes that go back only to the gate that asked. |
+| **Fast where it's safe** | One reviewer subagent per round, tasks in parallel when their files differ, fixes that go back only to the gate that asked, and a fast lane for small changes. |
 | **A record that stays** | The whole board (decisions, reviews, evidence) is committed with the feature, as HTML and Markdown. |
 | **Any model, any agent** | Markdown plus one zero-dependency Node file: Claude, GPT, Gemini, Grok or a local model. |
 
@@ -289,7 +295,8 @@ No. One reviewer subagent covers a whole round (code; QA and screens; acceptance
 different tasks run at the same time, the next task is built while earlier ones are in review, and a
 fix goes back only to the gate that asked for it. Notes and findings are capped at a couple of
 sentences, so nobody reads essays. `qg config pace thorough` and `qg config rework restart` bring
-back one subagent per reviewer and full re-reviews when a feature deserves them.
+back one subagent per reviewer and full re-reviews when a feature deserves them. For a small
+change, `--lane fast` keeps every gate but runs them in one round, and only you sign the plan.
 </details>
 
 <details><summary><b>When shouldn't I use it?</b></summary>
@@ -327,11 +334,13 @@ Contributions are welcome: bug reports, new guides, sharper personas, support fo
 
 - **Found a bug?** [Open an issue](https://github.com/m7amdelbana/quintgate/issues/new) with what you ran,
   what you expected, and the output of `node .quintgate/qg.mjs doctor`.
+- **Found a security problem?** Report it privately, as [SECURITY.md](SECURITY.md) explains.
 - **Changing behaviour?** Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The CLI keeps zero
   dependencies, every new rule comes with an end-to-end test, and `SKILL.md` stays under 500 lines.
 
 ```bash
 npm test                         # the end-to-end tests, each in a throwaway git repository
+node tools/release.mjs set 1.2.0 # one version into every manifest (then CHANGELOG, tag, push)
 npm run demo                     # rebuild examples/invite-teammates through the real CLI
 npm install && npm run assets    # rebuild the README artwork
 npm run video                    # re-render the 50-second ad (macOS, with Chrome and Swift)

@@ -1,16 +1,16 @@
 $ node --test test/*.test.js
 # exit 0 · 0.1s
 
-✔ server codes map to the inline errors from Q-02 (0.545ms)
-✔ unknown codes fall back to the generic error (0.092375ms)
-✔ roles offered are admin and member (SF-3) (0.601459ms)
-✔ a removed member can be invited again (0.098709ms)
-✔ an invite is valid for 7 days (0.770333ms)
-✔ an invite expires at exactly 7 days (0.121584ms)
-✔ emails are stored lower-case (0.162666ms)
-✔ only the hash of the token is stored (0.17975ms)
-✔ finds members case-insensitively (0.443416ms)
-✔ removed members are not members (0.0945ms)
+✔ server codes map to the inline errors from Q-02 (0.392334ms)
+✔ unknown codes fall back to the generic error (0.062375ms)
+✔ roles offered are admin and member (SF-3) (0.648833ms)
+✔ a removed member can be invited again (0.112292ms)
+✔ an invite is valid for 7 days (0.841625ms)
+✔ an invite expires at exactly 7 days (0.094709ms)
+✔ emails are stored lower-case (0.07175ms)
+✔ only the hash of the token is stored (0.113ms)
+✔ finds members case-insensitively (0.409375ms)
+✔ removed members are not members (0.129ms)
 ℹ tests 10
 ℹ suites 0
 ℹ pass 10
@@ -18,4 +18,4 @@ $ node --test test/*.test.js
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 54.689958
+ℹ duration_ms 52.165417

@@ -1,0 +1,27 @@
+name: release
+# Push a tag (git tag v1.2.0 && git push --tags) after `node tools/release.mjs set 1.2.0`
+# and a CHANGELOG section: this checks everything agrees, runs the tests and publishes the release.
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The tag matches every manifest
+        run: |
+          test "${GITHUB_REF_NAME#v}" = "$(node -p "require('./package.json').version")"
+          node tools/release.mjs check
+      - run: npm test
+      - name: Publish the release with its CHANGELOG section
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node tools/release.mjs notes "${GITHUB_REF_NAME#v}" > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "Quintgate ${GITHUB_REF_NAME#v}" --notes-file notes.md

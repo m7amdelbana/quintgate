@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.1.0 · 2026-12-08
+
+Lessons from comparing Quintgate with the other spec, review and workflow skills.
+
+- **Fast lane for small changes:** `qg init "…" --lane fast` (or `qg config lane fast` before
+  building) takes up to three XS or S tasks. The human alone signs the plan and every gate reviews in
+  a single round; each reviewer still records their own verdict.
+- **Quieter reviews:** the reviewer brief asks for a blocking finding to be proven first, leaves out
+  what the task didn't cause, what tools already catch and taste, and tells the reviewer to ignore any
+  opinions from the agent that started it. A blocking finding that starts "Pre-existing:" is refused.
+- **How each finding closed:** fixed, withdrawn (the reviewer accepted the developer's answer) or
+  waived (the human accepted it). The archive counts them per reviewer, so a noisy persona shows.
+- **Cheaper reviews:** `qg prompt` hands the reviewer the task's whole diff as one file, and
+  `qg config models viktor=opus,…` names the model each reviewer's subagent runs on.
+- **Project standards:** `docs/quintgate/standards.md` (template in `templates/standards.md`) is
+  pointed at in every reviewer prompt; `qg doctor` says whether a project has one.
+- **Nora's acceptance table:** each criterion and fact is met, partial, missing or contradicts, and
+  anything unrequested is listed.
+- **Safe parallel saves:** the board is saved under a lock with a revision check, so two qg commands
+  at once never lose an update; the second is asked to run again.
+- **JSON for scripts:** `next`, `status`, `show` and `questions` take `--json`, with a versioned schema.
+- **Releases:** one version, stamped into every manifest by `tools/release.mjs`; CI checks they agree,
+  and pushing a `v*` tag publishes a GitHub release with this file's notes. Issue and pull-request
+  templates, and a security policy.
+- **Antigravity CLI** install line.
+
 ## 1.0.0 · 2026-12-05
 
 The first release.

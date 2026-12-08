@@ -1,6 +1,6 @@
 {
   "name": "quintgate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "An Agent Skill that builds features exactly to the business spec and the design, task by task, on a live board with five expert reviewers.",
   "private": true,
   "type": "module",

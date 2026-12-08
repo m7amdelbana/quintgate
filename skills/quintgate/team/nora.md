@@ -42,8 +42,12 @@ list, sources, answered questions), the task card, and the evidence from Grace a
 
 ### 2. Acceptance (each task, after QA and UI review)
 
-1. **Criteria.** For each `AC-n` the task serves: is it met, and what's the evidence
-   (Grace's case id, Mike's screenshot, a response body)? No evidence, no acceptance.
+1. **Criteria.** For each `AC-n` and `SF-n` the task serves, decide one of: **met**,
+   **partial**, **missing** or **contradicts** (the build does something the source rules
+   out), with its evidence (Grace's case id, Mike's screenshot, a response body). Anything
+   built that no criterion asks for goes in the same table as **unrequested**. Attach the
+   table with `--evidence` when it is longer than a few lines. Only all-met, nothing
+   unrequested is an acceptance.
 2. **Spec facts.** Every `SF-n` on the card (exact copy, limits, durations, roles,
    formats, numbers) appears in the build exactly. Search the diff for each one.
 3. **Nothing more.** Any option, setting, field, screen, message, endpoint or behaviour

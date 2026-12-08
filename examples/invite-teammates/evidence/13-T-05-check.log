@@ -1,20 +1,20 @@
 $ node --test test/*.test.js
 # exit 0 · 0.1s
 
-✔ a fresh invite is valid (0.383792ms)
-✔ an old invite is expired (0.067792ms)
-✔ server codes map to the inline errors from Q-02 (0.393625ms)
-✔ unknown codes fall back to the generic error (0.065167ms)
-✔ a valid invite adds the member once (1.181542ms)
-✔ an expired invite is refused (0.135625ms)
-✔ roles offered are admin and member (SF-3) (0.756916ms)
-✔ a removed member can be invited again (0.158708ms)
-✔ an invite is valid for 7 days (0.998083ms)
-✔ an invite expires at exactly 7 days (0.111208ms)
-✔ emails are stored lower-case (0.076792ms)
-✔ only the hash of the token is stored (0.119708ms)
-✔ finds members case-insensitively (0.383709ms)
-✔ removed members are not members (0.082667ms)
+✔ a fresh invite is valid (0.397458ms)
+✔ an old invite is expired (0.070292ms)
+✔ server codes map to the inline errors from Q-02 (0.358ms)
+✔ unknown codes fall back to the generic error (0.060416ms)
+✔ a valid invite adds the member once (1.12775ms)
+✔ an expired invite is refused (0.133916ms)
+✔ roles offered are admin and member (SF-3) (0.717ms)
+✔ a removed member can be invited again (0.123042ms)
+✔ an invite is valid for 7 days (0.864708ms)
+✔ an invite expires at exactly 7 days (0.103292ms)
+✔ emails are stored lower-case (0.07375ms)
+✔ only the hash of the token is stored (0.119125ms)
+✔ finds members case-insensitively (0.477291ms)
+✔ removed members are not members (0.132917ms)
 ℹ tests 14
 ℹ suites 0
 ℹ pass 14
@@ -22,4 +22,4 @@ $ node --test test/*.test.js
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 53.194709
+ℹ duration_ms 56.244208

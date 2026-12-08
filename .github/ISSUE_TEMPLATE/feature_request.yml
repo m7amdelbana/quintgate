@@ -1,0 +1,15 @@
+name: Idea or improvement
+description: A gate, a check, a guide or a board feature that would make features come out more exactly right.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong, or took too long, without it?
+      description: A real case beats a feature list. What did the agent or a reviewer miss?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help

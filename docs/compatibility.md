@@ -44,6 +44,7 @@ The repository is also a plugin for the tools that have plugin systems:
 | Claude Code | `/plugin marketplace add m7amdelbana/quintgate`, then `/plugin install quintgate@quintgate` | `.claude-plugin/` |
 | OpenAI Codex | `codex plugin marketplace add m7amdelbana/quintgate` | `.claude-plugin/marketplace.json` |
 | Gemini CLI | `gemini extensions install https://github.com/m7amdelbana/quintgate` | `gemini-extension.json` |
+| Antigravity CLI | `npx skills add m7amdelbana/quintgate` (Gemini CLI's successor for individual users) | `skills/quintgate/SKILL.md` |
 | GitHub Copilot CLI | `copilot plugin install m7amdelbana/quintgate` | `plugin.json` |
 | GitHub CLI | `gh skill install m7amdelbana/quintgate` | `skills/quintgate/SKILL.md` |
 

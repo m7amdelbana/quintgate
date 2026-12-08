@@ -1,11 +1,11 @@
 $ node --test test/*.test.js
 # exit 0 · 0.1s
 
-✔ an invite is valid for 7 days (2.786458ms)
-✔ an invite expires at exactly 7 days (0.092041ms)
-✔ emails are stored lower-case (0.081333ms)
-✔ finds members case-insensitively (0.393458ms)
-✔ removed members are not members (0.089833ms)
+✔ an invite is valid for 7 days (0.523334ms)
+✔ an invite expires at exactly 7 days (0.074791ms)
+✔ emails are stored lower-case (0.073584ms)
+✔ finds members case-insensitively (0.398584ms)
+✔ removed members are not members (0.109875ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -13,4 +13,4 @@ $ node --test test/*.test.js
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 50.136958
+ℹ duration_ms 52.808083

@@ -1,22 +1,22 @@
 $ node --test test/*.test.js
 # exit 0 · 0.1s
 
-✔ a fresh invite is valid (0.364208ms)
-✔ an old invite is expired (0.063208ms)
-✔ a revoked invite looks expired (AC-5) (0.04225ms)
-✔ server codes map to the inline errors from Q-02 (0.384833ms)
-✔ unknown codes fall back to the generic error (0.062667ms)
-✔ a valid invite adds the member once (1.220125ms)
-✔ an expired invite is refused (0.162084ms)
-✔ roles offered are admin and member (SF-3) (0.655875ms)
-✔ a removed member can be invited again (0.111667ms)
-✔ the subject names the workspace (0.362667ms)
-✔ an invite is valid for 7 days (0.758334ms)
-✔ an invite expires at exactly 7 days (0.09525ms)
-✔ emails are stored lower-case (0.070833ms)
-✔ only the hash of the token is stored (0.110958ms)
-✔ finds members case-insensitively (0.455583ms)
-✔ removed members are not members (0.09825ms)
+✔ a fresh invite is valid (0.368542ms)
+✔ an old invite is expired (0.054792ms)
+✔ a revoked invite looks expired (AC-5) (0.043958ms)
+✔ server codes map to the inline errors from Q-02 (0.394166ms)
+✔ unknown codes fall back to the generic error (0.065208ms)
+✔ a valid invite adds the member once (1.091542ms)
+✔ an expired invite is refused (0.192541ms)
+✔ roles offered are admin and member (SF-3) (0.609333ms)
+✔ a removed member can be invited again (0.106333ms)
+✔ the subject names the workspace (0.434083ms)
+✔ an invite is valid for 7 days (0.753834ms)
+✔ an invite expires at exactly 7 days (0.099667ms)
+✔ emails are stored lower-case (0.10275ms)
+✔ only the hash of the token is stored (0.120208ms)
+✔ finds members case-insensitively (0.498ms)
+✔ removed members are not members (0.099666ms)
 ℹ tests 16
 ℹ suites 0
 ℹ pass 16
@@ -24,4 +24,4 @@ $ node --test test/*.test.js
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 55.456459
+ℹ duration_ms 56.671709

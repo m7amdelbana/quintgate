@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs git and Node.js 18 or newer. Works in any agent that can read files and run shell commands.
 metadata:
   author: Mohamed Elbana
-  version: "1.0.0"
+  version: "1.1.0"
   homepage: https://github.com/m7amdelbana/quintgate
 ---
 
@@ -45,6 +45,8 @@ refuses, it says why and what to do instead. Follow it; never work around it.
    Viktor review the code together, then Grace tests and Mike checks the screens, then Nora
    accepts. They work from the real diff and the running app, never from memory. You never
    review your own work. A fix goes back to the gate that asked for it; earlier approvals stay.
+   A small change (up to three XS or S tasks) takes the fast lane, `init --lane fast`: the
+   human alone signs the plan and every gate reviews in a single round.
 9. **The human decides.** Only the human answers questions, approves the plan and signs off.
    Record their words, and never record a decision they didn't make.
 10. **Done means archived.** After sign-off, `qg archive` commits the board as HTML and
@@ -106,8 +108,9 @@ exact `qg review` commands to finish with (`--as <id>` picks one reviewer).
 
 - **With subagents** (Claude Code, Codex, Gemini CLI, Antigravity, Copilot, Grok Build,
   OpenCode, Kilo, Goose, Factory, Cline and others): give one fresh subagent that prompt per
-  round. A fresh context is the point, so the reviewers never see your reasoning. Rounds of
-  different tasks run at the same time; a fast model is fine for reviewers.
+  round, and nothing else: no summary of the work, no hints, never "go easy". A fresh context
+  is the point. Rounds of different tasks run at the same time. When `qg next` names a model
+  (`qg config models viktor=opus`), start the subagent on it.
 - **Other work in the folder?** The prompt tells reviewers to use `qg checkout T-xx`, a
   clean copy of the task's last commit, so your next task never leaks into their review.
 - **Without subagents:** do the reviews yourself, one at a time. Before each one, re-read the
@@ -167,6 +170,8 @@ route name) go in the brief as assumptions, and the human confirms them with the
   the board for the current branch; `--board <slug>` overrides.
 - **No browser in your environment:** still create the board. Reviewers that need to see the
   UI say exactly what the human must check by eye, and that goes in how-to-test.
+- **Scripts and other tools:** read the board with `--json` (`next`, `status`, `show`,
+  `questions`); each answer names its schema. Never parse the human-readable output.
 - **Long sessions:** the board is the memory. After a context reset, run `qg status` and
   `qg next` and carry on. Never rebuild state from your own recollection.
 - **zsh doesn't split `$QG`:** `QG="node .quintgate/qg.mjs"; $QG next` fails in zsh. Use a
@@ -177,12 +182,13 @@ route name) go in the brief as assumptions, and the human confirms them with the
 ## Command card
 
 ```text
-qg next | status | show <T-xx|PLAN> | questions | guide
+qg next | status | show <T-xx|PLAN> | questions | guide   (each with --json, except guide)
+qg init "<title>" [--lane fast] [--check "npm test"]...
 qg brief <file> · ask <type> "<q>" [--blocks T-xx|plan] [--options "A|B"] · answer <Q-xx> "<words>"
 qg plan <plan.json> [--replace | --append --reason "<why>" | --amend "<why>"]
 qg start T-xx · commit T-xx -m "<msg>" [--fixes F-xx] [--only-scope | --allow-outside "<why>"] · submit T-xx
 qg prompt <T-xx|PLAN> [--as <id>,<id>] · checkout T-xx · review <T-xx|PLAN> --as <id> --verdict <v> --note "…" [--find "sev|file:line|text"] [--verify F-xx] [--evidence f]
 qg reply F-xx --as ada "<evidence>" · comment T-xx --as <id> "<text>"
 qg handoff · signoff --by "<name>" · archive
-qg serve [--open] · open · config [pace fast|thorough] [rework resume|restart] [wip N] · doctor · help
+qg serve [--open] · open · config [pace fast|thorough] [rework resume|restart] [lane full|fast] [models id=model,…] [wip N] · doctor · help
 ```

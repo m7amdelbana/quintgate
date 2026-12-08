@@ -46,13 +46,23 @@ qg config autopilot on                        # the plan needs only Nora and Eli
 qg config wip 2                               # tasks built at once (never on the same files)
 qg config pace fast                           # one reviewer subagent per round; thorough: one per reviewer
 qg config rework resume                       # a fix goes back to the gate that asked; restart: every gate
+qg config lane fast                           # small changes: ≤3 XS/S tasks, the human signs the plan, one review round
+qg config models viktor=opus,mike=sonnet      # the model each reviewer's subagent runs on; --clear removes them
 qg config maxRework 3                         # rounds before the human is asked how to go on
 qg config largeCommit 400                     # warn above this many changed lines
 qg config hugeCommit 1000                     # refuse above this many (lockfiles don't count)
 qg config model "<model>"  /  qg config tool "<tool>"
 ```
 
-`init` takes the checks too: `--check "npm test" --check "npm run lint"`.
+`init` takes the checks and the lane too: `--check "npm test" --check "npm run lint" --lane fast`.
+The lane is chosen before building starts.
+
+## Project standards
+
+`docs/quintgate/standards.md` is the one place for the rules every feature in the repository must
+follow: naming, the stack's patterns, error handling, the definition of done. Start from
+`skills/quintgate/templates/standards.md`. When it exists, every reviewer's prompt points at it and
+findings cite its rules. Keep it short: a rule nobody can check is a wish.
 
 ## Where things go
 

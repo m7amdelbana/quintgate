@@ -1,4 +1,4 @@
-8a56469 docs(quintgate): archive the "Invite teammates" board
+7c04697 docs(quintgate): archive the "Invite teammates" board
 58dcc2e fix(members): show invite expiry in the viewer's time zone [T-03]
 c783455 feat(invites): send the invite email [T-06]
 260d929 fix(invites): treat revoked invites like expired ones on the accept page [T-05]

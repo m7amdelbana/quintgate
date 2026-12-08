@@ -1,6 +1,6 @@
 {
   "schema": "quintgate/board@1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "rev": 98,
   "createdAt": "2026-11-24T09:00:00.000Z",
   "updatedAt": "2026-11-25T15:42:00.000Z",
@@ -36,7 +36,9 @@
     "largeCommit": 400,
     "hugeCommit": 1000,
     "pace": "fast",
-    "rework": "resume"
+    "rework": "resume",
+    "lane": "full",
+    "models": {}
   },
   "brief": {
     "goal": "Workspace admins invite teammates by email, so a new colleague can start working the same day without a support ticket.",
@@ -445,6 +447,7 @@
           "sha": "49017b7a556dfa46551a534eed6742607388c617",
           "fixedIn": "535c678",
           "reply": null,
+          "closedAs": "fixed",
           "verifiedAt": "2026-11-24T11:17:00.000Z"
         }
       ],
@@ -458,7 +461,7 @@
             {
               "cmd": "node --test test/*.test.js",
               "ok": true,
-              "ms": 86,
+              "ms": 90,
               "summary": "5/5 passed",
               "log": "evidence/01-T-01-check.log"
             }
@@ -471,7 +474,7 @@
             {
               "cmd": "node --test test/*.test.js",
               "ok": true,
-              "ms": 87,
+              "ms": 88,
               "summary": "6/6 passed",
               "log": "evidence/02-T-01-check.log"
             }
@@ -649,6 +652,7 @@
           "sha": "96e8e40431299e17b1d26656eebd94c4f8ce6421",
           "fixedIn": "6a2dedb",
           "reply": null,
+          "closedAs": "fixed",
           "verifiedAt": "2026-11-24T12:34:00.000Z"
         },
         {
@@ -662,6 +666,7 @@
           "sha": "6a2dedbec9cb87b05de3185402978ed83b5e1105",
           "fixedIn": "bcbae37",
           "reply": null,
+          "closedAs": "fixed",
           "verifiedAt": "2026-11-24T13:20:00.000Z"
         }
       ],
@@ -675,7 +680,7 @@
             {
               "cmd": "node --test test/*.test.js",
               "ok": true,
-              "ms": 96,
+              "ms": 89,
               "summary": "7/7 passed",
               "log": "evidence/03-T-02-check.log"
             }
@@ -688,7 +693,7 @@
             {
               "cmd": "node --test test/*.test.js",
               "ok": true,
-              "ms": 89,
+              "ms": 87,
               "summary": "8/8 passed",
               "log": "evidence/04-T-02-check.log"
             }
@@ -955,6 +960,7 @@
           "sha": "25aead56a2d17b17003cffae0b76bd6450add0ad",
           "fixedIn": "dc0b381",
           "reply": null,
+          "closedAs": "fixed",
           "verifiedAt": "2026-11-24T16:13:00.000Z"
         },
         {
@@ -968,6 +974,7 @@
           "sha": "25aead56a2d17b17003cffae0b76bd6450add0ad",
           "fixedIn": "dc0b381",
           "reply": null,
+          "closedAs": "fixed",
           "verifiedAt": "2026-11-24T16:13:00.000Z"
         },
         {
@@ -981,6 +988,7 @@
           "sha": "25aead56a2d17b17003cffae0b76bd6450add0ad",
           "fixedIn": "dc0b381",
           "reply": null,
+          "closedAs": "fixed",
           "verifiedAt": "2026-11-24T16:13:00.000Z"
         },
         {
@@ -994,6 +1002,7 @@
           "sha": "dc0b3815e1257ad3bb290c7c1b112bb61892743f",
           "fixedIn": "5f5af57",
           "reply": null,
+          "closedAs": "fixed",
           "verifiedAt": "2026-11-24T16:43:00.000Z"
         },
         {
@@ -1007,6 +1016,7 @@
           "sha": "5f5af573f15c118f28e04ba2dc0976a5f456c144",
           "fixedIn": "58dcc2e",
           "reply": null,
+          "closedAs": "fixed",
           "verifiedAt": "2026-11-25T15:03:00.000Z"
         }
       ],
@@ -1020,7 +1030,7 @@
             {
               "cmd": "node --test test/*.test.js",
               "ok": true,
-              "ms": 93,
+              "ms": 92,
               "summary": "10/10 passed",
               "log": "evidence/07-T-03-check.log"
             }
@@ -1033,7 +1043,7 @@
             {
               "cmd": "node --test test/*.test.js",
               "ok": true,
-              "ms": 108,
+              "ms": 94,
               "summary": "10/10 passed",
               "log": "evidence/09-T-03-check.log"
             }
@@ -1046,7 +1056,7 @@
             {
               "cmd": "node --test test/*.test.js",
               "ok": true,
-              "ms": 96,
+              "ms": 90,
               "summary": "10/10 passed",
               "log": "evidence/11-T-03-check.log"
             }
@@ -1059,7 +1069,7 @@
             {
               "cmd": "node --test test/*.test.js",
               "ok": true,
-              "ms": 99,
+              "ms": 138,
               "summary": "17/17 passed",
               "log": "evidence/19-T-03-check.log"
             }
@@ -1185,7 +1195,7 @@
             {
               "cmd": "node --test test/*.test.js",
               "ok": true,
-              "ms": 102,
+              "ms": 92,
               "summary": "12/12 passed",
               "log": "evidence/12-T-04-check.log"
             }
@@ -1345,6 +1355,7 @@
           "sha": "effed20022e3c911a8882aecbce6aa8dc68fed2b",
           "fixedIn": "260d929",
           "reply": null,
+          "closedAs": "fixed",
           "verifiedAt": "2026-11-25T10:24:00.000Z"
         }
       ],
@@ -1358,7 +1369,7 @@
             {
               "cmd": "node --test test/*.test.js",
               "ok": true,
-              "ms": 91,
+              "ms": 95,
               "summary": "14/14 passed",
               "log": "evidence/13-T-05-check.log"
             }
@@ -1493,7 +1504,7 @@
             {
               "cmd": "node --test test/*.test.js",
               "ok": true,
-              "ms": 92,
+              "ms": 95,
               "summary": "16/16 passed",
               "log": "evidence/16-T-06-check.log"
             }
@@ -3369,7 +3380,7 @@
         {
           "cmd": "node --test test/*.test.js",
           "ok": true,
-          "ms": 92,
+          "ms": 95,
           "summary": "16/16 passed",
           "log": "evidence/18-feature-check.log"
         }
@@ -3382,7 +3393,7 @@
         {
           "cmd": "node --test test/*.test.js",
           "ok": true,
-          "ms": 98,
+          "ms": 117,
           "summary": "17/17 passed",
           "log": "evidence/20-feature-check.log"
         }
